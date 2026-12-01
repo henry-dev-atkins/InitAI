@@ -1,0 +1,86 @@
+[workflow]
+id = "research"
+description = "Investigate a question and synthesise credible evidence"
+version = 1
+status = "standard"
+
+applicability = "Investigate a question and synthesise credible evidence"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.research-a]
+stage = "research"
+skills = ["research"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["goal"]
+procedure = "Explore a first approach; document assumptions and evidence."
+[nodes.research-a.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.research-b]
+stage = "research"
+skills = ["research"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["goal"]
+procedure = "Explore a materially different approach; document assumptions and evidence."
+[nodes.research-b.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.synthesise]
+stage = "synthesise"
+skills = ["synthesise"]
+agent = "self"
+executor = "local"
+depends_on = ["research-a", "research-b"]
+[nodes.synthesise.inputs]
+objective = "$input.objective"
+context = "$input.context"
+research-a = "research-a.findings"
+research-b = "research-b.findings"
+
+[nodes.review]
+stage = "review"
+skills = ["peer-review"]
+agent = "initai-reviewer"
+executor = "delegated"
+profile = "expert"
+depends_on = ["synthesise"]
+independent_of = []
+[nodes.review.inputs]
+objective = "$input.objective"
+context = "$input.context"
+synthesise = "synthesise.synthesis"
+
+[nodes.done]
+stage = "conclude"
+skills = ["conclude"]
+agent = "self"
+executor = "local"
+depends_on = ["review", "synthesise"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+review = "review.review"
+synthesise = "synthesise.synthesis"

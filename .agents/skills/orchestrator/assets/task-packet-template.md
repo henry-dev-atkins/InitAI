@@ -9,15 +9,15 @@ Use this human-readable brief alongside the exact task returned by the DSL runne
 - Claim ID: {claim.id returned by `claim`}
 - Agent instance: {actual assigned instance ID; not the role name}
 - Agent role: {agent_role returned by the task}
-- Parent session: `AI_SPACE/sessions/session__YYYYMMDD_HHMMSS`
+- Parent session: `.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS`
 - Workstream ID: {workstream_id, when present}
 - Plan ID: {current plan_id, when present}
 - Primary Work Type: {workstream work_type}
 - Workflow class: {workstream workflow_class}
 - Source findings: {finding IDs}
-- Plan: `AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/plans/WSXXX__PXXX.md`
-- Result file: `AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/results/{operation}__WSXXX__PXXX.json`
-- Report/review evidence: `AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/evidence/{descriptive-name}.md`
+- Plan: `.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/plans/WSXXX__PXXX.md`
+- Result file: `.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/results/{operation}__WSXXX__PXXX.json`
+- Report/review evidence: `.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/evidence/{descriptive-name}.md`
 
 ## Mission and authority
 
@@ -36,7 +36,7 @@ Copy these declarations from the current plan. Use literal repository-relative f
 - Shared resources: {consistent resource IDs from resources, including shared git/GPU use}
 - Contracts changed or consumed: {important interfaces and assumptions, or none}
 
-Off-limits: every product file outside the write scope, and `AI_SPACE/SPEC.md` without explicit spec-edit authority. Scope declarations reserve work; they do not grant sandbox or tool permissions. A read-only role must not write any files. Required session result and evidence files are control metadata and must stay in the assigned session; the orchestrator saves exact content returned by read-only workers.
+Off-limits: every product file outside the write scope, and `.codex/ai_space/SPEC.md` without explicit spec-edit authority. Scope declarations reserve work; they do not grant sandbox or tool permissions. A read-only role must not write any files. Required session result and evidence files are control metadata and must stay in the assigned session; the orchestrator saves exact content returned by read-only workers.
 
 ## Execution policy
 

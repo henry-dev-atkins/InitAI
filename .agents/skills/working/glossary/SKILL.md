@@ -28,7 +28,7 @@ The active `AGENTS.md` and project specification remain authoritative.
 ## Workflows and authority
 
 - Standalone work follows an explicit human prompt.
-- Orchestration follows `AI_SPACE/SPEC.md` when that file exists.
+- Orchestration follows `.codex/ai_space/SPEC.md` when that file exists.
 - A source authority states which requirement controls the work.
 - A finding records one material difference between the authority and the repository.
 - A workstream groups findings into one independent durable outcome.
@@ -109,11 +109,11 @@ They control planning depth. They do not lower the terminal correctness standard
 
 ## AI workspace
 
-- `AI_SPACE/SPEC.md` is the default project authority for orchestration.
-- `AI_SPACE/sessions/` stores current workflow state and evidence.
-- `AI_SPACE/handovers/` stores resumable end-of-session context.
-- `AI_SPACE/AI_LEARNINGS_LOG.md` stores durable lessons.
-- `AI_SPACE/TODO.md` stores concrete unresolved work.
-- `AI_SPACE/archive/` stores retired control-plane material.
-- `AI_SPACE/tools/` stores repository control-plane helper tools.
+- `.codex/ai_space/SPEC.md` is the default project authority for orchestration.
+- `.codex/ai_space/sessions/` stores current workflow state and evidence.
+- `.codex/ai_space/handovers/` stores resumable end-of-session context.
+- `.codex/ai_space/AI_LEARNINGS.md` stores durable lessons.
+- `.codex/ai_space/TODO.md` stores concrete unresolved work.
+- `.codex/ai_space/archive/` stores retired control-plane material.
+- `.codex/ai_space/tools/` stores repository control-plane helper tools.
 

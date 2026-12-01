@@ -1,0 +1,123 @@
+[workflow]
+id = "rsi"
+description = "Improve an artifact or process through bounded measured iteration"
+version = 1
+status = "standard"
+
+applicability = "Improve an artifact or process through bounded measured iteration"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[repeat]
+max_iterations = 3
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.baseline]
+stage = "baseline"
+skills = ["benchmark"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.baseline.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.diagnose]
+stage = "diagnose"
+skills = ["diagnose"]
+agent = "diagnosis-agent"
+executor = "delegated"
+profile = "expert"
+depends_on = ["baseline"]
+[nodes.diagnose.inputs]
+objective = "$input.objective"
+context = "$input.context"
+baseline = "baseline.baseline"
+
+[nodes.design]
+stage = "experiment-design"
+skills = ["experiment-design", "design-rsi-loop"]
+agent = "self"
+executor = "local"
+depends_on = ["diagnose"]
+[nodes.design.inputs]
+objective = "$input.objective"
+context = "$input.context"
+diagnose = "diagnose.diagnosis"
+
+[nodes.experiment]
+stage = "trial"
+skills = ["run-experiment"]
+agent = "initai-worker"
+executor = "delegated"
+depends_on = ["design"]
+[nodes.experiment.inputs]
+objective = "$input.objective"
+context = "$input.context"
+design = "design.experiment_plan"
+
+[nodes.evaluate]
+stage = "compare-intervention"
+skills = ["evaluate-workflow"]
+agent = "self"
+executor = "local"
+depends_on = ["experiment", "baseline", "design"]
+[nodes.evaluate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+trial = "experiment.experiment_result"
+design = "design.experiment_plan"
+baseline = "baseline.baseline"
+
+[nodes.apply]
+stage = "implement"
+skills = ["implement"]
+agent = "product-engineer"
+depends_on = ["evaluate", "experiment"]
+procedure = "Apply only the accepted measured intervention; preserve the original if no improvement."
+[nodes.apply.when]
+evaluate = "accept"
+[nodes.apply.inputs]
+objective = "$input.objective"
+trial = "experiment.experiment_result"
+decision = "evaluate.intervention_decision"
+
+[nodes.validate]
+stage = "validate"
+skills = ["validate"]
+agent = "validation-engineer"
+depends_on = ["apply", "baseline"]
+independent_of = ["apply"]
+[nodes.validate.inputs]
+objective = "$input.objective"
+changes = "apply.changes"
+baseline = "baseline.baseline"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+executor = "local"
+depends_on = ["evaluate", "validate"]
+optional_inputs = ["validation"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+evaluate = "evaluate.intervention_decision"
+validation = "validate.validation"

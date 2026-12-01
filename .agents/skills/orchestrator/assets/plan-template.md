@@ -53,7 +53,7 @@ Mutable resources:
 
 ## Command Manifest
 
-- Path: `AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/workstream__WSXXX__short-name/plans/PXXX/plan_command_manifest.json`
+- Path: `.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/workstream__WSXXX__short-name/plans/PXXX/plan_command_manifest.json`
 - SHA-256: `{manifest-sha256}`
 
 The manifest is the only command source of truth. It uses `plan-command-manifest.v1`, repeats this workstream and plan ID, uses argv arrays only, and gives every command a timeout from 1 to 300 seconds.

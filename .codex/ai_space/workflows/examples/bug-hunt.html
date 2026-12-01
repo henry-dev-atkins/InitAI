@@ -1,0 +1,282 @@
+<!doctype html><html><meta charset="utf-8"><title>bug-hunt</title><style>body{font:16px system-ui;margin:2rem;color:#0f172a}.graph{overflow:auto}pre{white-space:pre-wrap}details{padding:10px;border-bottom:1px solid #ddd}</style><h1>bug-hunt</h1><p>Reproduce, diagnose, fix and validate a defect</p><div class="graph"><svg xmlns="http://www.w3.org/2000/svg" width="680" height="842" viewBox="0 0 680 842" role="img"><title>bug-hunt</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#64748b"/></marker></defs><rect width="100%" height="100%" fill="white"/><path d="M340.0 114 V129 L170.0 140 V148" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><path d="M340.0 114 V129 L510.0 140 V148" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><path d="M170.0 242 V257 L340.0 268 V276" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><path d="M510.0 242 V257 L340.0 268 V276" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><path d="M340.0 370 V385 L340.0 396 V404" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><path d="M340.0 498 V513 L340.0 524 V532" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><path d="M510.0 242 V257 L340.0 524 V532" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><path d="M340.0 626 V641 L340.0 652 V660" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><path d="M510.0 242 V257 L340.0 652 V660" fill="none" stroke="#64748b" marker-end="url(#arrow)"/><g><title>{&quot;stage&quot;: &quot;goal&quot;, &quot;skills&quot;: [&quot;define-goal&quot;], &quot;agent&quot;: &quot;self&quot;, &quot;executor&quot;: &quot;local&quot;, &quot;depends_on&quot;: [], &quot;inputs&quot;: {&quot;objective&quot;: &quot;$input.objective&quot;, &quot;context&quot;: &quot;$input.context&quot;}, &quot;output&quot;: &quot;criteria&quot;, &quot;effect&quot;: &quot;read&quot;, &quot;read&quot;: [&quot;.&quot;], &quot;write&quot;: [], &quot;resources&quot;: [], &quot;profile&quot;: &quot;standard&quot;, &quot;independent_of&quot;: [], &quot;objective&quot;: &quot;&quot;, &quot;max_attempts&quot;: 1, &quot;gate&quot;: false, &quot;origin&quot;: &quot;bug-hunt&quot;, &quot;when&quot;: {}, &quot;optional_inputs&quot;: [], &quot;recover_from&quot;: null, &quot;max_recoveries&quot;: 0, &quot;artifact_schema&quot;: {&quot;criteria&quot;: &quot;list&quot;, &quot;constraints&quot;: &quot;list&quot;}, &quot;input_types&quot;: {}}</title><rect x="185.0" y="20" width="310" height="94" rx="8" fill="#eff6ff" stroke="#64748b"/><text x="340.0" y="42" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">goal · goal</text><text x="340.0" y="61" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">define-goal</text><text x="340.0" y="80" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">local: self</text></g><g><title>{&quot;stage&quot;: &quot;inspect&quot;, &quot;skills&quot;: [&quot;inspect-repo&quot;], &quot;agent&quot;: &quot;self&quot;, &quot;executor&quot;: &quot;local&quot;, &quot;depends_on&quot;: [&quot;goal&quot;], &quot;inputs&quot;: {&quot;objective&quot;: &quot;$input.objective&quot;, &quot;context&quot;: &quot;$input.context&quot;, &quot;goal&quot;: &quot;goal.criteria&quot;}, &quot;output&quot;: &quot;findings&quot;, &quot;effect&quot;: &quot;read&quot;, &quot;read&quot;: [&quot;.&quot;], &quot;write&quot;: [], &quot;resources&quot;: [], &quot;profile&quot;: &quot;standard&quot;, &quot;independent_of&quot;: [], &quot;objective&quot;: &quot;&quot;, &quot;max_attempts&quot;: 1, &quot;gate&quot;: false, &quot;origin&quot;: &quot;bug-hunt&quot;, &quot;when&quot;: {}, &quot;optional_inputs&quot;: [], &quot;recover_from&quot;: null, &quot;max_recoveries&quot;: 0, &quot;artifact_schema&quot;: {&quot;findings&quot;: &quot;list&quot;, &quot;limitations&quot;: &quot;list&quot;}, &quot;input_types&quot;: {}}</title><rect x="15.0" y="148" width="310" height="94" rx="8" fill="#eff6ff" stroke="#64748b"/><text x="170.0" y="170" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">inspect · inspect</text><text x="170.0" y="189" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">inspect-repo</text><text x="170.0" y="208" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">local: self</text></g><g><title>{&quot;stage&quot;: &quot;reproduce&quot;, &quot;skills&quot;: [&quot;reproduce&quot;], &quot;agent&quot;: &quot;self&quot;, &quot;executor&quot;: &quot;local&quot;, &quot;depends_on&quot;: [&quot;goal&quot;], &quot;inputs&quot;: {&quot;objective&quot;: &quot;$input.objective&quot;, &quot;context&quot;: &quot;$input.context&quot;, &quot;goal&quot;: &quot;goal.criteria&quot;}, &quot;output&quot;: &quot;reproduction&quot;, &quot;effect&quot;: &quot;read&quot;, &quot;read&quot;: [&quot;.&quot;], &quot;write&quot;: [], &quot;resources&quot;: [], &quot;profile&quot;: &quot;standard&quot;, &quot;independent_of&quot;: [], &quot;objective&quot;: &quot;&quot;, &quot;max_attempts&quot;: 1, &quot;gate&quot;: false, &quot;origin&quot;: &quot;bug-hunt&quot;, &quot;when&quot;: {}, &quot;optional_inputs&quot;: [], &quot;recover_from&quot;: null, &quot;max_recoveries&quot;: 0, &quot;artifact_schema&quot;: {&quot;outcome&quot;: &quot;text&quot;, &quot;observations&quot;: &quot;list&quot;, &quot;conditions&quot;: &quot;list&quot;}, &quot;input_types&quot;: {}}</title><rect x="355.0" y="148" width="310" height="94" rx="8" fill="#eff6ff" stroke="#64748b"/><text x="510.0" y="170" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">reproduce · reproduce</text><text x="510.0" y="189" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">reproduce</text><text x="510.0" y="208" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">local: self</text></g><g><title>{&quot;stage&quot;: &quot;diagnose&quot;, &quot;skills&quot;: [&quot;diagnose&quot;], &quot;agent&quot;: &quot;diagnosis-agent&quot;, &quot;executor&quot;: &quot;delegated&quot;, &quot;depends_on&quot;: [&quot;inspect&quot;, &quot;reproduce&quot;], &quot;inputs&quot;: {&quot;objective&quot;: &quot;$input.objective&quot;, &quot;context&quot;: &quot;$input.context&quot;, &quot;inspect&quot;: &quot;inspect.findings&quot;, &quot;reproduce&quot;: &quot;reproduce.reproduction&quot;}, &quot;output&quot;: &quot;diagnosis&quot;, &quot;effect&quot;: &quot;read&quot;, &quot;read&quot;: [&quot;.&quot;], &quot;write&quot;: [], &quot;resources&quot;: [], &quot;profile&quot;: &quot;expert&quot;, &quot;independent_of&quot;: [], &quot;objective&quot;: &quot;&quot;, &quot;max_attempts&quot;: 1, &quot;gate&quot;: false, &quot;origin&quot;: &quot;bug-hunt&quot;, &quot;when&quot;: {&quot;reproduce&quot;: &quot;reproduced&quot;}, &quot;optional_inputs&quot;: [], &quot;recover_from&quot;: null, &quot;max_recoveries&quot;: 0, &quot;artifact_schema&quot;: {&quot;conclusion&quot;: &quot;text&quot;, &quot;hypotheses&quot;: &quot;list&quot;, &quot;observations&quot;: &quot;list&quot;, &quot;uncertainties&quot;: &quot;list&quot;}, &quot;input_types&quot;: {}}</title><rect x="185.0" y="276" width="310" height="94" rx="8" fill="#eff6ff" stroke="#64748b"/><text x="340.0" y="298" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">diagnose · diagnose</text><text x="340.0" y="317" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">diagnose</text><text x="340.0" y="336" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">delegated: diagnosis-agent</text></g><g><title>{&quot;stage&quot;: &quot;implement&quot;, &quot;skills&quot;: [&quot;implement&quot;], &quot;agent&quot;: &quot;repo-engineer&quot;, &quot;executor&quot;: &quot;delegated&quot;, &quot;depends_on&quot;: [&quot;diagnose&quot;], &quot;inputs&quot;: {&quot;objective&quot;: &quot;$input.objective&quot;, &quot;context&quot;: &quot;$input.context&quot;, &quot;diagnose&quot;: &quot;diagnose.diagnosis&quot;}, &quot;output&quot;: &quot;changes&quot;, &quot;effect&quot;: &quot;write&quot;, &quot;read&quot;: [&quot;.&quot;], &quot;write&quot;: [&quot;$write_scope&quot;], &quot;resources&quot;: [], &quot;profile&quot;: &quot;standard&quot;, &quot;independent_of&quot;: [], &quot;objective&quot;: &quot;&quot;, &quot;max_attempts&quot;: 1, &quot;gate&quot;: false, &quot;origin&quot;: &quot;bug-hunt&quot;, &quot;when&quot;: {}, &quot;optional_inputs&quot;: [], &quot;recover_from&quot;: null, &quot;max_recoveries&quot;: 0, &quot;artifact_schema&quot;: {&quot;summary&quot;: &quot;text&quot;, &quot;checks&quot;: &quot;list&quot;}, &quot;input_types&quot;: {}}</title><rect x="185.0" y="404" width="310" height="94" rx="8" fill="#eff6ff" stroke="#64748b"/><text x="340.0" y="426" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">fix · implement</text><text x="340.0" y="445" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">implement</text><text x="340.0" y="464" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">delegated: repo-engineer</text></g><g><title>{&quot;stage&quot;: &quot;validate&quot;, &quot;skills&quot;: [&quot;validate&quot;], &quot;agent&quot;: &quot;validation-engineer&quot;, &quot;executor&quot;: &quot;delegated&quot;, &quot;depends_on&quot;: [&quot;fix&quot;, &quot;reproduce&quot;], &quot;inputs&quot;: {&quot;objective&quot;: &quot;$input.objective&quot;, &quot;context&quot;: &quot;$input.context&quot;, &quot;fix&quot;: &quot;fix.changes&quot;, &quot;reproduce&quot;: &quot;reproduce.reproduction&quot;}, &quot;output&quot;: &quot;validation&quot;, &quot;effect&quot;: &quot;read&quot;, &quot;read&quot;: [&quot;.&quot;], &quot;write&quot;: [], &quot;resources&quot;: [], &quot;profile&quot;: &quot;standard&quot;, &quot;independent_of&quot;: [&quot;fix&quot;], &quot;objective&quot;: &quot;&quot;, &quot;max_attempts&quot;: 1, &quot;gate&quot;: false, &quot;origin&quot;: &quot;bug-hunt&quot;, &quot;when&quot;: {}, &quot;optional_inputs&quot;: [], &quot;recover_from&quot;: &quot;diagnose&quot;, &quot;max_recoveries&quot;: 2, &quot;artifact_schema&quot;: {&quot;checks&quot;: &quot;list&quot;, &quot;limitations&quot;: &quot;list&quot;}, &quot;input_types&quot;: {}}</title><rect x="185.0" y="532" width="310" height="94" rx="8" fill="#eff6ff" stroke="#64748b"/><text x="340.0" y="554" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">validate · validate</text><text x="340.0" y="573" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">validate</text><text x="340.0" y="592" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">delegated: validation-engineer</text></g><g><title>{&quot;stage&quot;: &quot;done&quot;, &quot;skills&quot;: [&quot;done-enough&quot;], &quot;agent&quot;: &quot;self&quot;, &quot;executor&quot;: &quot;local&quot;, &quot;depends_on&quot;: [&quot;validate&quot;, &quot;reproduce&quot;], &quot;inputs&quot;: {&quot;objective&quot;: &quot;$input.objective&quot;, &quot;context&quot;: &quot;$input.context&quot;, &quot;validate&quot;: &quot;validate.validation&quot;, &quot;reproduction&quot;: &quot;reproduce.reproduction&quot;}, &quot;output&quot;: &quot;assessment&quot;, &quot;effect&quot;: &quot;read&quot;, &quot;read&quot;: [&quot;.&quot;], &quot;write&quot;: [], &quot;resources&quot;: [], &quot;profile&quot;: &quot;standard&quot;, &quot;independent_of&quot;: [], &quot;objective&quot;: &quot;Only report complete if the fix is validated or authority proves expected behaviour. Not reproduced is unresolved.&quot;, &quot;max_attempts&quot;: 1, &quot;gate&quot;: true, &quot;origin&quot;: &quot;bug-hunt&quot;, &quot;when&quot;: {}, &quot;optional_inputs&quot;: [&quot;validate&quot;], &quot;recover_from&quot;: null, &quot;max_recoveries&quot;: 0, &quot;artifact_schema&quot;: {&quot;outcome&quot;: &quot;text&quot;, &quot;criteria&quot;: &quot;criteria&quot;, &quot;remaining&quot;: &quot;list&quot;}, &quot;input_types&quot;: {}}</title><rect x="185.0" y="660" width="310" height="94" rx="8" fill="#eff6ff" stroke="#64748b"/><text x="340.0" y="682" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">done · done</text><text x="340.0" y="701" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">done-enough</text><text x="340.0" y="720" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f172a">local: self</text></g><text x="12" y="788" font-family="sans-serif" font-size="12" fill="#0f172a">diagnose: conditional on {&#x27;reproduce&#x27;: &#x27;reproduced&#x27;}</text><text x="12" y="810" font-family="sans-serif" font-size="12" fill="#0f172a">validate: retry diagnose (max 2)</text></svg></div><h2>Stage details</h2><details><summary>goal · goal</summary><pre>{
+  &quot;stage&quot;: &quot;goal&quot;,
+  &quot;skills&quot;: [
+    &quot;define-goal&quot;
+  ],
+  &quot;agent&quot;: &quot;self&quot;,
+  &quot;executor&quot;: &quot;local&quot;,
+  &quot;depends_on&quot;: [],
+  &quot;inputs&quot;: {
+    &quot;objective&quot;: &quot;$input.objective&quot;,
+    &quot;context&quot;: &quot;$input.context&quot;
+  },
+  &quot;output&quot;: &quot;criteria&quot;,
+  &quot;effect&quot;: &quot;read&quot;,
+  &quot;read&quot;: [
+    &quot;.&quot;
+  ],
+  &quot;write&quot;: [],
+  &quot;resources&quot;: [],
+  &quot;profile&quot;: &quot;standard&quot;,
+  &quot;independent_of&quot;: [],
+  &quot;objective&quot;: &quot;&quot;,
+  &quot;max_attempts&quot;: 1,
+  &quot;gate&quot;: false,
+  &quot;origin&quot;: &quot;bug-hunt&quot;,
+  &quot;when&quot;: {},
+  &quot;optional_inputs&quot;: [],
+  &quot;recover_from&quot;: null,
+  &quot;max_recoveries&quot;: 0,
+  &quot;artifact_schema&quot;: {
+    &quot;criteria&quot;: &quot;list&quot;,
+    &quot;constraints&quot;: &quot;list&quot;
+  },
+  &quot;input_types&quot;: {},
+  &quot;runtime&quot;: {}
+}</pre></details><details><summary>inspect · inspect</summary><pre>{
+  &quot;stage&quot;: &quot;inspect&quot;,
+  &quot;skills&quot;: [
+    &quot;inspect-repo&quot;
+  ],
+  &quot;agent&quot;: &quot;self&quot;,
+  &quot;executor&quot;: &quot;local&quot;,
+  &quot;depends_on&quot;: [
+    &quot;goal&quot;
+  ],
+  &quot;inputs&quot;: {
+    &quot;objective&quot;: &quot;$input.objective&quot;,
+    &quot;context&quot;: &quot;$input.context&quot;,
+    &quot;goal&quot;: &quot;goal.criteria&quot;
+  },
+  &quot;output&quot;: &quot;findings&quot;,
+  &quot;effect&quot;: &quot;read&quot;,
+  &quot;read&quot;: [
+    &quot;.&quot;
+  ],
+  &quot;write&quot;: [],
+  &quot;resources&quot;: [],
+  &quot;profile&quot;: &quot;standard&quot;,
+  &quot;independent_of&quot;: [],
+  &quot;objective&quot;: &quot;&quot;,
+  &quot;max_attempts&quot;: 1,
+  &quot;gate&quot;: false,
+  &quot;origin&quot;: &quot;bug-hunt&quot;,
+  &quot;when&quot;: {},
+  &quot;optional_inputs&quot;: [],
+  &quot;recover_from&quot;: null,
+  &quot;max_recoveries&quot;: 0,
+  &quot;artifact_schema&quot;: {
+    &quot;findings&quot;: &quot;list&quot;,
+    &quot;limitations&quot;: &quot;list&quot;
+  },
+  &quot;input_types&quot;: {},
+  &quot;runtime&quot;: {}
+}</pre></details><details><summary>reproduce · reproduce</summary><pre>{
+  &quot;stage&quot;: &quot;reproduce&quot;,
+  &quot;skills&quot;: [
+    &quot;reproduce&quot;
+  ],
+  &quot;agent&quot;: &quot;self&quot;,
+  &quot;executor&quot;: &quot;local&quot;,
+  &quot;depends_on&quot;: [
+    &quot;goal&quot;
+  ],
+  &quot;inputs&quot;: {
+    &quot;objective&quot;: &quot;$input.objective&quot;,
+    &quot;context&quot;: &quot;$input.context&quot;,
+    &quot;goal&quot;: &quot;goal.criteria&quot;
+  },
+  &quot;output&quot;: &quot;reproduction&quot;,
+  &quot;effect&quot;: &quot;read&quot;,
+  &quot;read&quot;: [
+    &quot;.&quot;
+  ],
+  &quot;write&quot;: [],
+  &quot;resources&quot;: [],
+  &quot;profile&quot;: &quot;standard&quot;,
+  &quot;independent_of&quot;: [],
+  &quot;objective&quot;: &quot;&quot;,
+  &quot;max_attempts&quot;: 1,
+  &quot;gate&quot;: false,
+  &quot;origin&quot;: &quot;bug-hunt&quot;,
+  &quot;when&quot;: {},
+  &quot;optional_inputs&quot;: [],
+  &quot;recover_from&quot;: null,
+  &quot;max_recoveries&quot;: 0,
+  &quot;artifact_schema&quot;: {
+    &quot;outcome&quot;: &quot;text&quot;,
+    &quot;observations&quot;: &quot;list&quot;,
+    &quot;conditions&quot;: &quot;list&quot;
+  },
+  &quot;input_types&quot;: {},
+  &quot;runtime&quot;: {}
+}</pre></details><details><summary>diagnose · diagnose</summary><pre>{
+  &quot;stage&quot;: &quot;diagnose&quot;,
+  &quot;skills&quot;: [
+    &quot;diagnose&quot;
+  ],
+  &quot;agent&quot;: &quot;diagnosis-agent&quot;,
+  &quot;executor&quot;: &quot;delegated&quot;,
+  &quot;depends_on&quot;: [
+    &quot;inspect&quot;,
+    &quot;reproduce&quot;
+  ],
+  &quot;inputs&quot;: {
+    &quot;objective&quot;: &quot;$input.objective&quot;,
+    &quot;context&quot;: &quot;$input.context&quot;,
+    &quot;inspect&quot;: &quot;inspect.findings&quot;,
+    &quot;reproduce&quot;: &quot;reproduce.reproduction&quot;
+  },
+  &quot;output&quot;: &quot;diagnosis&quot;,
+  &quot;effect&quot;: &quot;read&quot;,
+  &quot;read&quot;: [
+    &quot;.&quot;
+  ],
+  &quot;write&quot;: [],
+  &quot;resources&quot;: [],
+  &quot;profile&quot;: &quot;expert&quot;,
+  &quot;independent_of&quot;: [],
+  &quot;objective&quot;: &quot;&quot;,
+  &quot;max_attempts&quot;: 1,
+  &quot;gate&quot;: false,
+  &quot;origin&quot;: &quot;bug-hunt&quot;,
+  &quot;when&quot;: {
+    &quot;reproduce&quot;: &quot;reproduced&quot;
+  },
+  &quot;optional_inputs&quot;: [],
+  &quot;recover_from&quot;: null,
+  &quot;max_recoveries&quot;: 0,
+  &quot;artifact_schema&quot;: {
+    &quot;conclusion&quot;: &quot;text&quot;,
+    &quot;hypotheses&quot;: &quot;list&quot;,
+    &quot;observations&quot;: &quot;list&quot;,
+    &quot;uncertainties&quot;: &quot;list&quot;
+  },
+  &quot;input_types&quot;: {},
+  &quot;runtime&quot;: {}
+}</pre></details><details><summary>fix · implement</summary><pre>{
+  &quot;stage&quot;: &quot;implement&quot;,
+  &quot;skills&quot;: [
+    &quot;implement&quot;
+  ],
+  &quot;agent&quot;: &quot;repo-engineer&quot;,
+  &quot;executor&quot;: &quot;delegated&quot;,
+  &quot;depends_on&quot;: [
+    &quot;diagnose&quot;
+  ],
+  &quot;inputs&quot;: {
+    &quot;objective&quot;: &quot;$input.objective&quot;,
+    &quot;context&quot;: &quot;$input.context&quot;,
+    &quot;diagnose&quot;: &quot;diagnose.diagnosis&quot;
+  },
+  &quot;output&quot;: &quot;changes&quot;,
+  &quot;effect&quot;: &quot;write&quot;,
+  &quot;read&quot;: [
+    &quot;.&quot;
+  ],
+  &quot;write&quot;: [
+    &quot;$write_scope&quot;
+  ],
+  &quot;resources&quot;: [],
+  &quot;profile&quot;: &quot;standard&quot;,
+  &quot;independent_of&quot;: [],
+  &quot;objective&quot;: &quot;&quot;,
+  &quot;max_attempts&quot;: 1,
+  &quot;gate&quot;: false,
+  &quot;origin&quot;: &quot;bug-hunt&quot;,
+  &quot;when&quot;: {},
+  &quot;optional_inputs&quot;: [],
+  &quot;recover_from&quot;: null,
+  &quot;max_recoveries&quot;: 0,
+  &quot;artifact_schema&quot;: {
+    &quot;summary&quot;: &quot;text&quot;,
+    &quot;checks&quot;: &quot;list&quot;
+  },
+  &quot;input_types&quot;: {},
+  &quot;runtime&quot;: {}
+}</pre></details><details><summary>validate · validate</summary><pre>{
+  &quot;stage&quot;: &quot;validate&quot;,
+  &quot;skills&quot;: [
+    &quot;validate&quot;
+  ],
+  &quot;agent&quot;: &quot;validation-engineer&quot;,
+  &quot;executor&quot;: &quot;delegated&quot;,
+  &quot;depends_on&quot;: [
+    &quot;fix&quot;,
+    &quot;reproduce&quot;
+  ],
+  &quot;inputs&quot;: {
+    &quot;objective&quot;: &quot;$input.objective&quot;,
+    &quot;context&quot;: &quot;$input.context&quot;,
+    &quot;fix&quot;: &quot;fix.changes&quot;,
+    &quot;reproduce&quot;: &quot;reproduce.reproduction&quot;
+  },
+  &quot;output&quot;: &quot;validation&quot;,
+  &quot;effect&quot;: &quot;read&quot;,
+  &quot;read&quot;: [
+    &quot;.&quot;
+  ],
+  &quot;write&quot;: [],
+  &quot;resources&quot;: [],
+  &quot;profile&quot;: &quot;standard&quot;,
+  &quot;independent_of&quot;: [
+    &quot;fix&quot;
+  ],
+  &quot;objective&quot;: &quot;&quot;,
+  &quot;max_attempts&quot;: 1,
+  &quot;gate&quot;: false,
+  &quot;origin&quot;: &quot;bug-hunt&quot;,
+  &quot;when&quot;: {},
+  &quot;optional_inputs&quot;: [],
+  &quot;recover_from&quot;: &quot;diagnose&quot;,
+  &quot;max_recoveries&quot;: 2,
+  &quot;artifact_schema&quot;: {
+    &quot;checks&quot;: &quot;list&quot;,
+    &quot;limitations&quot;: &quot;list&quot;
+  },
+  &quot;input_types&quot;: {},
+  &quot;runtime&quot;: {}
+}</pre></details><details><summary>done · done</summary><pre>{
+  &quot;stage&quot;: &quot;done&quot;,
+  &quot;skills&quot;: [
+    &quot;done-enough&quot;
+  ],
+  &quot;agent&quot;: &quot;self&quot;,
+  &quot;executor&quot;: &quot;local&quot;,
+  &quot;depends_on&quot;: [
+    &quot;validate&quot;,
+    &quot;reproduce&quot;
+  ],
+  &quot;inputs&quot;: {
+    &quot;objective&quot;: &quot;$input.objective&quot;,
+    &quot;context&quot;: &quot;$input.context&quot;,
+    &quot;validate&quot;: &quot;validate.validation&quot;,
+    &quot;reproduction&quot;: &quot;reproduce.reproduction&quot;
+  },
+  &quot;output&quot;: &quot;assessment&quot;,
+  &quot;effect&quot;: &quot;read&quot;,
+  &quot;read&quot;: [
+    &quot;.&quot;
+  ],
+  &quot;write&quot;: [],
+  &quot;resources&quot;: [],
+  &quot;profile&quot;: &quot;standard&quot;,
+  &quot;independent_of&quot;: [],
+  &quot;objective&quot;: &quot;Only report complete if the fix is validated or authority proves expected behaviour. Not reproduced is unresolved.&quot;,
+  &quot;max_attempts&quot;: 1,
+  &quot;gate&quot;: true,
+  &quot;origin&quot;: &quot;bug-hunt&quot;,
+  &quot;when&quot;: {},
+  &quot;optional_inputs&quot;: [
+    &quot;validate&quot;
+  ],
+  &quot;recover_from&quot;: null,
+  &quot;max_recoveries&quot;: 0,
+  &quot;artifact_schema&quot;: {
+    &quot;outcome&quot;: &quot;text&quot;,
+    &quot;criteria&quot;: &quot;criteria&quot;,
+    &quot;remaining&quot;: &quot;list&quot;
+  },
+  &quot;input_types&quot;: {},
+  &quot;runtime&quot;: {}
+}</pre></details></html>

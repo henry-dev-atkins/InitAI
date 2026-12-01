@@ -21,6 +21,8 @@ from typing import Any, Iterator
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / ".codex/ai_space/engine"))
+from coordination import project_lock, graph_claims, convergence_claims
 ORCHESTRATOR_SCRIPTS = HERE.parent / "skills/orchestrator/scripts"
 if str(ORCHESTRATOR_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(ORCHESTRATOR_SCRIPTS))
@@ -36,7 +38,7 @@ from validate_plan_preflight import validate_plan  # noqa: E402
 GLOBAL_OPERATIONS = {"conformance", "collate", "select"}
 EXECUTOR_PROFILES = {"coding_monkey", "standard", "expert", "adversarial", "long_context", "math_genius"}
 STATE_VERSION = 2
-AUDIT_EXCLUDES = (".git", "AI_SPACE/sessions", "temp")
+AUDIT_EXCLUDES = (".git", ".codex/ai_space/sessions", "temp")
 
 
 class WorkflowError(Exception):
@@ -583,8 +585,8 @@ def normalise_plan(repo: Path, state: dict[str, Any], result: dict[str, Any], ro
     for key in ("write_scope", "read_scope"):
         plan[key] = [repo_path(repo, value) for value in result[key]]
         require(len(plan[key]) == len(set(plan[key])), f"Duplicate normalised paths in {key}")
-        require(not any(overlap(path, "AI_SPACE") for path in plan[key]),
-                f"Worker scope cannot include AI_SPACE: {key}")
+        require(not any(overlap(path, ".codex/ai_space") for path in plan[key]),
+                f"Worker scope cannot include .codex/ai_space: {key}")
     for resource in plan["resources"]:
         require(resource == resource.strip(), "Resource names must not have surrounding whitespace")
     if plan["write_scope"]:
@@ -713,7 +715,7 @@ def apply_result(repo: Path, state: dict[str, Any], claim: dict[str, Any],
                 raise UnexpectedRepositoryChange(f"Changed file is outside write_scope: {changed}")
             if (repo / changed).is_dir():
                 raise UnexpectedRepositoryChange(f"changed_files must name files: {changed}")
-            for protected in ("AI_SPACE", state["workflow_path"], state["authority"]["path"], state["session"]):
+            for protected in (".codex/ai_space", state["workflow_path"], state["authority"]["path"], state["session"]):
                 if overlap(changed, protected):
                     raise UnexpectedRepositoryChange(
                         f"Changed file is protected workflow state or authority: {changed}"
@@ -805,20 +807,20 @@ def run_command(args: argparse.Namespace) -> dict[str, Any]:
     require(args.session is not None, "--session is required for this command")
     session_relative = repo_path(repo, args.session)
     session = repo / session_relative
-    session_root = repo / "AI_SPACE/sessions"
+    session_root = repo / ".codex/ai_space/sessions"
     require(session.is_relative_to(session_root) and session != session_root,
-            "--session must name a directory inside AI_SPACE/sessions")
+            "--session must name a directory inside .codex/ai_space/sessions")
     if args.command == "init":
         session.mkdir(parents=True, exist_ok=True)
     require(session.is_dir(), "Session does not exist. Run init first")
-    with session_lock(session):
+    with project_lock(repo), session_lock(session):
         state_path = session / "state.json"
         if args.command == "init":
             require(not state_path.exists(), "Session already exists. Use its saved state or choose a new session")
             authority_path, authority_text = evidence_file(repo, args.authority)
-            if (repo / "AI_SPACE/SPEC.md").is_file():
-                require(authority_path == repo_path(repo, "AI_SPACE/SPEC.md"),
-                        "AI_SPACE/SPEC.md is present and must be the authority")
+            if (repo / ".codex/ai_space/SPEC.md").is_file():
+                require(authority_path == repo_path(repo, ".codex/ai_space/SPEC.md"),
+                        ".codex/ai_space/SPEC.md is present and must be the authority")
             state: dict[str, Any] = {
                 "version": STATE_VERSION, "repo": str(repo), "session": session_relative,
                 "workflow_path": workflow_path, "workflow": workflow,
@@ -845,8 +847,8 @@ def run_command(args: argparse.Namespace) -> dict[str, Any]:
                 "Workflow policy changed. Start a fresh session explicitly")
         _, authority_text = evidence_file(repo, state["authority"]["path"])
         require(authority_text == state["authority"]["text"], "Authority text changed. Start a fresh session explicitly")
-        if (repo / "AI_SPACE/SPEC.md").is_file():
-            require(state["authority"]["path"] == repo_path(repo, "AI_SPACE/SPEC.md"),
+        if (repo / ".codex/ai_space/SPEC.md").is_file():
+            require(state["authority"]["path"] == repo_path(repo, ".codex/ai_space/SPEC.md"),
                     "Project spec was added. Start a fresh session with that authority")
         if args.command == "status":
             return {"ok": True, "state": state}
@@ -875,6 +877,8 @@ def run_command(args: argparse.Namespace) -> dict[str, Any]:
             record["status"] = "closed"
             response = {"ok": True, "agent": record}
         elif args.command == "claim":
+            require(not graph_claims(repo), "Graph workflow has active claims; pause or drain it first")
+            require(not convergence_claims(repo, exclude=session), "Another convergence session has active claims")
             require(bool(args.agent.strip()) and "\n" not in args.agent, "--agent must name an actual agent instance")
             require(args.agent in state["agents"], "Agent must be opened before claiming work")
             require(state["agents"][args.agent]["status"] == "live",
@@ -1014,7 +1018,7 @@ def main() -> int:
                  "claim", "complete", "release", "resume", "invalidate"):
         command = commands.add_parser(name, parents=[common])
         if name == "init":
-            command.add_argument("--authority", default="AI_SPACE/SPEC.md")
+            command.add_argument("--authority", default=".codex/ai_space/SPEC.md")
         elif name == "claim":
             command.add_argument("--task", required=True)
             command.add_argument("--agent", required=True)

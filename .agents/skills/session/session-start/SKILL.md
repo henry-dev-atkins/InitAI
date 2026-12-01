@@ -3,6 +3,10 @@ name: session-start
 description: Start one lightweight orchestration session and create only the minimal durable files needed to resume the simple convergence loop.
 ---
 
+## Invocation boundary
+
+For a graph run, use `python initai.py run start` after workflow selection. Return the run ID and context to the caller. The layout below is only for specialised spec-convergence sessions.
+
 # [SESSION.START]
 
 Teach back the project, philosophy, goals and idea.
@@ -20,7 +24,7 @@ Then note:
 Store session work under `$workflow-structure`.
 
 ```text
-AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/
+.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/
   misalignments.md
   workstreams.md
   selected_workstreams.md
@@ -31,4 +35,4 @@ AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/
 
 Record the human objective and the current spec path. Do not create empty registers, manifests, queues, contract databases, evidence ledgers, or other control files unless the task independently needs them.
 
-Then hand control to `$orchestrator`.
+Return the session context to the caller. Invoke `$orchestrator` only if the caller requested convergence execution.

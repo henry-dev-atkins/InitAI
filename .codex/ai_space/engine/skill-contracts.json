@@ -1,0 +1,322 @@
+{
+  "define-goal": [
+    "goal"
+  ],
+  "inspect-repo": [
+    "inspect"
+  ],
+  "research": [
+    "research"
+  ],
+  "diagnose": [
+    "diagnose"
+  ],
+  "brainstorm": [
+    "brainstorm"
+  ],
+  "decompose": [
+    "decompose"
+  ],
+  "design": [
+    "design"
+  ],
+  "plan": [
+    "plan"
+  ],
+  "peer-review": [
+    "review"
+  ],
+  "implement": [
+    "implement"
+  ],
+  "write-specification": [
+    "write-spec"
+  ],
+  "reproduce": [
+    "reproduce"
+  ],
+  "benchmark": [
+    "baseline"
+  ],
+  "experiment-design": [
+    "experiment-design"
+  ],
+  "run-experiment": {
+    "supports": [
+      "experiment",
+      "trial"
+    ],
+    "requires_artifacts": [
+      "experiment_plan"
+    ]
+  },
+  "analyse-results": [
+    "analyse"
+  ],
+  "conformance": [
+    "conformance",
+    "validate"
+  ],
+  "validate": [
+    "validate"
+  ],
+  "test": [
+    "test"
+  ],
+  "integrate": [
+    "integrate"
+  ],
+  "synthesise": [
+    "synthesise"
+  ],
+  "done-enough": [
+    "done"
+  ],
+  "conclude": [
+    "conclude"
+  ],
+  "design-math-problem": [
+    "formalise"
+  ],
+  "solve-math-problem": {
+    "supports": [
+      "solve"
+    ],
+    "requires_artifacts": [
+      "problem"
+    ]
+  },
+  "verify-math": [
+    "verify-math"
+  ],
+  "evaluate-workflow": [
+    "evaluate-workflow",
+    "compare-intervention"
+  ],
+  "assess-plan": [
+    "review"
+  ],
+  "first-principles": [
+    "diagnose",
+    "design",
+    "solve"
+  ],
+  "outside-the-box": [
+    "brainstorm"
+  ],
+  "optimise-context": [
+    "inspect",
+    "review"
+  ],
+  "assumption-audit": [
+    "review",
+    "diagnose",
+    "design"
+  ],
+  "workflow-explain": [
+    "synthesise"
+  ],
+  "design-workflow": {
+    "supports": [
+      "design",
+      "workflow-definition"
+    ],
+    "requires_artifacts": []
+  },
+  "propose-learning": [
+    "evaluate-workflow"
+  ],
+  "requirements-discovery": [
+    "goal"
+  ],
+  "ask-first": [
+    "goal"
+  ],
+  "bulk-read": [
+    "inspect",
+    "research"
+  ],
+  "code-tour": [
+    "inspect"
+  ],
+  "find-dev-artifacts": [
+    "inspect"
+  ],
+  "maintain-declutter": [
+    "inspect"
+  ],
+  "maintain-review": [
+    "inspect",
+    "review"
+  ],
+  "maintain-techdebt": [
+    "inspect",
+    "review"
+  ],
+  "maintain-despaghettify": [
+    "inspect",
+    "review"
+  ],
+  "maintain-elegance": [
+    "inspect",
+    "review"
+  ],
+  "maintain-terminology": [
+    "inspect",
+    "review"
+  ],
+  "change-impact-analysis": [
+    "inspect",
+    "plan"
+  ],
+  "scientific-literature-review": [
+    "research"
+  ],
+  "why": [
+    "diagnose"
+  ],
+  "implementation-desk-check": [
+    "diagnose",
+    "review",
+    "test"
+  ],
+  "finding-verification": [
+    "diagnose",
+    "validate"
+  ],
+  "verify-finding": [
+    "diagnose",
+    "validate"
+  ],
+  "strategy-review": [
+    "diagnose",
+    "design",
+    "review"
+  ],
+  "workflow-structure": [
+    "design"
+  ],
+  "workflow-ontology": [
+    "design"
+  ],
+  "procedural-task-entry-points": [
+    "design"
+  ],
+  "outcome-decomposition": [
+    "decompose"
+  ],
+  "select-ready-work": [
+    "decompose"
+  ],
+  "vertical-slicing": [
+    "decompose",
+    "implement"
+  ],
+  "plan-sub": [
+    "decompose",
+    "plan"
+  ],
+  "plan-parallel-collate": [
+    "plan"
+  ],
+  "bounded-execution": [
+    "plan"
+  ],
+  "plan-review": [
+    "review"
+  ],
+  "plan-elegance": [
+    "review"
+  ],
+  "plan-desk-check": [
+    "review"
+  ],
+  "plan-preflight": [
+    "review"
+  ],
+  "parallel-safety": [
+    "review"
+  ],
+  "adversarial-review": [
+    "review"
+  ],
+  "parsimonious": [
+    "review"
+  ],
+  "code-style": [
+    "review"
+  ],
+  "verbosity-review": [
+    "review"
+  ],
+  "pattern-write": [
+    "implement"
+  ],
+  "test-driven-development": [
+    "implement",
+    "test"
+  ],
+  "thorough-removal": [
+    "implement"
+  ],
+  "spec-edit": [
+    "write-spec"
+  ],
+  "comprehensive-testing": [
+    "test",
+    "validate"
+  ],
+  "done": [
+    "done",
+    "conclude"
+  ],
+  "retro": [
+    "evaluate-workflow"
+  ],
+  "progress-report": [
+    "evaluate-workflow"
+  ],
+  "learn": [
+    "evaluate-workflow"
+  ],
+  "technical-writing": [
+    "synthesise",
+    "conclude"
+  ],
+  "writing-guide": [
+    "synthesise"
+  ],
+  "henrys-voice": [
+    "synthesise"
+  ],
+  "write-concisely": [
+    "synthesise"
+  ],
+  "unslop": [
+    "synthesise"
+  ],
+  "simplified-technical-english": [
+    "synthesise"
+  ],
+  "show-me-your-work": [
+    "synthesise"
+  ],
+  "teach": [
+    "synthesise"
+  ],
+  "glossary": [
+    "synthesise"
+  ],
+  "design-rsi-loop": [
+    "design",
+    "experiment-design"
+  ],
+  "proof-strategy": [
+    "solve",
+    "formalise"
+  ],
+  "mathematical-experiment": [
+    "experiment-design",
+    "solve"
+  ]
+}

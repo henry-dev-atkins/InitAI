@@ -1,0 +1,72 @@
+[workflow]
+id = "plan-only"
+description = "Produce a reviewed implementation plan without code changes"
+version = 1
+status = "standard"
+
+applicability = "Produce a reviewed implementation plan without code changes"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.inspect]
+stage = "inspect"
+skills = ["inspect-repo"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.inspect.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.plan]
+stage = "plan"
+skills = ["plan", "change-impact-analysis"]
+agent = "self"
+executor = "local"
+depends_on = ["inspect"]
+[nodes.plan.inputs]
+objective = "$input.objective"
+context = "$input.context"
+inspect = "inspect.findings"
+
+[nodes.review]
+stage = "review"
+skills = ["assess-plan", "plan-review"]
+agent = "initai-reviewer"
+executor = "delegated"
+profile = "expert"
+depends_on = ["plan"]
+independent_of = ["plan"]
+[nodes.review.inputs]
+objective = "$input.objective"
+context = "$input.context"
+plan = "plan.plan"
+
+[nodes.done]
+stage = "conclude"
+skills = ["conclude"]
+agent = "self"
+executor = "local"
+depends_on = ["review", "plan"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+review = "review.review"
+plan = "plan.plan"

@@ -17,12 +17,12 @@ GLOB_CHARS = re.compile(r"[*?\[]")
 
 DEFAULT_TREE_EXCLUDES = (
     ".git",
-    "AI_SPACE/sessions",
-    "AI_SPACE/handovers",
-    "AI_SPACE/archive",
-    "AI_SPACE/current_state.md",
-    "AI_SPACE/TODO.md",
-    "AI_SPACE/AI_LEARNINGS_LOG.md",
+    ".codex/ai_space/sessions",
+    ".codex/ai_space/handovers",
+    ".codex/ai_space/archive",
+    ".codex/ai_space/current_state.md",
+    ".codex/ai_space/TODO.md",
+    ".codex/ai_space/AI_LEARNINGS.md",
     "archive",
     "temp",
     ".ruff_cache",

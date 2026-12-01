@@ -1,0 +1,209 @@
+[stages.goal]
+output = "criteria"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["define-goal"]
+
+[stages.inspect]
+output = "findings"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["inspect-repo"]
+
+[stages.research]
+output = "findings"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["research"]
+
+[stages.diagnose]
+output = "diagnosis"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["diagnose"]
+
+[stages.brainstorm]
+output = "alternatives"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["brainstorm"]
+
+[stages.decompose]
+output = "workstreams"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["decompose"]
+
+[stages.design]
+output = "design"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["design"]
+
+[stages.plan]
+output = "plan"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["plan"]
+
+[stages.review]
+output = "review"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["peer-review"]
+
+[stages.implement]
+output = "changes"
+effect = "write"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["implement"]
+
+[stages.write-spec]
+output = "specification"
+effect = "write"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["write-specification"]
+
+[stages.reproduce]
+output = "reproduction"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["reproduce"]
+
+[stages.baseline]
+output = "baseline"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["benchmark"]
+
+[stages.experiment-design]
+output = "experiment_plan"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["experiment-design"]
+
+[stages.experiment]
+output = "experiment_result"
+effect = "write"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["run-experiment"]
+
+[stages.analyse]
+output = "analysis"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["analyse-results"]
+
+[stages.conformance]
+output = "findings"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["conformance"]
+
+[stages.validate]
+output = "validation"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["validate"]
+
+[stages.test]
+output = "test_result"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["test"]
+
+[stages.integrate]
+output = "integration"
+effect = "write"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["integrate"]
+
+[stages.synthesise]
+output = "synthesis"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["synthesise"]
+
+[stages.done]
+output = "assessment"
+effect = "read"
+gate = true
+inputs = ["objective"]
+recommended_skills = ["done-enough"]
+
+[stages.conclude]
+output = "conclusion"
+effect = "read"
+gate = true
+inputs = ["objective"]
+recommended_skills = ["conclude"]
+
+[stages.formalise]
+output = "problem"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["design-math-problem"]
+
+[stages.solve]
+output = "solution"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["solve-math-problem"]
+
+[stages.verify-math]
+output = "verification"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["verify-math"]
+
+[stages.evaluate-workflow]
+output = "evaluation"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["evaluate-workflow"]
+
+[stages.workflow-definition]
+output = "workflow_definition"
+effect = "read"
+gate = false
+inputs = ["objective", "criteria"]
+recommended_skills = ["design-workflow"]
+
+[stages.trial]
+output = "experiment_result"
+effect = "read"
+gate = false
+inputs = ["objective", "design"]
+recommended_skills = ["run-experiment"]
+
+[stages.compare-intervention]
+output = "intervention_decision"
+effect = "read"
+gate = false
+inputs = ["objective", "baseline", "trial", "design"]
+recommended_skills = ["evaluate-workflow"]

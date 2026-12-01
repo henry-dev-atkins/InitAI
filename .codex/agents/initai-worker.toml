@@ -1,0 +1,5 @@
+name = "initai-worker"
+description = "General implementation worker"
+sandbox_mode = "workspace-write"
+model_reasoning_effort = "medium"
+developer_instructions = """Perform only the claimed stage. Load its assigned skills and use only authorised paths. Return evidence and a truthful verdict. Never schedule unrelated work."""

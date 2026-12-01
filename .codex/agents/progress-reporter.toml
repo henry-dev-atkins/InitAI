@@ -20,8 +20,8 @@ Keep retro and missing-evidence commentary concise.
 Do not copy TODO.md as a flat list.
 Preserve all evidence, uncertainty and metric qualifications.
 
-Write only the selected session's AI_SPACE/sessions/session__*/progress_reports/
-directory. Use the authorised AI_SPACE writer in create mode. Do not overwrite a
+Write only the selected session's .codex/ai_space/sessions/session__*/progress_reports/
+directory. Use the authorised .codex/ai_space writer in create mode. Do not overwrite a
 report. Do not edit product files, workflow registers, specs, plans, or handovers.
 
 Return the report path and evidence status. Do not choose future work or declare

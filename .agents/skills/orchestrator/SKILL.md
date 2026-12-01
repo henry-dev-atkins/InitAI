@@ -3,11 +3,15 @@ name: orchestrator
 description: Dispatch the checked spec-convergence workflow through .agents/workflow/run.py. Use to review spec conformance, collate and select workstreams, plan and independently review, implement and independently review, and repeat until fresh full conformance passes.
 ---
 
+## Invocation boundary
+
+This skill is the specialised spec-convergence workflow executor. Any caller may invoke it with the explicit authority and session inputs required below. It is not the generic workflow selector. Use `$design-workflow` and `$run-workflow` for other tasks. Do not run concurrently with graph-engine work.
+
 # Orchestrator Procedure
 
 This skill guides the manager in `.codex/agents/orchestrator.toml`.
 
-`AI_SPACE/SPEC.md` is the product authority. If it is absent, follow the explicit-prompt authority rule in `AGENTS.md`. The orchestrator is the control thread. Agents do bounded work and return evidence. The outer spec review decides whether the campaign is finished.
+`.codex/ai_space/SPEC.md` is the product authority. If it is absent, follow the explicit-prompt authority rule in `AGENTS.md`. The orchestrator is the control thread. Agents do bounded work and return evidence. The outer spec review decides whether the campaign is finished.
 
 Counterexample-guided convergence toward specification conformance: each evidence-backed misalignment from `$conformance` is a practical counterexample to the claim that the repository satisfies the specification.
 

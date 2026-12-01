@@ -1,14 +1,18 @@
 ---
 name: workflow-structure
-description: Define the minimal AI_SPACE file layout for the simplified conformance, workstreams, plans, and implementation-review loop.
+description: Define the minimal .codex/ai_space file layout for the simplified conformance, workstreams, plans, and implementation-review loop.
 ---
+
+## Invocation boundary
+
+The generic workflow engine owns its run state under `.codex/ai_space/sessions/`; see its README. The layout below is for the specialised convergence workflow only.
 
 # [WORKFLOW_STRUCTURE]
 
 Use this structure for substantial orchestrated work:
 
 ```text
-AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/
+.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/
   misalignments.md
   workstreams.md
   selected_workstreams.md

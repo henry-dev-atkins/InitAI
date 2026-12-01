@@ -16,14 +16,14 @@ prefix_rule(
     pattern = ["Get-ChildItem"],
     decision = "allow",
     justification = "Safe directory inspection.",
-    match = ["Get-ChildItem", "Get-ChildItem AI_SPACE"],
+    match = ["Get-ChildItem", "Get-ChildItem .codex/ai_space"],
 )
 
 prefix_rule(
     pattern = ["Test-Path"],
     decision = "allow",
     justification = "Safe path existence check.",
-    match = ["Test-Path AGENTS.md", "Test-Path AI_SPACE/SPEC.md"],
+    match = ["Test-Path AGENTS.md", "Test-Path .codex/ai_space/SPEC.md"],
 )
 
 prefix_rule(

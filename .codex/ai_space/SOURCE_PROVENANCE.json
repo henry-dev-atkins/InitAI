@@ -1,0 +1,44 @@
+{
+  "purpose": "Source and licence provenance for imported active skills",
+  "reviewed_not_imported": [
+    {
+      "capability": "blueprint",
+      "source": "https://github.com/akshay-diwadkar/first-four-hours/blob/main/docs/skills/blueprint.md",
+      "contract_source": "https://github.com/akshay-diwadkar/first-four-hours/blob/main/skills/workbench/blueprint/SKILL.md",
+      "license": "MIT",
+      "license_source": "https://github.com/akshay-diwadkar/first-four-hours/blob/main/LICENSE",
+      "review_source": "https://www.claudepluginhub.com/skills/akshay-diwadkar-first-four-hours/blueprint",
+      "reason": "The upstream GitHub contract URL is linked and the current contract is readable through a public mirror; the active skill remains an authored adaptation, not a verbatim import."
+    }
+  ],
+  "entries": [
+    {
+      "path": ".agents/skills/socratic-tutor/SKILL.md",
+      "source": "https://github.com/janestreet/agent_skills/tree/master/socratic-tutor",
+      "license": "MIT",
+      "license_source": "https://raw.githubusercontent.com/janestreet/agent_skills/master/LICENSE.md",
+      "sha256": "AB08609E16F7137EC4CB41F31076D0500F9A8962AD08D85F5DB067C967AD6899"
+    },
+    {
+      "path": ".agents/skills/wait-what/SKILL.md",
+      "source": "https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/wait-what/SKILL.md",
+      "license": "MIT",
+      "license_source": "https://raw.githubusercontent.com/mattpocock/skills/main/LICENSE",
+      "sha256": "D961BB37DEFD975C539427EDB8F450CDBCCDCDD552E213C1ECE46676A7970905"
+    },
+    {
+      "path": ".agents/skills/loop-me/SKILL.md",
+      "source": "https://raw.githubusercontent.com/mattpocock/skills/main/skills/in-progress/loop-me/SKILL.md",
+      "license": "MIT",
+      "license_source": "https://raw.githubusercontent.com/mattpocock/skills/main/LICENSE",
+      "sha256": "E44D1CC3E760FB86AC42964C2A5F1FCAC511715DB50FB375F3F7BE814DE1EAA7"
+    },
+    {
+      "path": ".agents/skills/improve-codebase-architecture/SKILL.md",
+      "source": "https://raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/improve-codebase-architecture/SKILL.md",
+      "license": "MIT",
+      "license_source": "https://raw.githubusercontent.com/mattpocock/skills/main/LICENSE",
+      "sha256": "F9FFF2940E13264C0636EB942A0C9AA0669FE67A84DB951DE603C7FFAA3ED1A4"
+    }
+  ]
+}

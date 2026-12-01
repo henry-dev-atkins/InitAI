@@ -15,8 +15,8 @@ SCANNED_SUFFIXES = {
     ".cs", ".c", ".cc", ".cpp", ".h", ".hpp", ".toml", ".yaml", ".yml",
     ".json", ".ini", ".cfg", ".sh", ".ps1", ".cmd",
 }
-CONTROL_ROOTS = {".agents", ".codex", "AI_SPACE"}
-REFERENCE = re.compile(r"(?:AI_SPACE/)?archive[\\/]", re.IGNORECASE)
+CONTROL_ROOTS = {".agents", ".codex", ".codex/ai_space"}
+REFERENCE = re.compile(r"(?:.codex/ai_space/)?archive[\\/]", re.IGNORECASE)
 
 
 def main() -> int:

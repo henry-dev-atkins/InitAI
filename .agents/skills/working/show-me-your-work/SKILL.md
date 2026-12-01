@@ -7,7 +7,7 @@ description: Keep a compact evidence trail for long or unattended repository wor
 
 Keep one append-only decision log for the task.
 
-Store it under `AI_SPACE/sessions/` or the task's existing session directory.
+Store it under `.codex/ai_space/sessions/` or the task's existing session directory.
 
 Use one row per decision, pivot, blocker, or completed checkpoint.
 

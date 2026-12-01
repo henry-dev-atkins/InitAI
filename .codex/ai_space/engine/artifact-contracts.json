@@ -1,0 +1,150 @@
+{
+  "goal": {
+    "criteria": "goal_criteria",
+    "constraints": "list"
+  },
+  "inspect": {
+    "findings": "list",
+    "limitations": "list"
+  },
+  "research": {
+    "findings": "list",
+    "limitations": "list"
+  },
+  "diagnose": {
+    "conclusion": "text",
+    "hypotheses": "list",
+    "observations": "list",
+    "uncertainties": "list"
+  },
+  "brainstorm": {
+    "alternatives": "list",
+    "tradeoffs": "list"
+  },
+  "decompose": {
+    "workstreams": "list"
+  },
+  "design": {
+    "decision": "text",
+    "alternatives": "list",
+    "invariants": "list"
+  },
+  "plan": {
+    "steps": "list",
+    "scope": "list",
+    "validation": "list"
+  },
+  "review": {
+    "decision": "text",
+    "findings": "list"
+  },
+  "implement": {
+    "summary": "text",
+    "checks": "list"
+  },
+  "write-spec": {
+    "requirements": "list",
+    "unresolved": "list"
+  },
+  "reproduce": {
+    "outcome": "text",
+    "observations": "list",
+    "conditions": "list"
+  },
+  "baseline": {
+    "measurements": "list",
+    "conditions": "list"
+  },
+  "experiment-design": {
+    "hypotheses": "list",
+    "arms": "list",
+    "metrics": "list",
+    "controls": "list",
+    "decision_rule": "text"
+  },
+  "experiment": {
+    "arm": "text",
+    "measurements": "list",
+    "conditions": "list",
+    "deviations": "list"
+  },
+  "analyse": {
+    "conclusion": "text",
+    "comparisons": "list",
+    "limitations": "list"
+  },
+  "conformance": {
+    "findings": "list",
+    "coverage": "list"
+  },
+  "validate": {
+    "checks": "list",
+    "limitations": "list"
+  },
+  "test": {
+    "checks": "list",
+    "limitations": "list"
+  },
+  "integrate": {
+    "summary": "text",
+    "checks": "list"
+  },
+  "synthesise": {
+    "conclusion": "text",
+    "limitations": "list"
+  },
+  "done": {
+    "outcome": "text",
+    "criteria": "criteria",
+    "remaining": "list"
+  },
+  "conclude": {
+    "outcome": "text",
+    "criteria": "criteria",
+    "remaining": "list"
+  },
+  "formalise": {
+    "proposition": "text",
+    "assumptions": "list",
+    "obligations": "list",
+    "constraints": "list"
+  },
+  "solve": {
+    "status": "text",
+    "claims": "list",
+    "argument": "text",
+    "gaps": "list"
+  },
+  "verify-math": {
+    "status": "text",
+    "verified": "list",
+    "objections": "list"
+  },
+  "evaluate-workflow": {
+    "baseline": "list",
+    "bottlenecks": "list",
+    "interventions": "list",
+    "conclusion": "text"
+  },
+  "workflow-definition": {
+    "definition": "object",
+    "rationale": "text",
+    "alternatives": "list"
+  },
+  "trial": {
+    "arm": "text",
+    "measurements": "list",
+    "conditions": "list",
+    "deviations": "list"
+  },
+  "compare-intervention": {
+    "outcome": "text",
+    "metric": "text",
+    "baseline_value": "number",
+    "candidate_value": "number",
+    "minimum_improvement": "number",
+    "direction": "text",
+    "regressions": "list",
+    "conclusion": "text"
+  }
+}

@@ -1,0 +1,41 @@
+[workflow]
+id = "workflow-design"
+description = "Design and assess a reusable task workflow"
+status = "standard"
+[inputs]
+required = ["objective"]
+optional = ["context"]
+[completion]
+node = "done"
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+[nodes.goal.inputs]
+objective = "$input.objective"
+[nodes.design]
+stage = "workflow-definition"
+skills = ["design-workflow"]
+depends_on = ["goal"]
+[nodes.design.inputs]
+objective = "$input.objective"
+criteria = "goal.criteria"
+context = "$input.context"
+[nodes.review]
+stage = "review"
+skills = ["assumption-audit", "adversarial-review"]
+agent = "initai-reviewer"
+depends_on = ["design"]
+independent_of = ["design"]
+recover_from = "design"
+max_recoveries = 2
+[nodes.review.inputs]
+objective = "$input.objective"
+design = "design.workflow_definition"
+[nodes.done]
+stage = "conclude"
+skills = ["conclude"]
+depends_on = ["review"]
+[nodes.done.inputs]
+objective = "$input.objective"
+review = "review.review"
+design = "design.workflow_definition"

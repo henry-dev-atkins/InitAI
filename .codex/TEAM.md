@@ -1,6 +1,6 @@
 # Codex Team Model
 
-Use `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` to select the project-scoped `orchestrator` custom agent. The agent loads `$orchestrator` before campaign work.
+Use `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` to select and run a suitable workflow. The specialised `orchestrator` custom agent loads `$orchestrator` for spec-convergence only. Other workflows use the graph engine and the selected stage personas. The remaining core execution pattern below describes specialised spec-convergence.
 
 `.codex/agents/orchestrator.toml` defines the manager identity. `.agents/workflow/workflow.toml` defines mechanical workflow policy, and `.agents/workflow/run.py` enforces its gates and persists session state. `$orchestrator` explains dispatch; the other skills guide judgement. See `.agents/workflow/README.md` for commands and typed handoffs.
 

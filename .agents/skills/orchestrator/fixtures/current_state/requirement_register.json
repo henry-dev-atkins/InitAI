@@ -1,6 +1,6 @@
 {
   "schema": "requirement-register.v1",
-  "spec_path": "AI_SPACE/SPEC.md",
+  "spec_path": ".codex/ai_space/SPEC.md",
   "spec_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
   "line_count": 1,
   "coverage": [

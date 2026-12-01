@@ -1,0 +1,19 @@
+flowchart TD
+    n0["goal · goal / define-goal / local: self"]
+    n1["inspect · inspect / inspect-repo / local: self"]
+    n0 --> n1
+    n2["reproduce · reproduce / reproduce / local: self"]
+    n0 --> n2
+    n3["diagnose · diagnose / diagnose / delegated: diagnosis-agent"]
+    n1 --> n3
+    n2 -->|reproduced| n3
+    n4["fix · implement / implement / delegated: repo-engineer"]
+    n3 --> n4
+    n5["validate · validate / validate / delegated: validation-engineer"]
+    n4 --> n5
+    n2 --> n5
+    n5 -.->|retry max 2| n3
+    n6["done · done / done-enough / local: self"]
+    n5 --> n6
+    n2 --> n6
+

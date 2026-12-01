@@ -7,7 +7,7 @@
       "severity": "high",
       "owner": "orchestrator",
       "requirement_ids": ["REQ001"],
-      "spec_authority": "AI_SPACE/SPEC.md lines 1-1",
+      "spec_authority": ".codex/ai_space/SPEC.md lines 1-1",
       "problem": "Expected state differs from repository state.",
       "repo_evidence": "path:line or command result",
       "affected_behaviour_files": "behaviour and paths",

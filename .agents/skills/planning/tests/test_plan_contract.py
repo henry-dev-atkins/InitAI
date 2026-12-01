@@ -3,8 +3,8 @@ import unittest
 
 
 ROOT = Path(__file__).parents[4]
-PLAN = (ROOT / ".agents/skills/planning/plan/SKILL.md").read_text(encoding="utf-8")
-REVIEW = (ROOT / ".agents/skills/planning/plan-review/SKILL.md").read_text(encoding="utf-8")
+PLAN = (ROOT / ".agents/skills/planning/plan/references/convergence.md").read_text(encoding="utf-8")
+REVIEW = (ROOT / ".agents/skills/planning/plan-review/references/convergence.md").read_text(encoding="utf-8")
 
 
 class PlanContractTests(unittest.TestCase):

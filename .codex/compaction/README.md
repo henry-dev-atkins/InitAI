@@ -6,10 +6,10 @@ The compaction model chooses one profile for each compaction.
 Install from the repository root with an explicit external-edit flag:
 
 ```text
-python -B AI_SPACE/tools/configure_codex_compaction.py install --apply
-python -B AI_SPACE/tools/configure_codex_compaction.py verify
-python -B AI_SPACE/tools/configure_codex_compaction.py status
-python -B AI_SPACE/tools/configure_codex_compaction.py uninstall --apply
+python -B .codex/ai_space/tools/configure_codex_compaction.py install --apply
+python -B .codex/ai_space/tools/configure_codex_compaction.py verify
+python -B .codex/ai_space/tools/configure_codex_compaction.py status
+python -B .codex/ai_space/tools/configure_codex_compaction.py uninstall --apply
 ```
 
 The installer changes the Codex user configuration and stores a recoverable backup.

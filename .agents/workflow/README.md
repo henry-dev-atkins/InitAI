@@ -49,25 +49,25 @@ Nodes may name one central executor profile: `coding_monkey`, `standard`, `exper
 
 ## Start and dispatch
 
-The default authority is `AI_SPACE/SPEC.md`. Create a unique session:
+The default authority is `.codex/ai_space/SPEC.md`. Create a unique session:
 
 ```sh
-python .agents/workflow/run.py init --repo . --session AI_SPACE/sessions/session__20260909_160000
-python .agents/workflow/run.py next --repo . --session AI_SPACE/sessions/session__20260909_160000
-python .agents/workflow/run.py agent-open --repo . --session AI_SPACE/sessions/session__20260909_160000 --agent ACTUAL_INSTANCE_ID --role repo-engineer
+python .agents/workflow/run.py init --repo . --session .codex/ai_space/sessions/session__20260909_160000
+python .agents/workflow/run.py next --repo . --session .codex/ai_space/sessions/session__20260909_160000
+python .agents/workflow/run.py agent-open --repo . --session .codex/ai_space/sessions/session__20260909_160000 --agent ACTUAL_INSTANCE_ID --role repo-engineer
 ```
 
 If the spec is absent, `AGENTS.md` permits an explicit human prompt only when it supplies concrete intent and acceptance criteria. Save that exact authority in a repository-local text file, then pass its path with `init --authority PATH`. Do not invent substitute authority.
 
-All session commands use `--repo` and `--session`; `--workflow` selects a repository-relative TOML file and defaults to `.agents/workflow/workflow.toml`. Sessions must be below `AI_SPACE/sessions/`. Paths use `/`, are repository-relative and cannot contain traversal, absolute paths, backslashes or globs.
+All session commands use `--repo` and `--session`; `--workflow` selects a repository-relative TOML file and defaults to `.agents/workflow/workflow.toml`. Sessions must be below `.codex/ai_space/sessions/`. Paths use `/`, are repository-relative and cannot contain traversal, absolute paths, backslashes or globs.
 
 `next` returns `status` and `tasks`. A task has `task_id`, `operation`, `workstream_id`, `agent_role`, `skill` and the relevant authority/workstream/plan context. Copy IDs from returned data. Reuse an idle agent instance or allocate a standby instance with explicit instructions to await dispatch without starting repository work. Obtain its actual instance ID, claim the task with that ID, and dispatch work to that same instance only after the claim succeeds. Role names are not instance identities.
 
 The following is a command template; replace its uppercase IDs and result path with actual returned values:
 
 ```sh
-python .agents/workflow/run.py claim --repo . --session AI_SPACE/sessions/session__20260909_160000 --task TASK_ID --agent ACTUAL_INSTANCE_ID
-python .agents/workflow/run.py complete --repo . --session AI_SPACE/sessions/session__20260909_160000 --claim CLAIM_ID --agent ACTUAL_INSTANCE_ID --result AI_SPACE/sessions/session__20260909_160000/results/conformance.json
+python .agents/workflow/run.py claim --repo . --session .codex/ai_space/sessions/session__20260909_160000 --task TASK_ID --agent ACTUAL_INSTANCE_ID
+python .agents/workflow/run.py complete --repo . --session .codex/ai_space/sessions/session__20260909_160000 --claim CLAIM_ID --agent ACTUAL_INSTANCE_ID --result .codex/ai_space/sessions/session__20260909_160000/results/conformance.json
 ```
 
 `claim` returns `claim.id`, `claim.agent` and `claim.task`. The caller dispatches that task to the reserved instance with assigned session paths. Read-only workers return exact plan/report/review content and result fields; the orchestrator saves that content and the result JSON at those paths, then submits `complete` using the original claim ID and worker instance ID. Saving a review does not make the orchestrator its author. Preserve returned facts and verdicts exactly; missing content must be obtained from the worker, not invented. If the claim fails, the standby instance must remain idle. `next` alone does not reserve work.
@@ -99,7 +99,7 @@ Commands return JSON with `ok`; failures return a JSON error and a nonzero exit 
 A DSL session needs `state.json`, plans, result JSON and the evidence those results reference. Use a layout such as:
 
 ```text
-AI_SPACE/sessions/session__20260909_160000/
+.codex/ai_space/sessions/session__20260909_160000/
   state.json
   plans/WS001__P001.md
   results/conformance.json
@@ -124,10 +124,10 @@ Conformance must cover the full relevant authority. `FINDINGS` requires at least
   "operation": "conformance",
   "verdict": "FINDINGS",
   "coverage": "full",
-  "report": "AI_SPACE/sessions/session__20260909_160000/evidence/conformance.md",
+  "report": ".codex/ai_space/sessions/session__20260909_160000/evidence/conformance.md",
   "findings": [{
     "id": "F001",
-    "authority": "AI_SPACE/SPEC.md: empty input behaviour",
+    "authority": ".codex/ai_space/SPEC.md: empty input behaviour",
     "expected": "An empty batch returns an empty result.",
     "actual": "Processing an empty batch raises IndexError.",
     "evidence": "src/batch.py indexes the first item before checking its length.",
@@ -166,12 +166,12 @@ The plan text contains the reasoning and requirements from `$plan`. The packet c
   "operation": "planning",
   "verdict": "PLANNED",
   "plan_id": "P001",
-  "path": "AI_SPACE/sessions/session__20260909_160000/plans/WS001__P001.md",
+  "path": ".codex/ai_space/sessions/session__20260909_160000/plans/WS001__P001.md",
   "write_scope": ["src/batch.py", "tests/test_batch.py"],
   "read_scope": ["src/batch.py", "pyproject.toml"],
   "resources": [],
   "requirement_ids": ["REQ001"],
-  "off_limits_scope": ["AI_SPACE/SPEC.md"],
+  "off_limits_scope": [".codex/ai_space/SPEC.md"],
   "contracts_changed": [],
   "contracts_consumed": [],
   "dependencies": [],
@@ -189,7 +189,7 @@ Plan review is performed by an actual instance different from the planner. Repla
   "operation": "plan_review",
   "verdict": "ACCEPT",
   "plan_id": "P001",
-  "evidence": "AI_SPACE/sessions/session__20260909_160000/evidence/plan-review__WS001__P001.md"
+  "evidence": ".codex/ai_space/sessions/session__20260909_160000/evidence/plan-review__WS001__P001.md"
 }
 ```
 
@@ -201,8 +201,8 @@ Implementation reports every changed file in its authorised scope and submits a 
   "verdict": "IMPLEMENTED",
   "plan_id": "P001",
   "changed_files": ["src/batch.py", "tests/test_batch.py"],
-  "report": "AI_SPACE/sessions/session__20260909_160000/evidence/implementation__WS001__P001.md",
-  "validation_ledger": "AI_SPACE/sessions/session__20260909_160000/evidence/evidence_ledger__WS001__P001.json"
+  "report": ".codex/ai_space/sessions/session__20260909_160000/evidence/implementation__WS001__P001.md",
+  "validation_ledger": ".codex/ai_space/sessions/session__20260909_160000/evidence/evidence_ledger__WS001__P001.json"
 }
 ```
 
@@ -213,7 +213,7 @@ Implementation review uses an actual instance different from the implementer. Ac
   "operation": "implementation_review",
   "verdict": "ACCEPT_IMPLEMENTATION",
   "plan_id": "P001",
-  "evidence": "AI_SPACE/sessions/session__20260909_160000/evidence/implementation-review__WS001__P001.md"
+  "evidence": ".codex/ai_space/sessions/session__20260909_160000/evidence/implementation-review__WS001__P001.md"
 }
 ```
 
@@ -224,7 +224,7 @@ After the selected batch, the runner requires fresh conformance. A clean review 
   "operation": "conformance",
   "verdict": "PASS",
   "coverage": "full",
-  "report": "AI_SPACE/sessions/session__20260909_160000/evidence/conformance-final.md",
+  "report": ".codex/ai_space/sessions/session__20260909_160000/evidence/conformance-final.md",
   "findings": []
 }
 ```

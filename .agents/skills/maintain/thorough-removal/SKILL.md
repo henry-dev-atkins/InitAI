@@ -43,12 +43,12 @@ Do not leave shims, adapters, no-op wrappers, empty extension points, reserved p
 
 ## Repository rules
 
-Never delete files or directories.
-Move 'deleted' files to `AI_SPACE/archive/` only when an accepted plan explicitly authorises the move.
+Never permanently delete files or directories.
+Move 'deleted' files to `.codex/ai_space/archive/` only when an accepted plan explicitly authorises the move.
 
 Never run recursive deletion or switch to another deletion command after a failure.
 
-Do not edit `AI_SPACE/SPEC.md` without explicit spec-edit authority. 
+Do not edit `.codex/ai_space/SPEC.md` without explicit spec-edit authority. 
 Keep temporary diagnostics, workarounds, and fluff out of active paths.
 
 ## Completion check

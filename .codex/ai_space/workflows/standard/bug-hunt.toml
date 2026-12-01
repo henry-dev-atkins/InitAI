@@ -1,0 +1,102 @@
+[workflow]
+id = "bug-hunt"
+description = "Reproduce, diagnose, fix and validate a defect"
+version = 1
+status = "standard"
+
+applicability = "Reproduce, diagnose, fix and validate a defect"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.inspect]
+stage = "inspect"
+skills = ["inspect-repo"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.inspect.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.reproduce]
+stage = "reproduce"
+skills = ["reproduce"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.reproduce.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.diagnose]
+stage = "diagnose"
+skills = ["diagnose"]
+agent = "diagnosis-agent"
+executor = "delegated"
+profile = "expert"
+depends_on = ["inspect", "reproduce"]
+[nodes.diagnose.when]
+reproduce = "reproduced"
+[nodes.diagnose.inputs]
+objective = "$input.objective"
+context = "$input.context"
+inspect = "inspect.findings"
+reproduce = "reproduce.reproduction"
+
+[nodes.fix]
+stage = "implement"
+skills = ["implement"]
+agent = "repo-engineer"
+executor = "delegated"
+depends_on = ["diagnose"]
+[nodes.fix.inputs]
+objective = "$input.objective"
+context = "$input.context"
+diagnose = "diagnose.diagnosis"
+
+[nodes.validate]
+stage = "validate"
+skills = ["validate"]
+agent = "validation-engineer"
+executor = "delegated"
+depends_on = ["fix", "reproduce"]
+recover_from = "diagnose"
+max_recoveries = 2
+independent_of = ["fix"]
+[nodes.validate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+fix = "fix.changes"
+reproduce = "reproduce.reproduction"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+executor = "local"
+depends_on = ["validate", "reproduce"]
+optional_inputs = ["validate"]
+procedure = "Only report complete if the fix is validated or authority proves expected behaviour. Not reproduced is unresolved."
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+validate = "validate.validation"
+reproduction = "reproduce.reproduction"

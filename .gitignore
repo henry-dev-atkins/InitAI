@@ -1,1 +1,25 @@
 temp/*
+__pycache__/
+*.pyc
+.codex/ai_space/sessions/*
+!.codex/ai_space/sessions/.gitkeep
+.codex/ai_space/learning_candidates/
+.codex/ai_space/handovers/*
+!.codex/ai_space/handovers/.gitkeep
+
+# Codex runtime state is local machine data, not project content.
+.codex/*.sqlite
+.codex/*.sqlite-*
+.codex/.sandbox/
+.codex/.sandbox_migration
+.codex/.sqlite-maintenance.lock
+.codex/.tmp/
+.codex/tmp/
+.codex/installation_id
+.codex/sessions/*
+!.codex/sessions/.gitkeep
+.codex/skills/
+.codex/thread-writer-locks/
+.codex/ai_space/sessions/*
+!.codex/ai_space/sessions/.gitkeep
+.codex/ai_space/**/__pycache__/

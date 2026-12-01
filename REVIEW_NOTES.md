@@ -1,65 +1,59 @@
-# InitAI v2 — branch review notes
+# InitAI v3 — historical review and verification
 
-## Scope and decisions
+For the current v4 assessment and updated dispositions, see [V4_REVIEW.md](V4_REVIEW.md) and [TEST_REPORT.md](TEST_REPORT.md). The rest of this document preserves the prior assessment. 
 
-Built from the supplied `InitAI-main (1)(2).zip` snapshot, not a newer GitHub branch. This is a complete replacement repository tree, not a patch and not a Git history. Copy hidden directories as well as root files when reviewing on a new branch. The root `AI_SPACE/` directory is replaced by `.codex/ai_space/`; do not leave both active. Move old local session artifacts to an archive before switching; do not attempt to resume old sessions on changed contracts. No product specification is invented.
+This complete replacement tree is based on the supplied v2 archive and original repository archive. It is not a Git history. Review on a fresh branch; archive old local session state instead of attempting to resume it under the changed result contracts. The original convergence engine remains active alongside the graph engine. No product specification was invented.
 
-The original 64 skill documents and 15 agent persona files are retained. The new tree contains 95 skill documents and 18 agent persona files. Of the 80 original instruction files (including AGENTS.md), 58 are text-identical after newline/BOM normalisation, 5 differ only by path/name migration, and 17 have substantive changes. All original personas retain their wording apart from path migration. New skills and personas are additive. The original convergence runner remains specialised rather than being replaced by a weaker generic graph. The two runners share a project lock and mutually exclude active claims. Graph runs can overlap when scopes and exclusive resource claims permit it.
+## Changes
 
-## Delivered
+- Replaced the 29 generic added method documents with task-specific reasoning procedures and moved all 31 v2 additions into nested categories. Added three substantive mathematics/RSI methods. Skill names remain stable. The library contains 98 skill documents and 18 personas. The original plan, plan-review and conformance contracts remain verbatim in their corresponding convergence reference files. Their direct-use methods now have separate instructions. A broken `spec-review` invocation in the original spec reviewer was corrected to `conformance`.
+- Added structured, stage-specific artifacts and evidence records; explicit terminal outcome/criteria; rejection of terminal-only graphs, placeholder results and failed reviews/validation submitted as success. Optional input type checks reject incompatible named artifacts. This is structural validation, not proof of semantic correctness.
+- All write nodes require explicit caller scope; literal paths can only narrow it. `temp/` is included in observed-change audits. Claims and observations remain advisory and retrospective, not an OS sandbox.
+- Added conditional outcome branches, skipped-input handling, targeted recovery, conservative scope-based selective resume and bounded list-to-child-workflow expansion while paused and drained. Existing completed nodes are retained where possible. Built-in bug-hunt does not accept an unreproduced bug as resolved.
+- Improved specialist assignments, workflow design methodology, explicit experiment arms, mathematics methods, template metadata, neutralised discovered candidate objectives/scopes, progress metrics, visualisation details and learning candidate classification. Added workflow-design standard template (15 total, including specialised convergence). Retention is still candidate-only and requires review before promotion.
+- Added tests for each reproduced defect and new graph feature. No model is called by the engine itself; actual native agent dispatch is an agent responsibility.
 
-- File-backed workflow library: standard, project and discovered definitions; automatic deduplicated retention of parameterised custom definitions; separate concrete run inputs and state; candidate review before reuse/promotion.
-- Fourteen standard workflows (thirteen general graph definitions and the original specialised convergence workflow).
-- General compiler, independent stage/skill/agent registries, dependency and artifact bindings, local/delegated execution contracts, bounded retries, nested non-repeating workflows, lifecycle operations, shared reservations, observed-change audit and evidence gates.
-- Workflow designer and execution skills, registry/CLI discovery and deterministic Mermaid, SVG, HTML and ASCII rendering. Example visual files are under `.codex/ai_space/workflows/examples/`.
-- Centralised workspace path migration, including scripts, rules, hooks, schemas and tests; workflow-only learning admission policy, candidate proposals, explicit promotion, separate project context, and archived original learning log.
-- Additional skills for goal/inspection/design, assessment, diagnosis, research, experimentation, mathematical problem design/solving/verification, done-enough, context optimisation, workflow evaluation and brainstorming.
+## Requirement register from the previous reassessment
 
-## Instruction preservation / substantive edits
+| ID | Treatment | Status |
+|---|---|---|
+| F01 | Issue pages/API could not be retrieved. Existing supplied archives and conversation were used; unavailable verbatim material was not invented. | Blocked |
+| F02 | 29 added methods rewritten with domain-specific techniques, evidence and failure boundaries. | Implemented; effectiveness unmeasured |
+| F03 | All 31 v2 additions categorised by domain, stable invocation names. | Implemented; native discovery untested |
+| F04 | Explicit generic methods and separate original convergence references for plan, plan-review and conformance. Other original invocation boundaries retained. | Partial; complete independent invocation audit not performed |
+| F05 | Overlapping new skills now distinguish purpose and delegate to relevant existing methods. | Partial; no deletion/consolidation without behavioural evidence |
+| F06 | Scoped several global convergence-only rules and corrected stale persona invocation. | Partial; full semantic consistency audit outstanding |
+| F07 | Stage-specific output fields and evidence structures, optional input artifact type checking. | Implemented structurally |
+| F08 | Reject placeholder/terminal-only success, explicit gate criteria, validation/review outcomes. | Implemented structurally; semantic review still required |
+| F09 | Explicit write authority required and intersected with template path scope. | Tested |
+| F10 | Temporary product writes audited; session metadata excluded. | Tested; not an OS sandbox |
+| F11 | Conditional outcome branches and optional joins. | Tested |
+| F12 | Bounded drained expansion into child workflows with inherited permissions. | Tested; manual expansion CLI rather than automatic for-each DSL |
+| F13 | Targeted retry and bounded recovery. | Tested |
+| F14 | Selective invalidation from read/write scopes and dependent closure. | Tested; conservative |
+| F15 | Neutralised literal objectives/scopes in retained candidates; run definition separate. | Partial; semantic generalisation and deduplication still require review |
+| F16 | Applicability metadata and selection method. | Implemented at instruction level; selection quality unmeasured |
+| F17 | Stage/skill/agent composition, explicit input types, conditionals and child workflows. | Partial; skill composition inside a node remains agent-mediated |
+| F18 | Standard templates use suitable existing specialists. | Implemented; native use untested |
+| F19 | Routing profile and persona model/reasoning returned in claim. | Partial; actual provider model selection unverified |
+| F20 | Standard templates improved, with conditional bug-hunt and explicit experiment arms, workflow design template. | Partial; no real end-to-end runs |
+| F21 | Substantial problem design, solving, proof verification, strategy and finite experiment methods. | Implemented from available requirements; missing source prompts not recovered |
+| F22 | RSI design and measured evaluation methods; graph evaluation counts/timings. | Partial; no real benchmark loop |
+| F23 | Dataflow/resources/timing detail modes; recovery annotations across formats. | Tested |
+| F24 | Six-field learning proposal, destination-specific promotion, prior archive retained. | Tested; transferability is semantic |
+| F25 | Outcomes, counts, worker and estimated critical-path metrics. | Implemented; provider costs and product-wide progress unavailable |
+| F26 | External multi-repository scheduling not implemented. | Deferred |
+| F27 | Preserved specialised convergence runner and shared reservations. | Partial; unification deferred pending equivalent guarantees |
+| F28 | Native Codex unavailable in this environment. | Unverified |
+| F29 | Started full legacy suite; nine DAG/executor and two behavioural tests passed before execution timeout. | Partial |
+| F30 | Added mechanical adversarial regression cases. Behavioural agent benchmarks and ablations not executed. | Partial |
+| F31 | Registry discovery and generated complete skill catalogue. | Implemented |
+| F32 | Estimated critical path, worker time and resource visualisation. | Implemented; actual utilisation/parallel efficiency not benchmarked |
 
-Most substantive changes are a short context paragraph inserted after skill frontmatter. It limits convergence-specific instructions to that contract and allows direct invocation with caller-supplied inputs. It does not rewrite the skill's reasoning method. The learning skill needed a new candidate-only write policy; root instructions needed new workflow selection and execution routing, the workspace move, and learning classification. Session start/end wording was changed to distinguish generic runs from convergence sessions. The deletion wording was clarified to match existing safety tests. The malformed external compaction profile is retained as an inert archived text file: it contained non-project instructions and lacked a valid profile contract. Do not load that archive as an active prompt.
+## GitHub issue source fidelity
 
-- `.agents/skills/learning/learn/SKILL.md`: 19 removed/changed lines, 6 added/changed lines after normalising path names.
-- `.agents/skills/learning/retro/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/maintain/thorough-removal/SKILL.md`: 1 removed/changed lines, 1 added/changed lines after normalising path names.
-- `.agents/skills/orchestrator/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/planning/plan-preflight/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/planning/plan-review/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/planning/plan/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/session/progress-report/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/session/session-clean/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/session/session-compact/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/session/session-end/SKILL.md`: 1 removed/changed lines, 5 added/changed lines after normalising path names.
-- `.agents/skills/session/session-start/SKILL.md`: 1 removed/changed lines, 5 added/changed lines after normalising path names.
-- `.agents/skills/spec/conformance/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/spec/spec-edit/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/working/done/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `.agents/skills/working/workflow-structure/SKILL.md`: 0 removed/changed lines, 4 added/changed lines after normalising path names.
-- `AGENTS.md`: 17 removed/changed lines, 17 added/changed lines after normalising path names.
-## GitHub issue design coverage
+The issue list and earlier design requirements are recorded in the archived v2 review notes. Verbatim issue text, comments and linked material were unavailable. The mathematical and brainstorming methods are newly authored from the available requirements, not verbatim copies of missing prompts. Jane Street and Blueprint external material was not imported. Do not treat those issues as closed. A complete issue export remains required for exact source recovery.
 
-| Issue | Treatment |
-|---|---|
-| #3 Frequent prompts | Standard workflows and natural-language designer. |
-| #11 Planning error | Plan assessment method and explicit evidence requirements. |
-| #12 Routing | Registry capabilities and reasoning profiles; actual native model availability remains provider-controlled. |
-| #13 Progress reporting | Run status, evaluation counts and diagrams plus retained convergence reporting. |
-| #14 Jane Street skills | No unverified upstream import; external source/history not part of the ZIP. |
-| #15 Math brainstorming | Separate problem-design, solving and verification capabilities and math workflow. |
-| #16 Findings wording | Existing findings-based convergence retained; generic graph artifact contracts support other tasks. |
-| #17 Multi-repo | Same authorised repository may contain multiple work areas; no new external-repository mount or permission mechanism. True cross-repo scheduling is deferred pending a safe workspace design. |
-| #18 Skills list | Done-enough and additional reusable skills; external comments not provided in snapshot. |
-| #19 Context optimisation | Atomic context-optimisation method; existing compaction and read guard retained. |
-| #20 Skills addition | Design and planning capabilities; no unverified external Blueprint import. |
-| #21 Brainstorm and outside-the-box | Independent skills. |
-| #22 Workflow additions | General graph compiler, scheduler, library, selection and visualisation. |
+## Known limits
 
-The issue register is based on the earlier review, not a fresh exhaustive verification of every issue and linked external source.
-
-## Validation and remaining risks
-
-The graph suite passed 25 tests after integration changes. Original DAG-contract tests (5), executor-contract tests (4), planning tests (3), progress tests (4), maintenance tests (8), tools tests (9), hook tests (10), and safety tests (2) passed. The original 29-test convergence suite was run before the final shared-lock integration and returned three failures/errors. The invalid DAG fixture was corrected to supply the required executor profile definitions; the repository-boundary test now checks the JSON CLI's actual error stream (stdout or stderr); the obsolete-archive assertion is explicitly skipped when both historic files are absent from the supplied snapshot. The targeted rerun of the boundary and concurrent-claim tests passed, with the archive test skipped. The entire long convergence suite has not been rerun against the final tree. The specialised workflow configuration passed its checker.
-
-The graph scheduler is intentionally agent-driven: it cannot launch native Codex subagents directly, authenticate worker identity, force model selection, or judge the truth of semantic evidence. Actual native delegation is performed by the orchestration agent via the execution skill. No live Codex multi-agent run, Windows PowerShell integration or Windows file-lock runtime was available in this environment. Claims and file inventories are advisory and retrospective, not an OS security boundary. No guarantee of hard isolation or complete concurrent edit attribution is made. Resume conservatively restarts when the repository has changed. Convergence evidence must be explicitly invalidated after external modifications; the specialised runner is not a general graph execution engine. Nested repeating workflows require separate runs. The learning curator's explicit human-approval flag is an attestation rather than authenticated user approval. External linked issue materials, cross-repository execution and fully automatic workflow promotion are not implemented.
-
-Review the code and test the native execution flow on a disposable branch and inside your existing sandbox before merging. Do not enable broader permissions to make a workflow run.
+No native Codex execution, Windows runtime/PowerShell integration, real task comparison against baseline Codex, or hard OS isolation verification was performed. Existing GitHub issue source gaps remain. The long original convergence suite did not finish. The graph engine is an agent-driven scheduler; its evidence fields cannot independently establish the truth of observations or actual worker independence. Do not merge solely on unit-test results. Review on a disposable branch in your existing sandbox. See TEST_REPORT.md for actual test results.

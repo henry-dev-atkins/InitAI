@@ -4,6 +4,9 @@ description = "Investigate a question and synthesise credible evidence"
 version = 1
 status = "standard"
 
+applicability = "Investigate a question and synthesise credible evidence"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -27,7 +30,7 @@ skills = ["research"]
 agent = "initai-researcher"
 executor = "delegated"
 depends_on = ["goal"]
-objective = "Explore a first approach; document assumptions and evidence."
+procedure = "Explore a first approach; document assumptions and evidence."
 [nodes.research-a.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -39,7 +42,7 @@ skills = ["research"]
 agent = "initai-researcher"
 executor = "delegated"
 depends_on = ["goal"]
-objective = "Explore a materially different approach; document assumptions and evidence."
+procedure = "Explore a materially different approach; document assumptions and evidence."
 [nodes.research-b.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -62,6 +65,7 @@ stage = "review"
 skills = ["peer-review"]
 agent = "initai-reviewer"
 executor = "delegated"
+profile = "expert"
 depends_on = ["synthesise"]
 independent_of = []
 [nodes.review.inputs]

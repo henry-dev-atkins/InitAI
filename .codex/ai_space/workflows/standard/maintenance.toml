@@ -4,6 +4,9 @@ description = "Resolve necessary maintenance without expanding product scope"
 version = 1
 status = "standard"
 
+applicability = "Resolve necessary maintenance without expanding product scope"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -23,7 +26,7 @@ context = "$input.context"
 
 [nodes.audit]
 stage = "inspect"
-skills = ["inspect-repo"]
+skills = ["inspect-repo", "maintain-techdebt", "maintain-elegance"]
 agent = "self"
 executor = "local"
 depends_on = ["goal"]
@@ -45,7 +48,7 @@ goal = "goal.criteria"
 
 [nodes.plan]
 stage = "plan"
-skills = ["plan"]
+skills = ["plan", "change-impact-analysis"]
 agent = "self"
 executor = "local"
 depends_on = ["audit", "test"]
@@ -58,7 +61,7 @@ test = "test.test_result"
 [nodes.fix]
 stage = "implement"
 skills = ["implement"]
-agent = "initai-worker"
+agent = "product-engineer"
 executor = "delegated"
 depends_on = ["plan"]
 [nodes.fix.inputs]
@@ -69,7 +72,7 @@ plan = "plan.plan"
 [nodes.validate]
 stage = "validate"
 skills = ["validate"]
-agent = "initai-reviewer"
+agent = "validation-engineer"
 executor = "delegated"
 depends_on = ["fix"]
 independent_of = ["fix"]

@@ -41,9 +41,15 @@
   "experiment-design": [
     "experiment-design"
   ],
-  "run-experiment": [
-    "experiment"
-  ],
+  "run-experiment": {
+    "supports": [
+      "experiment",
+      "trial"
+    ],
+    "requires_artifacts": [
+      "experiment_plan"
+    ]
+  },
   "analyse-results": [
     "analyse"
   ],
@@ -72,14 +78,20 @@
   "design-math-problem": [
     "formalise"
   ],
-  "solve-math-problem": [
-    "solve"
-  ],
+  "solve-math-problem": {
+    "supports": [
+      "solve"
+    ],
+    "requires_artifacts": [
+      "problem"
+    ]
+  },
   "verify-math": [
     "verify-math"
   ],
   "evaluate-workflow": [
-    "evaluate-workflow"
+    "evaluate-workflow",
+    "compare-intervention"
   ],
   "assess-plan": [
     "review"
@@ -104,9 +116,13 @@
   "workflow-explain": [
     "synthesise"
   ],
-  "design-workflow": [
-    "design"
-  ],
+  "design-workflow": {
+    "supports": [
+      "design",
+      "workflow-definition"
+    ],
+    "requires_artifacts": []
+  },
   "propose-learning": [
     "evaluate-workflow"
   ],
@@ -290,5 +306,17 @@
   ],
   "glossary": [
     "synthesise"
+  ],
+  "design-rsi-loop": [
+    "design",
+    "experiment-design"
+  ],
+  "proof-strategy": [
+    "solve",
+    "formalise"
+  ],
+  "mathematical-experiment": [
+    "experiment-design",
+    "solve"
   ]
 }

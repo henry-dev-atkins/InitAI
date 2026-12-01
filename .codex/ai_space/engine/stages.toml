@@ -186,3 +186,24 @@ effect = "read"
 gate = false
 inputs = ["objective"]
 recommended_skills = ["evaluate-workflow"]
+
+[stages.workflow-definition]
+output = "workflow_definition"
+effect = "read"
+gate = false
+inputs = ["objective", "criteria"]
+recommended_skills = ["design-workflow"]
+
+[stages.trial]
+output = "experiment_result"
+effect = "read"
+gate = false
+inputs = ["objective", "design"]
+recommended_skills = ["run-experiment"]
+
+[stages.compare-intervention]
+output = "intervention_decision"
+effect = "read"
+gate = false
+inputs = ["objective", "baseline", "trial", "design"]
+recommended_skills = ["evaluate-workflow"]

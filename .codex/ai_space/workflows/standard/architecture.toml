@@ -4,6 +4,9 @@ description = "Design and assess alternative architectures"
 version = 1
 status = "standard"
 
+applicability = "Design and assess alternative architectures"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -49,7 +52,7 @@ skills = ["design"]
 agent = "self"
 executor = "local"
 depends_on = ["inspect", "research"]
-objective = "Explore a first approach; document assumptions and evidence."
+procedure = "Explore a first approach; document assumptions and evidence."
 [nodes.design-a.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -62,7 +65,7 @@ skills = ["design"]
 agent = "self"
 executor = "local"
 depends_on = ["inspect", "research"]
-objective = "Explore a materially different approach; document assumptions and evidence."
+procedure = "Explore a materially different approach; document assumptions and evidence."
 [nodes.design-b.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -86,6 +89,7 @@ stage = "review"
 skills = ["peer-review"]
 agent = "initai-reviewer"
 executor = "delegated"
+profile = "expert"
 depends_on = ["compare"]
 independent_of = ["compare"]
 [nodes.review.inputs]

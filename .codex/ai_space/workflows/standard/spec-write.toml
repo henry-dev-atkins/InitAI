@@ -4,6 +4,9 @@ description = "Write an authoritative specification"
 version = 1
 status = "standard"
 
+applicability = "Write an authoritative specification"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -71,6 +74,7 @@ stage = "review"
 skills = ["peer-review"]
 agent = "initai-reviewer"
 executor = "delegated"
+profile = "expert"
 depends_on = ["draft"]
 independent_of = ["draft"]
 [nodes.review.inputs]

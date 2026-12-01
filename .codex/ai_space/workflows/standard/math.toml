@@ -4,6 +4,9 @@ description = "Investigate a mathematical proof or counterexample"
 version = 1
 status = "standard"
 
+applicability = "Investigate a mathematical proof or counterexample"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -34,11 +37,12 @@ goal = "goal.criteria"
 
 [nodes.approach-a]
 stage = "solve"
-skills = ["solve-math-problem"]
+skills = ["solve-math-problem", "proof-strategy"]
 agent = "initai-researcher"
 executor = "delegated"
+profile = "expert"
 depends_on = ["formalise"]
-objective = "Explore a first approach; document assumptions and evidence."
+procedure = "Explore a first approach; document assumptions and evidence."
 [nodes.approach-a.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -46,11 +50,12 @@ formalise = "formalise.problem"
 
 [nodes.approach-b]
 stage = "solve"
-skills = ["solve-math-problem"]
+skills = ["solve-math-problem", "proof-strategy"]
 agent = "initai-researcher"
 executor = "delegated"
+profile = "expert"
 depends_on = ["formalise"]
-objective = "Explore a materially different approach; document assumptions and evidence."
+procedure = "Explore a materially different approach; document assumptions and evidence."
 [nodes.approach-b.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -61,6 +66,7 @@ stage = "verify-math"
 skills = ["verify-math"]
 agent = "initai-reviewer"
 executor = "delegated"
+profile = "expert"
 depends_on = ["approach-a", "approach-b"]
 independent_of = ["approach-a", "approach-b"]
 [nodes.verify.inputs]

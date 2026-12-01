@@ -4,6 +4,9 @@ description = "Improve a measurable outcome without regressions"
 version = 1
 status = "standard"
 
+applicability = "Improve a measurable outcome without regressions"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -35,8 +38,9 @@ goal = "goal.criteria"
 [nodes.diagnose]
 stage = "diagnose"
 skills = ["diagnose"]
-agent = "initai-researcher"
+agent = "diagnosis-agent"
 executor = "delegated"
+profile = "expert"
 depends_on = ["baseline"]
 [nodes.diagnose.inputs]
 objective = "$input.objective"
@@ -66,24 +70,24 @@ context = "$input.context"
 ideas = "ideas.alternatives"
 
 [nodes.experiment-a]
-stage = "experiment"
+stage = "trial"
 skills = ["run-experiment"]
-agent = "initai-worker"
+agent = "ml-researcher"
 executor = "delegated"
 depends_on = ["design"]
-objective = "Explore a first approach; document assumptions and evidence."
+procedure = "Explore a first approach; document assumptions and evidence."
 [nodes.experiment-a.inputs]
 objective = "$input.objective"
 context = "$input.context"
 design = "design.experiment_plan"
 
 [nodes.experiment-b]
-stage = "experiment"
+stage = "trial"
 skills = ["run-experiment"]
-agent = "initai-worker"
+agent = "ml-researcher"
 executor = "delegated"
 depends_on = ["design"]
-objective = "Explore a materially different approach; document assumptions and evidence."
+procedure = "Explore a materially different approach; document assumptions and evidence."
 [nodes.experiment-b.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -105,7 +109,7 @@ baseline = "baseline.baseline"
 [nodes.fix]
 stage = "implement"
 skills = ["implement"]
-agent = "initai-worker"
+agent = "product-engineer"
 executor = "delegated"
 depends_on = ["analyse"]
 [nodes.fix.inputs]
@@ -116,7 +120,7 @@ analyse = "analyse.analysis"
 [nodes.validate]
 stage = "validate"
 skills = ["validate"]
-agent = "initai-reviewer"
+agent = "validation-engineer"
 executor = "delegated"
 depends_on = ["fix", "baseline"]
 independent_of = ["fix"]

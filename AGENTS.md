@@ -8,7 +8,7 @@ The human chooses the objective and may choose the workflow. Otherwise select th
 - Specification convergence uses `$orchestrator` and its checked specialised runner. It requires `.codex/ai_space/SPEC.md` or an explicit human prompt with concrete project intent and acceptance criteria. Otherwise report `[BLOCKED]`; do not invent project intent.
 - Other workflows need only the authority relevant to their objective. Use the graph engine documented in `.codex/ai_space/engine/README.md`.
 - Skills are independently callable by any agent or workflow. Supply their inputs and authorised scope, apply their method, and return their result to the caller. Workflow-specific sections apply only when that contract is selected. Skills do not choose subsequent stages or expand authority.
-- Multiple graph runs may share a project. Use the runner for claims, pause/resume and workflow switching. Do not mix active graph runs and specialised convergence sessions.
+- Multiple graph runs may share a project. Use the runner for claims, pause/resume and workflow switching. Drain active claims before switching between graph and specialised convergence engines. Use selective revalidation when resuming a graph; invalidate convergence evidence after material external changes.
 
 # Global rules
 
@@ -18,7 +18,7 @@ The human chooses the objective and may choose the workflow. Otherwise select th
 - No spec rewriting unless `[SPEC.EDIT_REQUIRED]` or `[SPEC EDIT REQUIRED]` is present.
 - Raise spec/prompt conflict immediately and explicitly. Do not silently choose one authority over the other.
 - Do not edit outside the working repository unless `[EXTERNAL_EDIT_ALLOWED]` is present.
-- Never delete any files or folders. Instead, deletions (removals, cleanups, etc.) mean 'move to `archive/`'. Never delete, only move to `archive/`'. Never run recursive deletion or an equivalent command. A failed command never authorises a different deletion command or a retry.
+- Never permanently delete any files or folders. Instead, deletions (removals, cleanups, etc.) mean 'move to archive'. Never delete, only move to archive. Never run recursive deletion or an equivalent command. A failed command never authorises a different deletion command or a retry.
 - Check files, paths, modules and commands before referencing them.
 - No silent fallback behaviour, silent errors, unsupported behaviour or GPU-to-CPU fallback.
 - No placeholder content as a deliverable. Template field markers are allowed only inside templates.
@@ -39,14 +39,14 @@ The human chooses the objective and may choose the workflow. Otherwise select th
 # AI Work Space
 The AI workspace is `.codex/ai_space/`:
 
-- `.codex/ai_space/sessions/`: lightweight misalignment lists, workstreams, selected batches, plans and reviews.
-- `.codex/ai_space/handovers/`: reproducible end-of-session context.
-- `.codex/ai_space/AI_LEARNINGS.md`: curated, transferable agent workflow lessons. Ordinary agents propose candidates only.
-- `.codex/ai_space/PROJECT_CONTEXT.md`: project-specific knowledge.
-- `.codex/ai_space/workflows/`: reusable standard, project and discovered workflow definitions.
-- `.codex/ai_space/engine/`: graph contracts, compiler and runner.
-- `.codex/ai_space/TODO.md`: concrete unresolved work aligned with the latest spec review and workstream list.
-- `.codex/ai_space/archive/`: old, superseded or noisy material moved out of active project paths but retained for manual recovery.
+- `sessions/`: lightweight misalignment lists, workstreams, selected batches, plans and reviews.
+- `handovers/`: reproducible end-of-session context.
+- `AI_LEARNINGS.md`: curated, transferable agent workflow lessons. Ordinary agents propose candidates only.
+- `PROJECT_CONTEXT.md`: project-specific knowledge.
+- `workflows/`: reusable standard, project and discovered workflow definitions.
+- `engine/`: graph contracts, compiler and runner.
+- `TODO.md`: concrete unresolved work aligned with the latest spec review and workstream list.
+- `archive/`: old, superseded or noisy material moved out of active project paths but retained for manual recovery.
 
 Workflow artefacts under `.codex/ai_space/` are control metadata, not product capability, unless the spec explicitly says otherwise. Repository-root `archive/` stores removed product material. `.codex/ai_space/archive/` stores removed control-plane material and rejected workstream copies. Archived material is outside the active product tree and must not be imported, executed, configured or counted as current implementation.
 
@@ -131,8 +131,7 @@ Only `CAPABILITY.RESEARCH`, `CAPABILITY.PRODUCT` and qualifying `FIX.ALIGNMENT` 
 - Make spec review exhaustive enough that a clean result is meaningful. Split large review scopes among read-only reviewers when useful.
 - Work top-down: major missing capabilities and incorrect core behaviour before minor cleanup.
 - You must favour simplicity - no overengineering and minimal infrastructure.
-- Fail fast, frequently and with maximum explainability 
-- Propose transferable workflow learnings for curation; do not append directly to `.codex/ai_space/AI_LEARNINGS.md`.
+- Fail fast, frequently and with maximum explainability - propose transferable workflow learnings for curation; do not append directly to `.codex/ai_space/AI_LEARNINGS.md`.
 - For ML work, we have access to one GPU locally (RTX 5090).
 - Config driven research means that implementing new classes etc should be easy.
 - Most agent failures are not wrong answers but early exits. Clankers love to declare victory. Validate progress before declaring victory.
@@ -167,7 +166,7 @@ Only `CAPABILITY.RESEARCH`, `CAPABILITY.PRODUCT` and qualifying `FIX.ALIGNMENT` 
     - No cosmetic completion.
     - A failed post-implementation check invalidates acceptance. It is not permission for an ad hoc patch. Return through implementation review and replanning.
 - When inside goal mode, a worker `[DONE]` means a small subtask is done, not the whole goal, so keep iterating.
-- If an agent cannot be started or cannot write in the current checkout, terminate/restart it if possible; otherwise report `[BLOCKED]`. The orchestrator must not implement as a fallback.
+- If an agent cannot be started or cannot write in the current checkout, terminate/restart it if possible; otherwise report `[BLOCKED]`. In spec-convergence the orchestrator must not implement as a fallback. For generic graphs, recompile for local execution only when authorised and when independent review is not required.
 - Do not let work loops become too reactive to small failures. Challenge the direction when iterating through many small changes.
 - Record misalignments, workstreams, accepted plans, review verdicts, unresolved work and reusable lessons. Do not log every prompt, transient thought or routine action.
 - Do not create pointless one-use wrapper methods. A one-use helper is allowed when it captures a useful invariant, improves testability or makes the behaviour clearer.
@@ -191,7 +190,7 @@ Only `CAPABILITY.RESEARCH`, `CAPABILITY.PRODUCT` and qualifying `FIX.ALIGNMENT` 
 - Keep experiment behaviour config-driven.
 - Keep generated artefacts in intentional locations and large data/checkpoints out of commits unless repository policy requires them.
 - Apply GPU/ML rules only when the current repository or spec contains ML work. Use one GPU-heavy run at a time unless explicitly authorised otherwise.
-- Worker `[DONE]` means only that its assigned work completed. Session `[DONE]` requires a fresh clean spec review.
+- Worker `[DONE]` means only that its assigned work completed. For spec-convergence, session `[DONE]` requires a fresh clean spec review. Other workflows require the acceptance evidence specified by their compiled graph and the user’s objective.
 - Keep validator-parsed fields, table rows and command records on separate lines.
 - Use normal paragraph wrapping for human-facing prose.
 

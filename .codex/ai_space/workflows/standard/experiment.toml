@@ -4,6 +4,9 @@ description = "Compare hypotheses with controlled experiments"
 version = 1
 status = "standard"
 
+applicability = "Compare hypotheses with controlled experiments"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -44,24 +47,24 @@ context = "$input.context"
 baseline = "baseline.baseline"
 
 [nodes.experiment-a]
-stage = "experiment"
+stage = "trial"
 skills = ["run-experiment"]
-agent = "initai-worker"
+agent = "ml-researcher"
 executor = "delegated"
 depends_on = ["design"]
-objective = "Explore a first approach; document assumptions and evidence."
+procedure = "Execute the first non-control arm from the approved protocol; do not choose a different experiment."
 [nodes.experiment-a.inputs]
 objective = "$input.objective"
 context = "$input.context"
 design = "design.experiment_plan"
 
 [nodes.experiment-b]
-stage = "experiment"
+stage = "trial"
 skills = ["run-experiment"]
-agent = "initai-worker"
+agent = "ml-researcher"
 executor = "delegated"
 depends_on = ["design"]
-objective = "Explore a materially different approach; document assumptions and evidence."
+procedure = "Execute the second non-control arm from the approved protocol; do not choose a different experiment."
 [nodes.experiment-b.inputs]
 objective = "$input.objective"
 context = "$input.context"

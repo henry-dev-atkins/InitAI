@@ -12,10 +12,11 @@ select, adapt or compose the smallest adequate workflow, then `$run-workflow`
 to execute it. Skills remain available for direct invocation. The standard
 library includes spec writing, bug hunting, feature development, research,
 experimentation, optimisation, maintenance, architecture, audit, planning,
-math, readiness, recursive improvement and strict spec convergence.
+math, readiness, recursive improvement, workflow design and strict spec convergence.
 
 ```sh
 python initai.py workflow list
+python initai.py workflow catalogue --out temp/catalogue.html
 python initai.py workflow visualise bug-hunt --format mermaid
 python initai.py registry
 ```
@@ -198,3 +199,7 @@ The dispatcher chooses one profile for each compaction and emits a shared contin
 
 
 
+
+## V5 stabilisation
+
+See [V5 review](V5_REVIEW.md), [verification report](TEST_REPORT.md), and [issue source status](ISSUE_SOURCE_STATUS.md). Start new graph sessions on V5; the acceptance and scratch contracts changed. The native convergence runner remains available.

@@ -4,6 +4,9 @@ description = "Assess whether the requested product is ready for use"
 version = 1
 status = "standard"
 
+applicability = "Assess whether the requested product is ready for use"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -24,7 +27,7 @@ context = "$input.context"
 [nodes.validate]
 stage = "validate"
 skills = ["validate"]
-agent = "initai-reviewer"
+agent = "validation-engineer"
 executor = "delegated"
 depends_on = ["goal"]
 independent_of = []
@@ -49,6 +52,7 @@ stage = "review"
 skills = ["peer-review"]
 agent = "initai-reviewer"
 executor = "delegated"
+profile = "expert"
 depends_on = ["goal"]
 independent_of = []
 [nodes.review.inputs]

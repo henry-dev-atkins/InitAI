@@ -4,6 +4,9 @@ description = "Identify evidence-backed repository findings without fixes"
 version = 1
 status = "standard"
 
+applicability = "Identify evidence-backed repository findings without fixes"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]

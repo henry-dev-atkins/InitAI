@@ -4,6 +4,9 @@ description = "Reproduce, diagnose, fix and validate a defect"
 version = 1
 status = "standard"
 
+applicability = "Reproduce, diagnose, fix and validate a defect"
+reuse_policy = "Check objective, required evidence, scope and resource assumptions before use."
+
 [inputs]
 required = ["objective"]
 optional = ["context"]
@@ -46,9 +49,12 @@ goal = "goal.criteria"
 [nodes.diagnose]
 stage = "diagnose"
 skills = ["diagnose"]
-agent = "initai-researcher"
+agent = "diagnosis-agent"
 executor = "delegated"
+profile = "expert"
 depends_on = ["inspect", "reproduce"]
+[nodes.diagnose.when]
+reproduce = "reproduced"
 [nodes.diagnose.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -58,7 +64,7 @@ reproduce = "reproduce.reproduction"
 [nodes.fix]
 stage = "implement"
 skills = ["implement"]
-agent = "initai-worker"
+agent = "repo-engineer"
 executor = "delegated"
 depends_on = ["diagnose"]
 [nodes.fix.inputs]
@@ -69,9 +75,11 @@ diagnose = "diagnose.diagnosis"
 [nodes.validate]
 stage = "validate"
 skills = ["validate"]
-agent = "initai-reviewer"
+agent = "validation-engineer"
 executor = "delegated"
 depends_on = ["fix", "reproduce"]
+recover_from = "diagnose"
+max_recoveries = 2
 independent_of = ["fix"]
 [nodes.validate.inputs]
 objective = "$input.objective"
@@ -84,8 +92,11 @@ stage = "done"
 skills = ["done-enough"]
 agent = "self"
 executor = "local"
-depends_on = ["validate"]
+depends_on = ["validate", "reproduce"]
+optional_inputs = ["validate"]
+procedure = "Only report complete if the fix is validated or authority proves expected behaviour. Not reproduced is unresolved."
 [nodes.done.inputs]
 objective = "$input.objective"
 context = "$input.context"
 validate = "validate.validation"
+reproduction = "reproduce.reproduction"

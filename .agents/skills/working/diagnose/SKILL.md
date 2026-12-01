@@ -13,7 +13,7 @@ Rules:
 
 - No band-aid, hacky or workaround fixes.
 - You may use agents for diagnostic experiments.
-- Use temporary diagnostics under `temp/` and archive/remove them before closure.
+- Use temporary diagnostics under `temp/` and archive/remove them before closure. When a workflow claim supplies `scratch_path`, use that isolated path instead and return relevant evidence to the caller.
 - We are experimentally driven, not speculative.
 - Consider high level, medium level and low level causes.
 - Output may be diagnosis-only, but must not be reported as a fix or closure.

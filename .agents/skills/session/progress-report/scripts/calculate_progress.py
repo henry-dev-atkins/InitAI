@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Calculate reproducible progress metrics from one AI_SPACE session."""
+"""Calculate reproducible progress metrics from one .codex/ai_space session."""
 
 from __future__ import annotations
 

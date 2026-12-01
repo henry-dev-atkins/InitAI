@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the hash-bound atomic requirement register against AI_SPACE/SPEC.md."""
+"""Validate the hash-bound atomic requirement register against .codex/ai_space/SPEC.md."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def validate_register(register_path: Path, repo: Path, terminal: bool = False) -
     if not spec_path.is_file():
         return [f"spec does not exist: {data['spec_path']}"]
     if file_sha256(spec_path) != data["spec_sha256"]:
-        errors.append("spec_sha256 does not match AI_SPACE/SPEC.md")
+        errors.append("spec_sha256 does not match .codex/ai_space/SPEC.md")
 
     spec_text = spec_path.read_text(encoding="utf-8")
     lines = spec_text.splitlines(keepends=True)

@@ -1,0 +1,90 @@
+[workflow]
+id = "maintenance"
+description = "Resolve necessary maintenance without expanding product scope"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.audit]
+stage = "inspect"
+skills = ["inspect-repo"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.audit.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.test]
+stage = "test"
+skills = ["test"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.test.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.plan]
+stage = "plan"
+skills = ["plan"]
+agent = "self"
+executor = "local"
+depends_on = ["audit", "test"]
+[nodes.plan.inputs]
+objective = "$input.objective"
+context = "$input.context"
+audit = "audit.findings"
+test = "test.test_result"
+
+[nodes.fix]
+stage = "implement"
+skills = ["implement"]
+agent = "initai-worker"
+executor = "delegated"
+depends_on = ["plan"]
+[nodes.fix.inputs]
+objective = "$input.objective"
+context = "$input.context"
+plan = "plan.plan"
+
+[nodes.validate]
+stage = "validate"
+skills = ["validate"]
+agent = "initai-reviewer"
+executor = "delegated"
+depends_on = ["fix"]
+independent_of = ["fix"]
+[nodes.validate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+fix = "fix.changes"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+executor = "local"
+depends_on = ["validate"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+validate = "validate.validation"

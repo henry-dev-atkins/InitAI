@@ -1,0 +1,91 @@
+[workflow]
+id = "spec-write"
+description = "Write an authoritative specification"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.research]
+stage = "research"
+skills = ["research"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["goal"]
+[nodes.research.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.ideas]
+stage = "brainstorm"
+skills = ["brainstorm"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.ideas.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.design]
+stage = "design"
+skills = ["design"]
+agent = "self"
+executor = "local"
+depends_on = ["research", "ideas"]
+[nodes.design.inputs]
+objective = "$input.objective"
+context = "$input.context"
+research = "research.findings"
+ideas = "ideas.alternatives"
+
+[nodes.draft]
+stage = "write-spec"
+skills = ["write-specification"]
+agent = "initai-worker"
+executor = "delegated"
+depends_on = ["design"]
+[nodes.draft.inputs]
+objective = "$input.objective"
+context = "$input.context"
+design = "design.design"
+
+[nodes.review]
+stage = "review"
+skills = ["peer-review"]
+agent = "initai-reviewer"
+executor = "delegated"
+depends_on = ["draft"]
+independent_of = ["draft"]
+[nodes.review.inputs]
+objective = "$input.objective"
+context = "$input.context"
+draft = "draft.specification"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+executor = "local"
+depends_on = ["review", "draft"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+review = "review.review"
+draft = "draft.specification"

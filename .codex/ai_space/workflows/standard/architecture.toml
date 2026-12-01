@@ -1,0 +1,106 @@
+[workflow]
+id = "architecture"
+description = "Design and assess alternative architectures"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.inspect]
+stage = "inspect"
+skills = ["inspect-repo"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.inspect.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.research]
+stage = "research"
+skills = ["research"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["goal"]
+[nodes.research.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.design-a]
+stage = "design"
+skills = ["design"]
+agent = "self"
+executor = "local"
+depends_on = ["inspect", "research"]
+objective = "Explore a first approach; document assumptions and evidence."
+[nodes.design-a.inputs]
+objective = "$input.objective"
+context = "$input.context"
+inspect = "inspect.findings"
+research = "research.findings"
+
+[nodes.design-b]
+stage = "design"
+skills = ["design"]
+agent = "self"
+executor = "local"
+depends_on = ["inspect", "research"]
+objective = "Explore a materially different approach; document assumptions and evidence."
+[nodes.design-b.inputs]
+objective = "$input.objective"
+context = "$input.context"
+inspect = "inspect.findings"
+research = "research.findings"
+
+[nodes.compare]
+stage = "analyse"
+skills = ["analyse-results"]
+agent = "self"
+executor = "local"
+depends_on = ["design-a", "design-b"]
+[nodes.compare.inputs]
+objective = "$input.objective"
+context = "$input.context"
+design-a = "design-a.design"
+design-b = "design-b.design"
+
+[nodes.review]
+stage = "review"
+skills = ["peer-review"]
+agent = "initai-reviewer"
+executor = "delegated"
+depends_on = ["compare"]
+independent_of = ["compare"]
+[nodes.review.inputs]
+objective = "$input.objective"
+context = "$input.context"
+compare = "compare.analysis"
+
+[nodes.done]
+stage = "conclude"
+skills = ["conclude"]
+agent = "self"
+executor = "local"
+depends_on = ["review", "compare"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+review = "review.review"
+compare = "compare.analysis"

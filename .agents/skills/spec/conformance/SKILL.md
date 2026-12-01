@@ -1,12 +1,16 @@
 ---
 name: conformance
-description: Compare AI_SPACE/SPEC.md with the current repository and return an exhaustive list of material misalignments, or PASS when none remain. This is the outer convergence test for the orchestrator loop. SPEC.REVIEW == SPEC_REVIEW == conformance
+description: Compare .codex/ai_space/SPEC.md with the current repository and return an exhaustive list of material misalignments, or PASS when none remain. This is the outer convergence test for the orchestrator loop. SPEC.REVIEW == SPEC_REVIEW == conformance
 ---
+
+## Invocation boundary
+
+Accept an explicit caller-supplied authority and reviewed scope when no spec is applicable. Use the project spec when it exists and governs the task. The outer convergence gate applies only to spec-convergence; otherwise return findings to the caller.
 
 # [SPEC.REVIEW]
 
-Review the current repository against `AI_SPACE/SPEC.md`.
-Compare the assigned repository scope against `AI_SPACE/SPEC.md`. Report facts and evidence; do not plan fixes or manage process.
+Review the current repository against `.codex/ai_space/SPEC.md`.
+Compare the assigned repository scope against `.codex/ai_space/SPEC.md`. Report facts and evidence; do not plan fixes or manage process.
 
 Review lenses may include:
 

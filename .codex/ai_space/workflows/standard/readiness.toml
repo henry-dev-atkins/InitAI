@@ -1,0 +1,70 @@
+[workflow]
+id = "readiness"
+description = "Assess whether the requested product is ready for use"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.validate]
+stage = "validate"
+skills = ["validate"]
+agent = "initai-reviewer"
+executor = "delegated"
+depends_on = ["goal"]
+independent_of = []
+[nodes.validate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.test]
+stage = "test"
+skills = ["test"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.test.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.review]
+stage = "review"
+skills = ["peer-review"]
+agent = "initai-reviewer"
+executor = "delegated"
+depends_on = ["goal"]
+independent_of = []
+[nodes.review.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+executor = "local"
+depends_on = ["validate", "test", "review"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+validate = "validate.validation"
+test = "test.test_result"
+review = "review.review"

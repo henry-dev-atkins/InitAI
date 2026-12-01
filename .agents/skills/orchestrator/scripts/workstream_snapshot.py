@@ -94,8 +94,8 @@ def current_diff(repo: Path, snapshot: dict) -> dict:
 def create(args: argparse.Namespace, repo: Path) -> int:
     snapshot_dir = repo_path(repo, str(args.snapshot_dir))
     snapshot_relative = snapshot_dir.relative_to(repo).as_posix()
-    if not snapshot_relative.startswith("AI_SPACE/sessions/"):
-        return fail(["snapshot directory must be under AI_SPACE/sessions/"])
+    if not snapshot_relative.startswith(".codex/ai_space/sessions/"):
+        return fail(["snapshot directory must be under .codex/ai_space/sessions/"])
     if snapshot_dir.exists() and any(snapshot_dir.iterdir()):
         return fail([f"snapshot directory is not empty: {args.snapshot_dir}"])
     snapshot_dir.mkdir(parents=True, exist_ok=True)
@@ -200,8 +200,8 @@ def restore(args: argparse.Namespace, repo: Path) -> int:
     snapshot_dir = repo_path(repo, str(args.snapshot_dir))
     archive_root = repo_path(repo, str(args.archive_root))
     archive_relative = archive_root.relative_to(repo).as_posix()
-    if not archive_relative.startswith("AI_SPACE/archive/rejected/"):
-        return fail(["rejected implementation archive must be under AI_SPACE/archive/rejected/"])
+    if not archive_relative.startswith(".codex/ai_space/archive/rejected/"):
+        return fail(["rejected implementation archive must be under .codex/ai_space/archive/rejected/"])
     try:
         snapshot = load_snapshot(snapshot_dir)
     except (OSError, ValueError) as exc:

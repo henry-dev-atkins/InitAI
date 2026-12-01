@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": { "const": "requirement-register.v1" },
-    "spec_path": { "const": "AI_SPACE/SPEC.md" },
+    "spec_path": { "const": ".codex/ai_space/SPEC.md" },
     "spec_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "line_count": { "type": "integer", "minimum": 1 },
     "coverage": {

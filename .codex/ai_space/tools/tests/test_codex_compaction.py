@@ -6,8 +6,8 @@ import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[3]
-MODULE_PATH = ROOT / "AI_SPACE/tools/configure_codex_compaction.py"
+ROOT = Path(__file__).resolve().parents[4]
+MODULE_PATH = ROOT / ".codex/ai_space/tools/configure_codex_compaction.py"
 SPEC = importlib.util.spec_from_file_location("configure_codex_compaction", MODULE_PATH)
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)

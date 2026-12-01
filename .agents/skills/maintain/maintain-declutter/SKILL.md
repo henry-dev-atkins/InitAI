@@ -17,7 +17,7 @@ When a plan or implementation reviewer invokes this skill, return only the bound
 ## Scope
 
 - Work from inside the current repo.
-- Check `AI_SPACE/SPEC.md` if present. If absent, do not infer project intent; limit conclusions to repo hygiene and explicit repo-maintenance evidence.
+- Check `.codex/ai_space/SPEC.md` if present. If absent, do not infer project intent; limit conclusions to repo hygiene and explicit repo-maintenance evidence.
 - Inspect `git status --short`, tracked files, untracked files, and relevant directories.
 - Exclude `.git/`.
 - Avoid dependency folders, cache churn, virtual environments, generated build trees, large datasets, checkpoints, and machine-local state unless the user explicitly asks to include them.

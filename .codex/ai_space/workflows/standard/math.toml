@@ -1,0 +1,94 @@
+[workflow]
+id = "math"
+description = "Investigate a mathematical proof or counterexample"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.formalise]
+stage = "formalise"
+skills = ["design-math-problem"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.formalise.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.approach-a]
+stage = "solve"
+skills = ["solve-math-problem"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["formalise"]
+objective = "Explore a first approach; document assumptions and evidence."
+[nodes.approach-a.inputs]
+objective = "$input.objective"
+context = "$input.context"
+formalise = "formalise.problem"
+
+[nodes.approach-b]
+stage = "solve"
+skills = ["solve-math-problem"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["formalise"]
+objective = "Explore a materially different approach; document assumptions and evidence."
+[nodes.approach-b.inputs]
+objective = "$input.objective"
+context = "$input.context"
+formalise = "formalise.problem"
+
+[nodes.verify]
+stage = "verify-math"
+skills = ["verify-math"]
+agent = "initai-reviewer"
+executor = "delegated"
+depends_on = ["approach-a", "approach-b"]
+independent_of = ["approach-a", "approach-b"]
+[nodes.verify.inputs]
+objective = "$input.objective"
+context = "$input.context"
+approach-a = "approach-a.solution"
+approach-b = "approach-b.solution"
+
+[nodes.synthesise]
+stage = "synthesise"
+skills = ["synthesise"]
+agent = "self"
+executor = "local"
+depends_on = ["verify", "approach-a", "approach-b"]
+[nodes.synthesise.inputs]
+objective = "$input.objective"
+context = "$input.context"
+verify = "verify.verification"
+approach-a = "approach-a.solution"
+approach-b = "approach-b.solution"
+
+[nodes.done]
+stage = "conclude"
+skills = ["conclude"]
+agent = "self"
+executor = "local"
+depends_on = ["synthesise"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+synthesise = "synthesise.synthesis"

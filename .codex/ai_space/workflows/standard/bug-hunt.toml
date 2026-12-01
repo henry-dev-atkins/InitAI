@@ -1,0 +1,91 @@
+[workflow]
+id = "bug-hunt"
+description = "Reproduce, diagnose, fix and validate a defect"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.inspect]
+stage = "inspect"
+skills = ["inspect-repo"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.inspect.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.reproduce]
+stage = "reproduce"
+skills = ["reproduce"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.reproduce.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.diagnose]
+stage = "diagnose"
+skills = ["diagnose"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["inspect", "reproduce"]
+[nodes.diagnose.inputs]
+objective = "$input.objective"
+context = "$input.context"
+inspect = "inspect.findings"
+reproduce = "reproduce.reproduction"
+
+[nodes.fix]
+stage = "implement"
+skills = ["implement"]
+agent = "initai-worker"
+executor = "delegated"
+depends_on = ["diagnose"]
+[nodes.fix.inputs]
+objective = "$input.objective"
+context = "$input.context"
+diagnose = "diagnose.diagnosis"
+
+[nodes.validate]
+stage = "validate"
+skills = ["validate"]
+agent = "initai-reviewer"
+executor = "delegated"
+depends_on = ["fix", "reproduce"]
+independent_of = ["fix"]
+[nodes.validate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+fix = "fix.changes"
+reproduce = "reproduce.reproduction"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+executor = "local"
+depends_on = ["validate"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+validate = "validate.validation"

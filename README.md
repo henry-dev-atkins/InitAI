@@ -2,10 +2,34 @@
 
 My base AI starting point for my projects.
 
-Copy `AGENTS.md`, `AI_SPACE/`, `.codex/` and `.agents/` into whatever
-repo you are in.
+Copy `AGENTS.md`, `initai.py`, `.codex/` and `.agents/` into whatever
+repo you are in. Merge `.gitignore` and repository settings deliberately.
 
-Write your spec at `AI_SPACE/SPEC.md`.
+## Multi-workflow quick start
+
+Give the agent a plain-English objective. The agent uses `$design-workflow` to
+select, adapt or compose the smallest adequate workflow, then `$run-workflow`
+to execute it. Skills remain available for direct invocation. The standard
+library includes spec writing, bug hunting, feature development, research,
+experimentation, optimisation, maintenance, architecture, audit, planning,
+math, readiness, recursive improvement and strict spec convergence.
+
+```sh
+python initai.py workflow list
+python initai.py workflow visualise bug-hunt --format mermaid
+python initai.py registry
+```
+
+Workflows can be retained and reused; runs can be paused and resumed. See the
+[graph engine guide](.codex/ai_space/engine/README.md) and
+[review notes](REVIEW_NOTES.md). Python 3.11+ is required; no new dependencies.
+
+## Strict specification-convergence workflow
+
+The following is the original specialised use case, retained with its strict
+validation and fresh-conformance gates. It is not required for other tasks.
+
+Write your spec at `.codex/ai_space/SPEC.md`.
 
 I use ChatGPT maxed out. Biggest model. Most reasoning. Q&A and brainstorm
 style. My specs are normally 10 to 20k lines long. This is where you work out
@@ -44,17 +68,17 @@ the first review no longer proves anything.
 
 ```mermaid
 flowchart TB
-		SPEC[AI_SPACE/SPEC.md] --> ORCH[Orchestrator]
+		SPEC[.codex/ai_space/SPEC.md] --> ORCH[Orchestrator]
 		RULES[AGENTS.md] --> ORCH
 		TEAM[.codex/] --> ORCH
 		SKILLS[.agents/skills/] --> ORCH
 		RUNNER[.agents/workflow/] --> ORCH
 		ORCH --> REPO[Your repo]
-		ORCH --> SESSIONS[AI_SPACE/sessions/]
+		ORCH --> SESSIONS[.codex/ai_space/sessions/]
 ```
 
 - `AGENTS.md` has the rules, workflow names and definition of done.
-- `AI_SPACE/` has the spec, plans, reviews, evidence, handovers and TODOs.
+- `.codex/ai_space/` has the spec, plans, reviews, evidence, handovers and TODOs.
 - `.codex/` has the agents and their roles.
 - `.agents/skills/` has the instructions for reviewing, planning and building.
 - `.agents/workflow/` checks the workflow state, claims, scopes and handoffs.
@@ -124,12 +148,12 @@ findings list:
 	"operation": "conformance",
 	"verdict": "PASS",
 	"coverage": "full",
-	"report": "AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/evidence/conformance-final.md",
+	"report": ".codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/evidence/conformance-final.md",
 	"findings": []
 }
 ```
 
-The runner stores session state under `AI_SPACE/sessions/`. It reserves a task
+The runner stores session state under `.codex/ai_space/sessions/`. It reserves a task
 before an agent starts it, records the result after it finishes, and asks what
 is allowed next. It does not run models. It does not make judgement calls. It
 just refuses to let the workflow pretend it happened.
@@ -145,8 +169,8 @@ python .agents/workflow/run.py check --repo .
 Start a session like this:
 
 ```sh
-python .agents/workflow/run.py init --repo . --session AI_SPACE/sessions/session__YYYYMMDD_HHMMSS
-python .agents/workflow/run.py next --repo . --session AI_SPACE/sessions/session__YYYYMMDD_HHMMSS
+python .agents/workflow/run.py init --repo . --session .codex/ai_space/sessions/session__YYYYMMDD_HHMMSS
+python .agents/workflow/run.py next --repo . --session .codex/ai_space/sessions/session__YYYYMMDD_HHMMSS
 ```
 
 You probably want the orchestrator to run this instead of doing it by hand.
@@ -165,9 +189,9 @@ nice table. Keep going until the repo matches the spec.
 InitAI can install a global Codex compaction dispatcher with human-maintained profiles under `.codex/compaction/profiles/`.
 
 ```text
-python -B AI_SPACE/tools/configure_codex_compaction.py install
-python -B AI_SPACE/tools/configure_codex_compaction.py install --apply
-python -B AI_SPACE/tools/configure_codex_compaction.py verify
+python -B .codex/ai_space/tools/configure_codex_compaction.py install
+python -B .codex/ai_space/tools/configure_codex_compaction.py install --apply
+python -B .codex/ai_space/tools/configure_codex_compaction.py verify
 ```
 
 The dispatcher chooses one profile for each compaction and emits a shared continuation checkpoint. Installation changes the Codex user configuration, so `--apply` is required.

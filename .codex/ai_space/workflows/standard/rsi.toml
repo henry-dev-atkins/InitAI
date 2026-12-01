@@ -1,0 +1,92 @@
+[workflow]
+id = "rsi"
+description = "Improve an artifact or process through bounded measured iteration"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[repeat]
+max_iterations = 3
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.baseline]
+stage = "baseline"
+skills = ["benchmark"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.baseline.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.diagnose]
+stage = "diagnose"
+skills = ["diagnose"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["baseline"]
+[nodes.diagnose.inputs]
+objective = "$input.objective"
+context = "$input.context"
+baseline = "baseline.baseline"
+
+[nodes.design]
+stage = "design"
+skills = ["design"]
+agent = "self"
+executor = "local"
+depends_on = ["diagnose"]
+[nodes.design.inputs]
+objective = "$input.objective"
+context = "$input.context"
+diagnose = "diagnose.diagnosis"
+
+[nodes.experiment]
+stage = "experiment"
+skills = ["run-experiment"]
+agent = "initai-worker"
+executor = "delegated"
+depends_on = ["design"]
+[nodes.experiment.inputs]
+objective = "$input.objective"
+context = "$input.context"
+design = "design.design"
+
+[nodes.evaluate]
+stage = "evaluate-workflow"
+skills = ["evaluate-workflow"]
+agent = "self"
+executor = "local"
+depends_on = ["experiment", "baseline"]
+[nodes.evaluate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+experiment = "experiment.experiment_result"
+baseline = "baseline.baseline"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+executor = "local"
+depends_on = ["evaluate"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+evaluate = "evaluate.evaluation"

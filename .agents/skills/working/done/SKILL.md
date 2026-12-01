@@ -3,6 +3,10 @@ name: done
 description: Indicates when the requested work has been completed and validated.
 --- 
 
+## Invocation boundary
+
+Assess the caller’s requested deliverable and evidence. Apply only requirements relevant to that objective. A standalone skill or stage may return its own completion assessment without declaring the entire project complete. Use `$done-enough` for a product readiness decision. Full spec review is mandatory only when required by the chosen workflow or authority.
+
 # You are done when:
 - The requested change exists in the repo state, not only in docs/plans/reports.
 - The code change is complete, coherent and aligned with the spec or explicit human instruction.

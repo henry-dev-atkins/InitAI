@@ -3,9 +3,13 @@ name: session-end
 description: End an orchestration session with a short handover containing the current outer-loop state and unresolved work.
 ---
 
+## Invocation boundary
+
+Accept a specific run or session and report its state. For graph runs use `python initai.py run status` and `run evaluate`. Do not require a learning or silently cancel active claims.
+
 # [SESSION.END]
 
-Update docs, `[LEARN]`, `[SESSION.CLEAN]` TODOs, progress and write a detailed handover note for full reproducibility.
+Update relevant docs, TODOs, progress and write a detailed handover note for full reproducibility.
 When the session creates or updates TODO entries, use the required TODO headings and checkbox format.
 Keep blocking work before ready work.
 Keep deferred work separate.

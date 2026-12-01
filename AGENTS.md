@@ -2,10 +2,13 @@
 
 # Workflows
 
-The human chooses the workflow. Ask only when it is unclear.
+The human chooses the objective and may choose the workflow. Otherwise select the smallest adequate workflow. Ask only when product authority is unclear.
 
-- Orchestration requires `AI_SPACE/SPEC.md`. If it is missing, use an explicit human prompt only when it supplies concrete project intent and acceptance criteria. Otherwise report `[BLOCKED]`; do not invent project intent.
-- Standalone work requires an explicit human prompt.
+- For simple work, act directly or invoke an atomic skill. For nontrivial work, use `$design-workflow` to reuse, adapt or create a workflow, then `$run-workflow` to execute it.
+- Specification convergence uses `$orchestrator` and its checked specialised runner. It requires `.codex/ai_space/SPEC.md` or an explicit human prompt with concrete project intent and acceptance criteria. Otherwise report `[BLOCKED]`; do not invent project intent.
+- Other workflows need only the authority relevant to their objective. Use the graph engine documented in `.codex/ai_space/engine/README.md`.
+- Skills are independently callable by any agent or workflow. Supply their inputs and authorised scope, apply their method, and return their result to the caller. Workflow-specific sections apply only when that contract is selected. Skills do not choose subsequent stages or expand authority.
+- Multiple graph runs may share a project. Use the runner for claims, pause/resume and workflow switching. Do not mix active graph runs and specialised convergence sessions.
 
 # Global rules
 
@@ -15,7 +18,7 @@ The human chooses the workflow. Ask only when it is unclear.
 - No spec rewriting unless `[SPEC.EDIT_REQUIRED]` or `[SPEC EDIT REQUIRED]` is present.
 - Raise spec/prompt conflict immediately and explicitly. Do not silently choose one authority over the other.
 - Do not edit outside the working repository unless `[EXTERNAL_EDIT_ALLOWED]` is present.
-- Never delete any files or folders. Instead, deletions (removals, cleanups, etc.) mean 'move to archive'. Never delete, only move to archive Never run recursive deletion or an equivalent command. A failed command never authorises a different deletion command or a retry.
+- Never delete any files or folders. Instead, deletions (removals, cleanups, etc.) mean 'move to `archive/`'. Never delete, only move to `archive/`'. Never run recursive deletion or an equivalent command. A failed command never authorises a different deletion command or a retry.
 - Check files, paths, modules and commands before referencing them.
 - No silent fallback behaviour, silent errors, unsupported behaviour or GPU-to-CPU fallback.
 - No placeholder content as a deliverable. Template field markers are allowed only inside templates.
@@ -34,15 +37,18 @@ The human chooses the workflow. Ask only when it is unclear.
 
 
 # AI Work Space
-The AI workspace is `AI_SPACE/`:
+The AI workspace is `.codex/ai_space/`:
 
-- `sessions/`: lightweight misalignment lists, workstreams, selected batches, plans and reviews.
-- `handovers/`: reproducible end-of-session context.
-- `AI_LEARNINGS_LOG.md`: durable lessons and mistakes.
-- `TODO.md`: concrete unresolved work aligned with the latest spec review and workstream list.
-- `archive/`: old, superseded or noisy material moved out of active project paths but retained for manual recovery.
+- `.codex/ai_space/sessions/`: lightweight misalignment lists, workstreams, selected batches, plans and reviews.
+- `.codex/ai_space/handovers/`: reproducible end-of-session context.
+- `.codex/ai_space/AI_LEARNINGS.md`: curated, transferable agent workflow lessons. Ordinary agents propose candidates only.
+- `.codex/ai_space/PROJECT_CONTEXT.md`: project-specific knowledge.
+- `.codex/ai_space/workflows/`: reusable standard, project and discovered workflow definitions.
+- `.codex/ai_space/engine/`: graph contracts, compiler and runner.
+- `.codex/ai_space/TODO.md`: concrete unresolved work aligned with the latest spec review and workstream list.
+- `.codex/ai_space/archive/`: old, superseded or noisy material moved out of active project paths but retained for manual recovery.
 
-Workflow artefacts under `AI_SPACE/` are control metadata, not product capability, unless the spec explicitly says otherwise. Repository-root `archive/` stores removed product material. `AI_SPACE/archive/` stores removed control-plane material and rejected workstream copies. Archived material is outside the active product tree and must not be imported, executed, configured or counted as current implementation.
+Workflow artefacts under `.codex/ai_space/` are control metadata, not product capability, unless the spec explicitly says otherwise. Repository-root `archive/` stores removed product material. `.codex/ai_space/archive/` stores removed control-plane material and rejected workstream copies. Archived material is outside the active product tree and must not be imported, executed, configured or counted as current implementation.
 
 `TODO.md` uses the headings `Blocking`, `Ready` and `Deferred` in that order.
 Each TODO item is a checkbox bullet.
@@ -94,7 +100,7 @@ Capitalised bracket keywords are human-facing actions. Lowercase hyphenated name
 - `[WORKFLOW_STRUCTURE]` -> `$workflow-structure`
 - `[DONE]` / `[BLOCKED]` -> `$done`
 - `[STRATEGY.REVIEW]` -> `$strategy-review`
-- `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` -> use the project-scoped `orchestrator` custom agent from `.codex/agents/orchestrator.toml`; that agent loads `$orchestrator`
+- `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` -> use `$design-workflow` then `$run-workflow`; use the project-scoped `orchestrator` only for spec-convergence
 
 If skill invocation is unavailable, locate the matching `SKILL.md` recursively under `.agents/skills/` using its frontmatter `name`, then apply it directly.
 
@@ -118,14 +124,15 @@ Every workstream and plan declares one Primary Work Type and one Workflow Class:
 
 Only `CAPABILITY.RESEARCH`, `CAPABILITY.PRODUCT` and qualifying `FIX.ALIGNMENT` work count as capability progress. Supporting work does not become capability progress merely because it is packaged with capability work.
 
-`TEMPORARY.DIAGNOSTIC`, `FLUFF.DISPOSABLE`, unapproved `ENVIRONMENT.ADAPTATION` and `WORKAROUND.QUARANTINED` outputs must not become deliverables. They may remain in ignored `temp/` paths while the work is reported. Move retained product recovery copies to repository-root `archive/`; move retained control-plane copies to `AI_SPACE/archive/`. Record Work Type in the workstream and plan; commit messages use the repository's normal prefix policy.
+`TEMPORARY.DIAGNOSTIC`, `FLUFF.DISPOSABLE`, unapproved `ENVIRONMENT.ADAPTATION` and `WORKAROUND.QUARANTINED` outputs must not become deliverables. They may remain in ignored `temp/` paths while the work is reported. Move retained product recovery copies to repository-root `archive/`; move retained control-plane copies to `.codex/ai_space/archive/`. Record Work Type in the workstream and plan; commit messages use the repository's normal prefix policy.
 
 # Guide
 
 - Make spec review exhaustive enough that a clean result is meaningful. Split large review scopes among read-only reviewers when useful.
 - Work top-down: major missing capabilities and incorrect core behaviour before minor cleanup.
 - You must favour simplicity - no overengineering and minimal infrastructure.
-- Fail fast, frequently and with maximum explainability - learn from mistakes in `AI_SPACE/AI_LEARNINGS_LOG.md`.
+- Fail fast, frequently and with maximum explainability 
+- Propose transferable workflow learnings for curation; do not append directly to `.codex/ai_space/AI_LEARNINGS.md`.
 - For ML work, we have access to one GPU locally (RTX 5090).
 - Config driven research means that implementing new classes etc should be easy.
 - Most agent failures are not wrong answers but early exits. Clankers love to declare victory. Validate progress before declaring victory.
@@ -220,16 +227,10 @@ The last two bullets are the ones that fixed long answers. Everything above them
 worked on short ones. If you only take one line, take the punctuation-inheritance line.
 
 # Learnings
-- Apply `[LEARN]` when you:
-    - Solve a problem,
-    - Create a workaround,
-    - Human tells you to-do/not-to-do something,
-    - Terminology to look for:
-        - "That was wrong",
-        - "Next time I should",
-        - "Instead I should have",
-
-
+- Apply `$learn` only when evidence reveals a transferable improvement to agent execution, reasoning, orchestration or validation.
+- Do not append project discoveries, fixes, temporary workarounds or task history to `AI_LEARNINGS.md`.
+- Ordinary agents may propose learning candidates. Human approval is required for promotion. No learning is required merely because a session ends.
+- Prefer improving the relevant skill, workflow or deterministic check instead of adding instructions to the log.
 
 
 ## Common Rationalizations

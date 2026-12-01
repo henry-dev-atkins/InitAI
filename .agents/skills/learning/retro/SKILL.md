@@ -1,7 +1,11 @@
 ---
 name: retro
-description: Use when the prompt contains [RETRO], asks for a retrospective, asks whether the agents worked well across sessions, or asks to review process quality, progress rate, efficiency, validation cost, orchestration, handovers, parallelisation, worker behaviour, or AI_SPACE session history. This skill reviews how work was done, not whether the product/research result was good.
+description: Use when the prompt contains [RETRO], asks for a retrospective, asks whether the agents worked well across sessions, or asks to review process quality, progress rate, efficiency, validation cost, orchestration, handovers, parallelisation, worker behaviour, or .codex/ai_space session history. This skill reviews how work was done, not whether the product/research result was good.
 ---
+
+## Invocation boundary
+
+Accept a run ID or caller-supplied process evidence; no convergence session is required. Evaluate the actual process and return findings. Submit a learning candidate only when it passes the curated workflow-learning admission policy.
 
 # [RETRO]
 
@@ -9,10 +13,10 @@ Run a retrospective on agent work quality using repo evidence. The purpose is to
 
 ## Ground Rules
 
-- Treat `AI_SPACE/` as the source of truth for process evidence.
+- Treat `.codex/ai_space/` as the source of truth for process evidence.
 - Read before judging. Inspect session boards, locks, plans, task packets, result packets, TODOs, learnings, handovers, and relevant archive records.
 - Separate "the work outcome" from "the way the work was conducted".
-- Do not rewrite `AI_SPACE/SPEC.md` during a retro.
+- Do not rewrite `.codex/ai_space/SPEC.md` during a retro.
 - Do not invent metrics. Mark a metric as unavailable when the evidence is absent.
 - Do not use a failing or missing record as proof of bad work without checking nearby artefacts, commits, outputs, and result packets.
 - Preserve secrets policy: do not copy secrets into retro reports.
@@ -71,7 +75,7 @@ Analyse these dimensions when evidence exists:
 - Throughput: how many plans reached `MERGED` or `[DONE]`, how much was capability work versus support work, and how long did validation gates take?
 - Evidence quality: were result packets complete, with exact commands, pass/fail results, artefact roots, temporary-file status, and spec review where needed?
 - Handover quality: could a fresh agent resume without rediscovering state or repeating old mistakes?
-- Memory quality: did real lessons enter `AI_LEARNINGS_LOG.md`, and did TODOs stay live-only rather than historical clutter?
+- Memory quality: did real lessons enter `AI_LEARNINGS.md`, and did TODOs stay live-only rather than historical clutter?
 - Communication quality: did user-facing updates convey risk, progress, decisions, and blockers without excessive narration?
 
 ## Useful Metrics
@@ -113,7 +117,7 @@ Report counts and rates only when they can be derived from records:
 - `Am I going in Circles?`
 - `Is there a more elegant way of doing this?`
 
-Do not invent metrics. Do not rewrite `AI_SPACE/SPEC.md`. Record only evidence-backed process findings and reusable lessons.
+Do not invent metrics. Do not rewrite `.codex/ai_space/SPEC.md`. Record only evidence-backed process findings and reusable lessons.
 
 ## Closure
 

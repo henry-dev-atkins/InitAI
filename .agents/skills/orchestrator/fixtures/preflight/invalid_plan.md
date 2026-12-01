@@ -32,7 +32,7 @@ Stable read assumptions:
 - `.agents/skills/orchestrator/assets`
 
 Off-limits:
-- `AI_SPACE/SPEC.md`
+- `.codex/ai_space/SPEC.md`
 
 Dependencies:
 - none
@@ -49,7 +49,7 @@ Mutable resources:
 ## Protected Invariants / Must Not
 
 - Keep product code untouched.
-- Must not edit AI_SPACE/SPEC.md.
+- Must not edit .codex/ai_space/SPEC.md.
 
 ## Command Manifest
 

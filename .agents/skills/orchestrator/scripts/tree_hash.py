@@ -22,8 +22,8 @@ def main() -> int:
         except ValueError as exc:
             parser.error(str(exc))
         relative = output.relative_to(repo).as_posix()
-        if not relative.startswith("AI_SPACE/sessions/"):
-            parser.error("Campaign baseline must be under AI_SPACE/sessions/")
+        if not relative.startswith(".codex/ai_space/sessions/"):
+            parser.error("Campaign baseline must be under .codex/ai_space/sessions/")
         if output.exists():
             parser.error(f"Campaign baseline already exists: {relative}")
         write_json(

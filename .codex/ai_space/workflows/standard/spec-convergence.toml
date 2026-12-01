@@ -1,0 +1,7 @@
+[workflow]
+id = "spec-convergence"
+description = "Align the repository to the authoritative specification using the established strict convergence runner."
+version = 1
+status = "standard"
+engine = "convergence"
+config = ".agents/workflow/workflow.toml"

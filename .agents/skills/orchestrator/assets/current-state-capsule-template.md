@@ -8,7 +8,7 @@ This is a workflow cache, not spec authority and not product capability.
 - Current checkout:
 - Active session:
 - Session capsule path:
-- Global pointer path: `AI_SPACE/current_state.md`
+- Global pointer path: `.codex/ai_space/current_state.md`
 
 ## Open Blockers
 

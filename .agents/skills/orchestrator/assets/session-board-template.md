@@ -6,9 +6,9 @@
 
 ## Authority and frozen state
 
-- Spec source: `AI_SPACE/SPEC.md`
-- Campaign baseline: `AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/campaign_baseline.json`
-- Requirement register: `AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/requirement_register.json`
+- Spec source: `.codex/ai_space/SPEC.md`
+- Campaign baseline: `.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/campaign_baseline.json`
+- Requirement register: `.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/requirement_register.json`
 - Current checkout:
 - Starting canonical active-tree hash:
 - Campaign status: ACTIVE | TERMINAL_REVIEW | DONE | BLOCKED
@@ -33,8 +33,8 @@
 
 ## Current-state capsule
 
-- Session capsule path: `AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/current_state_capsule.md`
-- Global pointer path: `AI_SPACE/current_state.md`
+- Session capsule path: `.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/current_state_capsule.md`
+- Global pointer path: `.codex/ai_space/current_state.md`
 - Capsule tree hash:
 - Missing or stale sources:
 

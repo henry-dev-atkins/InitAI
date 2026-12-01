@@ -1,1 +1,8 @@
 temp/*
+__pycache__/
+*.pyc
+.codex/ai_space/sessions/*
+!.codex/ai_space/sessions/.gitkeep
+.codex/ai_space/learning_candidates/
+.codex/ai_space/handovers/*
+!.codex/ai_space/handovers/.gitkeep

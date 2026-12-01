@@ -3,6 +3,10 @@ name: plan
 description: Create one implementation-ready plan for one selected workstream. The plan fixes WHAT is authorised while leaving the implementation agent freedom over HOW to execute it safely.
 ---
 
+## Invocation boundary
+
+For a direct or generic workflow call, accept the caller’s objective, authority, scope and relevant findings. If no workstream exists, treat the objective as one work unit. Use the full plan contract below for spec-convergence or when requested. Otherwise return the smallest implementation-ready plan covering outcome, ordered work, scope, assumptions, validation and trade-offs. Do not dispatch implementation or loop after returning the plan.
+
 # [PLAN]
 
 Plan one workstream only.

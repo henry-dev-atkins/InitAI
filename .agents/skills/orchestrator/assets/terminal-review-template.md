@@ -7,11 +7,11 @@ The JSON block is the machine-checked terminal record. The table below is only a
   "schema": "terminal-review.v1",
   "terminal_review_id": "TR001",
   "tree_hash": "{canonical-active-tree-hash}",
-  "campaign_baseline_path": "AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/campaign_baseline.json",
-  "requirement_register_path": "AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/requirement_register.json",
-  "finding_register_path": "AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/finding_register.json",
-  "workstream_register_path": "AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/workstream_register.md",
-  "global_validation_ledger_path": "AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/reports/global-validation/GV001/evidence_ledger.json",
+  "campaign_baseline_path": ".codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/campaign_baseline.json",
+  "requirement_register_path": ".codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/requirement_register.json",
+  "finding_register_path": ".codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/finding_register.json",
+  "workstream_register_path": ".codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/workstream_register.md",
+  "global_validation_ledger_path": ".codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/reports/global-validation/GV001/evidence_ledger.json",
   "reviewers": [
     {
       "review_id": "TRR001",

@@ -1,7 +1,7 @@
 # Workflow cache only. This is not spec authority.
 
 [metadata]
-authority = "AI_SPACE/SPEC.md when present"
+authority = ".codex/ai_space/SPEC.md when present"
 status = "partial"
 last_verified_revision = ""
 

@@ -1,7 +1,11 @@
 ---
 name: spec-edit
-description: Use only when the prompt contains [SPEC.EDIT_REQUIRED] or [SPEC EDIT REQUIRED]. Plan, review, and apply a minimal edit to AI_SPACE/SPEC.md, then review downstream consequences.
+description: Use only when the prompt contains [SPEC.EDIT_REQUIRED] or [SPEC EDIT REQUIRED]. Plan, review, and apply a minimal edit to .codex/ai_space/SPEC.md, then review downstream consequences.
 ---
+
+## Invocation boundary
+
+A caller must supply explicit human spec-edit authority. The review procedures below are lenses for this one edit; return the edited specification and consequences, without initiating a new workflow.
 
 # [SPEC.EDIT_REQUIRED] / [SPEC EDIT REQUIRED]
 

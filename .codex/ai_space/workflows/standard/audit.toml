@@ -1,0 +1,79 @@
+[workflow]
+id = "audit"
+description = "Identify evidence-backed repository findings without fixes"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.inspect]
+stage = "inspect"
+skills = ["inspect-repo"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.inspect.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.test]
+stage = "test"
+skills = ["test"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.test.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.conformance]
+stage = "conformance"
+skills = ["conformance"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.conformance.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.synthesise]
+stage = "synthesise"
+skills = ["synthesise"]
+agent = "self"
+executor = "local"
+depends_on = ["inspect", "test", "conformance"]
+[nodes.synthesise.inputs]
+objective = "$input.objective"
+context = "$input.context"
+inspect = "inspect.findings"
+test = "test.test_result"
+conformance = "conformance.findings"
+
+[nodes.done]
+stage = "conclude"
+skills = ["conclude"]
+agent = "self"
+executor = "local"
+depends_on = ["synthesise"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+synthesise = "synthesise.synthesis"

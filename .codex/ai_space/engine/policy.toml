@@ -1,0 +1,23 @@
+max_nodes = 100
+max_active_claims = 6
+
+[profiles.fast]
+reasoning = "low"
+[profiles.standard]
+reasoning = "medium"
+[profiles.expert]
+reasoning = "high"
+[profiles.adversarial]
+reasoning = "high"
+
+[agent_effects]
+initai-worker = ["read", "write"]
+initai-reviewer = ["read"]
+initai-researcher = ["read"]
+repo-engineer = ["read", "write"]
+product-engineer = ["read", "write"]
+agent-workflow-engineer = ["read", "write"]
+principle-engineer = ["read", "write"]
+ml-researcher = ["read", "write"]
+validation-engineer = ["read", "write"]
+pattern-writer = ["read", "write"]

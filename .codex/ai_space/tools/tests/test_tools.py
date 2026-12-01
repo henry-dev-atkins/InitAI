@@ -9,8 +9,8 @@ from pathlib import Path
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[3]
-TOOLS = ROOT / "AI_SPACE/tools"
+ROOT = Path(__file__).resolve().parents[4]
+TOOLS = ROOT / ".codex/ai_space/tools"
 sys.path.insert(0, str(TOOLS))
 
 from calculator import CalculatorError, evaluate_expression  # noqa: E402

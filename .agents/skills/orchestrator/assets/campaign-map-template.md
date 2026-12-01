@@ -5,7 +5,7 @@ campaign_id: C001
 campaign_epoch: E001
 repo_tree_hash: {canonical-active-tree-hash}
 destination:
-  authority: {AI_SPACE/SPEC.md section or explicit human authority}
+  authority: {.codex/ai_space/SPEC.md section or explicit human authority}
   completion_claim: {observable terminal state}
 settled_context:
   decisions: []

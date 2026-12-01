@@ -1,5 +1,5 @@
 name = "spec-reviewer"
-description = "Read-only reviewer that compares assigned AI_SPACE/SPEC.md scope with the current repository and returns material misalignments or PASS."
+description = "Read-only reviewer that compares assigned .codex/ai_space/SPEC.md scope with the current repository and returns material misalignments or PASS."
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 

@@ -3,6 +3,10 @@ name: progress-report
 description: Create an evidence-based quantitative report for one orchestration session, including workstream progress, finding convergence, rates, ETAs, and a factual retro.
 ---
 
+## Invocation boundary
+
+For generic graph runs, obtain counts and timings from `python initai.py run evaluate RUN_ID`. Report actual outcomes, blockers, active nodes and next requested outcome. Do not estimate product completion from node counts. The remaining specialised contract applies only to convergence sessions.
+
 # Progress report
 
 Create a report only when the human or orchestrator requests one. 
@@ -11,7 +15,7 @@ Require an explicit session path. Do not add a new stage to the orchestrator loo
 ## Evidence
 
 Read the current session registers first. Read linked plans, plan reviews, implementation reviews, result packets, handovers, and earlier progress reports.
-Ignore `AI_SPACE/archive/` and repository-root `archive/`.
+Ignore `.codex/ai_space/archive/` and repository-root `archive/`.
 
 Use explicit ISO-8601 timestamps with timezone before session names and file times.
 Use file times only as weak evidence. Use chat timestamps only when the caller supplies them as explicit `LABEL=ISO-8601` inputs. 
@@ -58,7 +62,7 @@ Use prose when several sentences explain one causal relationship.
 
 Write Markdown to:
 
-`AI_SPACE/sessions/session__YYYYMMDD_HHMMSS/progress_reports/report_YYYYMMDD_HHMMSS.md`
+`.codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/progress_reports/report_YYYYMMDD_HHMMSS.md`
 
 Use these sections:
 
@@ -82,7 +86,7 @@ Use the same evidence-led process questions as `$retro`.
 Report process findings and lessons. 
 Do not choose future work or write recommendations into workflow registers.
 
-Create the report with `AI_SPACE/tools/write_ai_space_artifact.cmd` in `create` mode. 
+Create the report with `.codex/ai_space/tools/write_ai_space_artifact.cmd` in `create` mode. 
 Never overwrite an existing timestamped report. 
 Return the report path and evidence status in chat. 
 Do not paste the full report into chat.

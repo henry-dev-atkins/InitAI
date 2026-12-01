@@ -3,9 +3,13 @@ name: plan-review
 description: Independently review one workstream plan for spec alignment, completeness, scope, validation and implementation clarity. Return ACCEPT, REJECT or BLOCKED.
 ---
 
+## Invocation boundary
+
+For a generic call, review the supplied plan against its objective, authority, scope and verification. Return ACCEPT, REJECT or BLOCKED with evidence for each material criterion, including elegance and alternatives. Apply the exact table, manifest and DSL handoff below only when the caller selects the full spec-convergence contract. Do not start replanning.
+
 # [PLAN.REVIEW]
 
-Review one plan against its workstream findings, `AI_SPACE/SPEC.md`, and the relevant repository state.
+Review one plan against its workstream findings, `.codex/ai_space/SPEC.md`, and the relevant repository state.
 
 Return exactly one verdict:
 

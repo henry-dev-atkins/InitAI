@@ -1,0 +1,138 @@
+[workflow]
+id = "optimisation"
+description = "Improve a measurable outcome without regressions"
+version = 1
+status = "standard"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.baseline]
+stage = "baseline"
+skills = ["benchmark"]
+agent = "self"
+executor = "local"
+depends_on = ["goal"]
+[nodes.baseline.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.diagnose]
+stage = "diagnose"
+skills = ["diagnose"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["baseline"]
+[nodes.diagnose.inputs]
+objective = "$input.objective"
+context = "$input.context"
+baseline = "baseline.baseline"
+
+[nodes.ideas]
+stage = "brainstorm"
+skills = ["brainstorm"]
+agent = "self"
+executor = "local"
+depends_on = ["diagnose"]
+[nodes.ideas.inputs]
+objective = "$input.objective"
+context = "$input.context"
+diagnose = "diagnose.diagnosis"
+
+[nodes.design]
+stage = "experiment-design"
+skills = ["experiment-design"]
+agent = "self"
+executor = "local"
+depends_on = ["ideas"]
+[nodes.design.inputs]
+objective = "$input.objective"
+context = "$input.context"
+ideas = "ideas.alternatives"
+
+[nodes.experiment-a]
+stage = "experiment"
+skills = ["run-experiment"]
+agent = "initai-worker"
+executor = "delegated"
+depends_on = ["design"]
+objective = "Explore a first approach; document assumptions and evidence."
+[nodes.experiment-a.inputs]
+objective = "$input.objective"
+context = "$input.context"
+design = "design.experiment_plan"
+
+[nodes.experiment-b]
+stage = "experiment"
+skills = ["run-experiment"]
+agent = "initai-worker"
+executor = "delegated"
+depends_on = ["design"]
+objective = "Explore a materially different approach; document assumptions and evidence."
+[nodes.experiment-b.inputs]
+objective = "$input.objective"
+context = "$input.context"
+design = "design.experiment_plan"
+
+[nodes.analyse]
+stage = "analyse"
+skills = ["analyse-results"]
+agent = "self"
+executor = "local"
+depends_on = ["experiment-a", "experiment-b", "baseline"]
+[nodes.analyse.inputs]
+objective = "$input.objective"
+context = "$input.context"
+experiment-a = "experiment-a.experiment_result"
+experiment-b = "experiment-b.experiment_result"
+baseline = "baseline.baseline"
+
+[nodes.fix]
+stage = "implement"
+skills = ["implement"]
+agent = "initai-worker"
+executor = "delegated"
+depends_on = ["analyse"]
+[nodes.fix.inputs]
+objective = "$input.objective"
+context = "$input.context"
+analyse = "analyse.analysis"
+
+[nodes.validate]
+stage = "validate"
+skills = ["validate"]
+agent = "initai-reviewer"
+executor = "delegated"
+depends_on = ["fix", "baseline"]
+independent_of = ["fix"]
+[nodes.validate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+fix = "fix.changes"
+baseline = "baseline.baseline"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+executor = "local"
+depends_on = ["validate"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+validate = "validate.validation"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write one authorised AI_SPACE control-plane artefact without shell redirection."""
+"""Write one authorised .codex/ai_space control-plane artefact without shell redirection."""
 
 from __future__ import annotations
 
@@ -12,31 +12,30 @@ from pathlib import Path, PurePosixPath
 
 
 ALLOWED_EXACT = {
-    "AI_SPACE/TODO.md",
-    "AI_SPACE/AI_LEARNINGS_LOG.md",
-    "AI_SPACE/current_state.md",
+    ".codex/ai_space/TODO.md",
+    ".codex/ai_space/current_state.md",
 }
 ALLOWED_PREFIXES = (
-    "AI_SPACE/sessions/",
-    "AI_SPACE/handovers/",
-    "AI_SPACE/archive/",
+    ".codex/ai_space/sessions/",
+    ".codex/ai_space/handovers/",
+    ".codex/ai_space/archive/",
 )
 
 
 def repo_root() -> Path:
-    return Path(__file__).resolve().parents[1]
+    return Path(__file__).resolve().parents[3]
 
 
 def normalise_path(raw: str) -> str:
     value = raw.replace("\\", "/").strip()
     if not value or value.startswith("/") or ":" in value:
-        raise ValueError("Path must be a repository-relative AI_SPACE path")
+        raise ValueError("Path must be a repository-relative .codex/ai_space path")
     pure = PurePosixPath(value)
     if any(part in {"", ".", ".."} for part in pure.parts):
         raise ValueError("Path traversal and ambiguous path components are forbidden")
     result = pure.as_posix()
     if result not in ALLOWED_EXACT and not any(result.startswith(prefix) for prefix in ALLOWED_PREFIXES):
-        raise ValueError("Path is outside the authorised AI_SPACE control-plane locations")
+        raise ValueError("Path is outside the authorised .codex/ai_space control-plane locations")
     return result
 
 
@@ -88,7 +87,7 @@ def main() -> int:
     try:
         target = reject_symlink_components(root, relative)
         resolved_target = target.resolve(strict=False)
-        resolved_target.relative_to((root / "AI_SPACE").resolve())
+        resolved_target.relative_to((root / ".codex/ai_space").resolve())
     except ValueError as exc:
         parser.error(str(exc))
 

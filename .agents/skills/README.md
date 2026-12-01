@@ -1,11 +1,11 @@
 # Skill map
 
-The orchestrator loop has six core skills. `.agents/workflow/workflow.toml` owns mechanical workflow policy, and `.agents/workflow/run.py` checks transitions and saves session state. Skills guide judgement inside those operations. Every other installed skill is an optional bounded tool. Optional skills do not create workflow phases or own future-work decisions.
+All skills are callable directly or by a generic graph. The specialised spec-convergence loop has six core skills. `.agents/workflow/workflow.toml` owns mechanical workflow policy, and `.agents/workflow/run.py` checks transitions and saves session state. Skills guide judgement inside those operations. Every other installed skill is an optional bounded tool. Optional skills do not create workflow phases or own future-work decisions.
 
 ## Core loop
 
 - `$orchestrator`: Dispatch the project-scoped spec-convergence loop through the DSL runner.
-- `$conformance`: Compare `AI_SPACE/SPEC.md` with the repository and return material findings or `PASS`.
+- `$conformance`: Compare `.codex/ai_space/SPEC.md` with the repository and return material findings or `PASS`.
 - `$outcome-decomposition`: Group current findings into independent durable workstreams.
 - `$select-ready-work`: Select the next useful ready independent workstreams.
 - `$plan`: Create one implementation-ready plan for one selected workstream.
@@ -30,7 +30,7 @@ The orchestrator loop has six core skills. `.agents/workflow/workflow.toml` owns
 - `$requirements-discovery`: Explore unclear requirements or repository evidence before conformance review or planning.
 - `$finding-verification`: Independently verify one disputed or weakly evidenced conformance finding.
 - `$verify-finding`: Verify one disputed, ambiguous, or weakly evidenced finding.
-- `$spec-edit`: Apply an explicitly authorised minimal edit to `AI_SPACE/SPEC.md`.
+- `$spec-edit`: Apply an explicitly authorised minimal edit to `.codex/ai_space/SPEC.md`.
 
 ## Implementation and diagnostic tools
 
@@ -50,7 +50,7 @@ The orchestrator loop has six core skills. `.agents/workflow/workflow.toml` owns
 - `$test-driven-development`: Drive behaviour changes with failing and passing tests.
 - `$vertical-slicing`: Build multi-file work in small validated vertical slices.
 - `$workflow-ontology`: Classify repository work by project workflow type.
-- `$workflow-structure`: Define the minimal resumable `AI_SPACE` session layout.
+- `$workflow-structure`: Define the minimal resumable `.codex/ai_space` session layout.
 
 ## Maintenance, learning, session, and style tools
 
@@ -91,3 +91,7 @@ The source `SKILL (8).md` is therefore subsumed and is not installed as a duplic
 ## Discovery
 
 If skill invocation is unavailable, locate the matching `SKILL.md` recursively under `.agents/skills/` using its frontmatter `name`.
+
+## Generic workflows
+
+Use `python initai.py registry` for the current skill, stage and agent catalogue. `$design-workflow` assembles reusable graphs; `$run-workflow` dispatches them.

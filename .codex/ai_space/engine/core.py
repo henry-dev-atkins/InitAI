@@ -93,11 +93,29 @@ def markdown_description(path):
 class Engine:
     def __init__(self,root):
         self.root=Path(root).resolve(); self.space=self.root/'.codex'/'ai_space'; self.runtime=self.space/'sessions'; self.db=self.runtime/'state.json'
+        # Optional authorised Home Repo manifest propagated to every worker claim.
+        self.repository_manifest=None
         scope(self.root,'.codex/ai_space/sessions/state.json')
         scope(self.root,'.codex/ai_space/engine')
         self.stages=read(self.space/'engine'/'stages.toml')['stages']
         self.policy=read(self.space/'engine'/'policy.toml')
         self.contracts=read(self.space/'engine'/'artifact-contracts.json')
+
+    def _scope_value(self,p):
+        if isinstance(p,str) and '::' in p:
+            from repositories import split_qualified
+            split_qualified(p)
+            return p
+        return scope(self.root,p)
+
+    def _authorised_scopes(self,paths):
+        result=[]; manifest={x['id']:x for x in (self.repository_manifest or [])}
+        for value in paths:
+            if isinstance(value,str) and '::' in value:
+                from repositories import split_qualified
+                repo,relative=split_qualified(value); require(repo in manifest,'Scope names an unregistered repository'); result.append(f'{repo}::{relative}')
+            else: result.append(scope(self.root,value))
+        return result
     def registry(self):
         contracts=read(self.space/'engine'/'skill-contracts.json'); skills={}; agents={'self':{'description':'Current orchestrating agent','effects':['read','write'],'path':None}}
         for p in sorted((self.root/'.agents'/'skills').rglob('SKILL.md')):
@@ -163,7 +181,7 @@ class Engine:
             expected=contract.get('inputs',['objective']); require(set(expected)<=set(bind),f'{n}: missing stage inputs {set(expected)-set(bind)}')
             resources=x.get('resources',[]); require(isinstance(resources,list) and len(set(resources))==len(resources) and all(isinstance(v,str) and ID.fullmatch(v) for v in resources),f'{n}: invalid resources')
             profile=x.get('profile','standard'); require(profile in self.policy.get('profiles',{}),f'{n}: invalid executor profile')
-            nodes[n]={'stage':s,'skills':skills,'agent':agent,'executor':mode,'depends_on':deps,'inputs':bind,'output':contract['output'],'effect':contract['effect'],'read':[p if isinstance(p,str) and p.startswith('$input.') else scope(self.root,p) for p in r],'write':[p if p=='$write_scope' or (isinstance(p,str) and p.startswith('$input.')) else scope(self.root,p) for p in wr],'resources':resources,'profile':profile,'independent_of':ind,'objective':x.get('objective',''),'procedure':x.get('procedure',''),'max_attempts':x.get('max_attempts',1),'gate':contract.get('gate',False),'origin':wid,'when':x.get('when',{}),'optional_inputs':x.get('optional_inputs',[]),'recover_from':x.get('recover_from'),'max_recoveries':x.get('max_recoveries',0),'artifact_schema':self.contracts[s],'input_types':x.get('input_types',{}),'methods':{'primary':skills[0],'supporting':x.get('supporting_skills',skills[1:]),'review_lenses':x.get('review_lenses',[])},'scratch':x.get('scratch',s in ('diagnose','reproduce','baseline','test','validate','experiment','trial','solve','verify-math'))}
+            nodes[n]={'stage':s,'skills':skills,'agent':agent,'executor':mode,'depends_on':deps,'inputs':bind,'output':contract['output'],'effect':contract['effect'],'read':[p if isinstance(p,str) and p.startswith('$input.') else self._scope_value(p) for p in r],'write':[p if p=='$write_scope' or (isinstance(p,str) and p.startswith('$input.')) else self._scope_value(p) for p in wr],'resources':resources,'profile':profile,'independent_of':ind,'objective':x.get('objective',''),'procedure':x.get('procedure',''),'max_attempts':x.get('max_attempts',1),'gate':contract.get('gate',False),'origin':wid,'when':x.get('when',{}),'optional_inputs':x.get('optional_inputs',[]),'recover_from':x.get('recover_from'),'max_recoveries':x.get('max_recoveries',0),'artifact_schema':self.contracts[s],'input_types':x.get('input_types',{}),'methods':{'primary':skills[0],'supporting':x.get('supporting_skills',skills[1:]),'review_lenses':x.get('review_lenses',[])},'scratch':x.get('scratch',s in ('diagnose','reproduce','baseline','test','validate','experiment','trial','solve','verify-math'))}
             require(type(nodes[n]['max_attempts']) is int and 1<=nodes[n]['max_attempts']<=5,f'{n}: invalid max_attempts'); aliases[n]=n
         for n,x in nodes.items():
             if n in raw:
@@ -218,10 +236,15 @@ class Engine:
     def _inventory(self,paths=None):
         """Hash active regular files without following linked directories. Control results are excluded."""
         out={}
+        repository_roots={Path(entry['root']).resolve() for entry in (self.repository_manifest or []) if isinstance(entry,dict) and entry.get('root')}
         for base,dirs,files in os.walk(self.root,followlinks=False):
             here=Path(base)
             for d in list(dirs):
                 child=here/d; rel=child.relative_to(self.root).as_posix()
+                if child.resolve() in repository_roots:
+                    # Child repositories have their own Git inventory and must
+                    # not appear as unqualified Home Repo changes.
+                    dirs.remove(d); continue
                 if d in {'.git','__pycache__','.pytest_cache','.ruff_cache'} or rel in {'.codex/ai_space/sessions','.codex/ai_space/learning_candidates','.codex/ai_space/workflows/discovered'}:
                     dirs.remove(d); continue
                 if linked(child):
@@ -237,6 +260,19 @@ class Engine:
                     out[rel]=h.hexdigest()
         return out
 
+    def _repository_inventory(self, manifest):
+        """Capture Git working-tree paths for every authorised repository."""
+        if not manifest:
+            return {}
+        from repositories import git_paths
+        result={}
+        for entry in manifest:
+            require(isinstance(entry,dict) and entry.get('id') and entry.get('root'),'Invalid persisted repository manifest')
+            root=Path(entry['root']).resolve()
+            require((root/'.git').exists(),f"{entry['id']}: repository root is unavailable")
+            result[entry['id']]=sorted(git_paths(root))
+        return result
+
     def _changed(self,before,after):
         return sorted(k for k in set(before)|set(after) if before.get(k)!=after.get(k))
 
@@ -251,7 +287,7 @@ class Engine:
                 value=inputs.get(p[7:]) if p.startswith('$input.') else p
                 if isinstance(value,str): value=[value]
                 require(isinstance(value,list) and value,'Missing or invalid scope input: '+p)
-                out.extend(scope(self.root,z) for z in value)
+                out.extend(self._scope_value(z) for z in value)
             return out
         for n,x in g['nodes'].items():
             x['read']=resolve(x['read']); x['write']=resolve([p for p in x['write'] if p!='$write_scope'])+(['$write_scope'] if '$write_scope' in x['write'] else [])
@@ -280,12 +316,12 @@ class Engine:
         for p,h in r['fingerprints'].items():
             f=self.root/p; require(f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest()==h,f'Capability changed during run: {p}; start a fresh run')
     def start(self,w,inputs,retain=True,write_scope=(),spec_edit=False):
-        require(not w.get('workflow',{}).get('unclassified_objectives'),'Candidate omitted unclassified objectives; review exact original run and supply reusable procedure before starting'); g=self._bound_graph(self.compile(w),[scope(self.root,p) for p in write_scope],spec_edit,inputs); require(isinstance(inputs,dict) and set(g['required'])<=set(inputs)<=set(g['required']+g['optional']),'Missing or unexpected run inputs'); require(all(inputs[k] not in (None,'') for k in g['required']),'Empty required run input')
+        require(not w.get('workflow',{}).get('unclassified_objectives'),'Candidate omitted unclassified objectives; review exact original run and supply reusable procedure before starting'); g=self._bound_graph(self.compile(w),self._authorised_scopes(write_scope),spec_edit,inputs); require(isinstance(inputs,dict) and set(g['required'])<=set(inputs)<=set(g['required']+g['optional']),'Missing or unexpected run inputs'); require(all(inputs[k] not in (None,'') for k in g['required']),'Empty required run input')
         rid='run-'+secrets.token_hex(6)
         with self.transaction() as state:
             require(not self._legacy_busy(),'A convergence claim is active; finish or release it first')
             template_id=self.retain(w,g) if retain else g['id']
-            r={'id':rid,'template_id':template_id,'graph':g,'graph_hash':digest(g),'inputs':inputs,'status':'running','iteration':1,'nodes':self._new_nodes(g),'history':[],'events':[],'fingerprints':self._fingerprints(g),'created':time.time(),'inventory':self._inventory(),'spec_edit':spec_edit,'recoveries':{},'definition':w,'write_scope':list(write_scope),'expansion_count':0,'accepted_criteria':{},'rsi_state':{}}; state['runs'][rid]=r; self._event(r,'started')
+            r={'id':rid,'template_id':template_id,'graph':g,'graph_hash':digest(g),'inputs':inputs,'status':'running','iteration':1,'nodes':self._new_nodes(g),'history':[],'events':[],'fingerprints':self._fingerprints(g),'created':time.time(),'inventory':self._inventory(),'repository_inventory':self._repository_inventory(self.repository_manifest),'spec_edit':spec_edit,'recoveries':{},'definition':w,'write_scope':list(write_scope),'repository_manifest':self.repository_manifest,'expansion_count':0,'accepted_criteria':{},'rsi_state':{}}; state['runs'][rid]=r; self._event(r,'started')
         return rid
     def retain(self,w,g):
         # Concrete definitions stay in run state. Candidate literals are never auto-promoted.
@@ -435,9 +471,10 @@ class Engine:
         with self.transaction() as s:
             r=self._run(s,rid); self._check_fingerprints(r); self._check_sealed_scratch(r); require(not any(v.get('stale') for v in r['nodes'].values()),'Prior evidence is stale: pause and resume --selective'); require(n in self._ready(s,r),f'Node not ready: {n}'); g=r['graph']['nodes'][n]; v=r['nodes'][n]
             require(not any(v.get('worker')==worker and v['status']=='claimed' for rr in s['runs'].values() for v in rr['nodes'].values()),'Worker already has an active claim'); require(all(r['nodes'][d].get('worker')!=worker for d in g['independent_of']),'Independent reviewer must have distinct worker identity')
-            for p in g['read']+g['write']: scope(self.root,p)
+            for p in g['read']+g['write']: self._scope_value(p)
             require(not any(v.get('stale') for v in r['nodes'].values()),'Prior evidence is stale: pause and resume --selective')
             current=self._inventory()
+            repository_current=self._repository_inventory(r.get('repository_manifest'))
             external=self._changed(r['inventory'],current)
             concurrent=[w for rr in s['runs'].values() for nn,vv in rr['nodes'].items() if vv['status']=='claimed' for w in rr['graph']['nodes'][nn]['write']]
             external=[p for p in external if not any(within(p,w) for w in concurrent)]
@@ -447,9 +484,13 @@ class Engine:
             if g['scratch']:
                 scratch=f'.codex/ai_space/sessions/{rid}/scratch/{n}/{secrets.token_hex(8)}'; scope(self.root,scratch); (self.root/scratch).mkdir(parents=True,exist_ok=False)
             v.pop('scratch_seal',None)
-            v.update(status='claimed',worker=worker,token=token,attempts=v['attempts']+1,started=time.time(),inventory=current,scratch=scratch); self._event(r,'claimed',node=n,worker=worker)
+            v.update(status='claimed',worker=worker,token=token,attempts=v['attempts']+1,started=time.time(),inventory=current,repository_inventory=repository_current,scratch=scratch); self._event(r,'claimed',node=n,worker=worker)
             values={k:(r['inputs'].get(ref[7:]) if ref.startswith('$input.') else r['nodes'][ref.split('.')[0]].get('result',{}).get('output')) for k,ref in g['inputs'].items()}
-            reg=self.registry(); return {'run':rid,'node':n,'token':token,'worker':worker,**g,'resolved_inputs':values,'acceptance_criteria':self._criteria(r,n) if g['gate'] else [],'available_evidence':self._evidence(r,n),'verification_checks':self._verification_checks(r,n),'rsi_state':r.get('rsi_state',{}),'scratch_path':scratch,'previous_attempt':v.get('result'),'previous_iteration':(r['history'][-1]['nodes'].get(n,{}).get('result') if r['history'] else None),'skill_paths':[reg['skills'][k]['path'] for k in g['skills']],'agent_path':reg['agents'][g['agent']]['path'],'routing':{'requested':self.policy['profiles'][g['profile']], 'persona_reasoning':reg['agents'][g['agent']].get('reasoning'),'persona_model':reg['agents'][g['agent']].get('model')},'result_contract':{'verdict':'pass | done | retry | fail | blocked','output':g['artifact_schema'],'evidence':'list of objects: kind, detail; command requires command and exit_code; file requires path; source requires locator','changed_files':'exact list of repository files added, moved or modified by this claim','reason':'required for blocked/fail/retry'}}
+            escalation=[]
+            if g['stage'] in ('plan','workflow-definition','review'): escalation.append('before_plan_lock')
+            if v['attempts']>1 or v.get('result',{}).get('verdict') in ('retry','fail'): escalation.append('after_repeated_errors')
+            if g['gate']: escalation.append('before_completion')
+            reg=self.registry(); return {'run':rid,'node':n,'token':token,'worker':worker,**g,'resolved_inputs':values,'acceptance_criteria':self._criteria(r,n) if g['gate'] else [],'available_evidence':self._evidence(r,n),'verification_checks':self._verification_checks(r,n),'rsi_state':r.get('rsi_state',{}),'repository_manifest':r.get('repository_manifest'),'repository_inventory':repository_current,'scratch_path':scratch,'previous_attempt':v.get('result'),'previous_iteration':(r['history'][-1]['nodes'].get(n,{}).get('result') if r['history'] else None),'skill_paths':[reg['skills'][k]['path'] for k in g['skills']],'agent_path':reg['agents'][g['agent']]['path'],'routing':{'requested':self.policy['profiles'][g['profile']], 'persona_reasoning':reg['agents'][g['agent']].get('reasoning'),'persona_model':reg['agents'][g['agent']].get('model'),'escalation':self.policy.get('escalation',{}),'escalation_required':escalation},'result_contract':{'verdict':'pass | done | retry | fail | blocked','output':g['artifact_schema'],'evidence':'list of objects: kind, detail; command requires command and exit_code; file requires path; source requires locator','changed_files':'exact list of repository files added, moved or modified by this claim','reason':'required for blocked/fail/retry'}}
     def complete(self,rid,n,token,result):
         with self.transaction() as s:
             r=self._run(s,rid); require(n in r['nodes'],'Unknown node'); v=r['nodes'][n]; g=r['graph']['nodes'][n]; require(v['status']=='claimed' and secrets.compare_digest(v['token'],token),'Invalid or stale claim'); self._check_fingerprints(r)
@@ -509,14 +550,29 @@ class Engine:
                 require(r['nodes']['apply']['status']!='completed' or r.get('rsi_state',{}).get('last_applied',{}).get('accepted') is True,'Applied intervention failed validation; restore authorised prior state and start a new run before further trials')
             require(verdict!='done' or g['gate'],'Only gate stages may return done'); require(n!=r['graph']['terminal'] or verdict!='pass','Final gate must explicitly return done');
             if verdict not in SUCCESS: require(isinstance(result.get('reason'),str) and result['reason'].strip(),'Non-success requires a reason')
-            current=self._inventory(); changed=self._changed(v['inventory'],current)
+            current=self._inventory(); repository_current=self._repository_inventory(r.get('repository_manifest')); changed=self._changed(v['inventory'],current)
             own=[p for p in changed if any(within(p,w) for w in g['write'])]
             other_writes=[w for rr in s['runs'].values() for nn,vv in rr['nodes'].items() if (rr['id'],nn)!=(rid,n) and (vv['status']=='claimed' or vv.get('finished',0)>=v['started']) for w in rr['graph']['nodes'][nn]['write']]
             unexpected=[p for p in changed if p not in own and not any(within(p,w) for w in other_writes)]
             declared=result.get('changed_files',[]); require(isinstance(declared,list) and all(isinstance(p,str) for p in declared),'changed_files must be a list of paths')
-            declared=[scope(self.root,p) for p in declared]
-            if unexpected or sorted(declared)!=own or any(self._protected(p) for p in own):
-                result={'verdict':'blocked','reason':f'Unexpected repository change: outside scope={unexpected}; observed own={own}; declared={declared}','changed_files':own}; verdict='blocked'
+            qualified=[]; local=[]
+            repositories={x['id']:x for x in (r.get('repository_manifest') or [])}
+            for value in declared:
+                if value.startswith('.codex/ai_space/sessions/'):
+                    require(within(value,f'.codex/ai_space/sessions/{rid}'),'changed_files session path must belong to this run')
+                    continue
+                if '::' in value:
+                    from repositories import split_qualified
+                    repo,relative=split_qualified(value); require(repo in repositories,'changed_files names an unregistered repository'); require(repositories[repo].get('write') is True,'changed_files names a repository without write authority'); qualified.append(f'{repo}::{relative}')
+                else:
+                    local.append(scope(self.root,value))
+            repo_before=v.get('repository_inventory',{})
+            repo_changed={repo:sorted(set(repository_current.get(repo,[]))-set(repo_before.get(repo,[])) | set(repo_before.get(repo,[]))-set(repository_current.get(repo,[]))) for repo in repository_current}
+            foreign_actual=sorted(f'{repo}::{path}' for repo,paths in repo_changed.items() if repo != (next((x['id'] for x in (r.get('repository_manifest') or []) if Path(x['root']).resolve()==self.root),None)) for path in paths)
+            foreign_unexpected=[p for p in foreign_actual if p not in qualified]
+            if foreign_actual and g['effect']!='write': foreign_unexpected=foreign_actual
+            if unexpected or foreign_unexpected or sorted(local)!=own or any(self._protected(p) for p in own) or sorted(qualified)!=foreign_actual:
+                result={'verdict':'blocked','reason':f'Unexpected repository change: outside scope={unexpected or foreign_unexpected}; observed own={own}; declared={declared}','changed_files':own+foreign_actual}; verdict='blocked'
             same_run_writes=[w for nn,vv in r['nodes'].items() if nn!=n and vv['status']=='claimed' for w in r['graph']['nodes'][nn]['write']]
             external=[p for p in self._changed(r['inventory'],current) if p not in own and not any(within(p,w) for w in same_run_writes)]
             self._mark_stale(r,external,exclude=(n,))
@@ -524,8 +580,8 @@ class Engine:
                 if rr['id']!=rid and rr['status'] not in TERMINAL: self._mark_stale(rr,own)
             if verdict in SUCCESS and any(r['nodes'][k].get('stale') for k in ancestors(r['graph']['nodes'],n)):
                 result={'verdict':'blocked','reason':'Upstream evidence changed during execution; revalidate selectively','changed_files':own}; verdict='blocked'
-            v.pop('inventory',None)
-            v.pop('token'); v.update(result=result,finished=time.time(),file_evidence_hashes={str(i):hashlib.sha256((self.root/e['path']).read_bytes()).hexdigest() for i,e in enumerate(result.get('evidence',[])) if isinstance(e,dict) and e.get('kind')=='file'} if verdict in SUCCESS else {}); r['inventory']=current; self._event(r,'result',node=n,verdict=verdict)
+            v.pop('inventory',None); v.pop('repository_inventory',None)
+            v.pop('token'); v.update(result=result,finished=time.time(),file_evidence_hashes={str(i):hashlib.sha256((self.root/e['path']).read_bytes()).hexdigest() for i,e in enumerate(result.get('evidence',[])) if isinstance(e,dict) and e.get('kind')=='file'} if verdict in SUCCESS else {}); r['inventory']=current; r['repository_inventory']=repository_current; self._event(r,'result',node=n,verdict=verdict)
             if verdict in SUCCESS:
                 if g['stage']=='goal': r.setdefault('accepted_criteria',{}).setdefault(n,result['output']['criteria'])
                 if v.get('scratch'): v['scratch_seal']=self._scratch_snapshot(v['scratch'])

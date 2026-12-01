@@ -9,12 +9,12 @@ from learning import propose, list_candidates, curate
 def emit(x): print(json.dumps(x,indent=2,ensure_ascii=False))
 def parser():
     p=argparse.ArgumentParser(description='InitAI workflow engine'); p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[3]); sub=p.add_subparsers(dest='group',required=True)
-    sub.add_parser('registry'); l=sub.add_parser('learning').add_subparsers(dest='action',required=True); l.add_parser('list'); q=l.add_parser('propose'); q.add_argument('run'); q.add_argument('--candidate',type=Path,required=True); q=l.add_parser('curate'); q.add_argument('candidate'); q.add_argument('--decision',choices=['promote','reject','reclassify'],required=True); q.add_argument('--reason',required=True); q.add_argument('--human-approved',action='store_true'); w=sub.add_parser('workflow').add_subparsers(dest='action',required=True)
+    sub.add_parser('registry'); repo=sub.add_parser('repository').add_subparsers(dest='action',required=True); q=repo.add_parser('validate'); q.add_argument('manifest',type=Path); q=repo.add_parser('exec'); q.add_argument('manifest',type=Path); q.add_argument('repository'); q.add_argument('--write-scope',action='append',default=[]); q.add_argument('command',nargs=argparse.REMAINDER); l=sub.add_parser('learning').add_subparsers(dest='action',required=True); l.add_parser('list'); q=l.add_parser('propose'); q.add_argument('run'); q.add_argument('--candidate',type=Path,required=True); q=l.add_parser('curate'); q.add_argument('candidate'); q.add_argument('--decision',choices=['promote','reject','reclassify'],required=True); q.add_argument('--reason',required=True); q.add_argument('--human-approved',action='store_true'); w=sub.add_parser('workflow').add_subparsers(dest='action',required=True)
     w.add_parser('list'); q=w.add_parser('catalogue'); q.add_argument('--out',type=Path); q=w.add_parser('conflicts'); q.add_argument('workflow'); q.add_argument('--inputs',type=Path); q.add_argument('--write-scope',action='append',default=[]); q.add_argument('--spec-edit-authorised',action='store_true')
     for a in ('show','validate','visualise','retain'):
         q=w.add_parser(a); q.add_argument('workflow');
         if a=='visualise': visualargs(q)
-    r=sub.add_parser('run').add_subparsers(dest='action',required=True); r.add_parser('list'); q=r.add_parser('start'); q.add_argument('workflow'); q.add_argument('--objective'); q.add_argument('--inputs',type=Path); q.add_argument('--no-retain',action='store_true'); q.add_argument('--write-scope',action='append',default=[]); q.add_argument('--spec-edit-authorised',action='store_true')
+    r=sub.add_parser('run').add_subparsers(dest='action',required=True); r.add_parser('list'); q=r.add_parser('start'); q.add_argument('workflow'); q.add_argument('--objective'); q.add_argument('--inputs',type=Path); q.add_argument('--repository-manifest',type=Path); q.add_argument('--no-retain',action='store_true'); q.add_argument('--write-scope',action='append',default=[]); q.add_argument('--spec-edit-authorised',action='store_true')
     for a in ('status','ready','next','pause','resume','cancel','evaluate','visualise','claim','complete','release','expand'):
         q=r.add_parser(a); q.add_argument('run')
         if a=='visualise': visualargs(q)
@@ -40,6 +40,17 @@ def main():
     try:
         e=Engine(a.root)
         if a.group=='registry': emit(e.registry()); return
+        if a.group=='repository':
+            from repositories import load_manifest, execute
+            manifest=a.manifest if a.manifest.is_absolute() else e.root/a.manifest
+            require(manifest.is_file() and manifest.resolve().is_relative_to(e.root),'Repository manifest must be inside the Home Repo')
+            repos=load_manifest(e.root,manifest)
+            if a.action=='validate': emit({'repositories':[{**v,'root':str(v['root'])} for v in repos.values()]}); return
+            while a.command and a.command[0]=='--write-scope':
+                require(len(a.command)>1,'--write-scope needs a repository-qualified path')
+                a.write_scope.append(a.command[1]); a.command=a.command[2:]
+            require(a.command,'Supply a command after the manifest and repository')
+            emit(execute(repos,a.repository,a.command,a.write_scope)); return
         if a.group=='learning':
             if a.action=='list': emit(list_candidates(e))
             elif a.action=='propose': emit({'candidate':propose(e,a.run,read(a.candidate))})
@@ -83,6 +94,12 @@ def main():
         elif a.action=='start':
             data=read(a.inputs) if a.inputs else {}; require(a.objective is not None or data,'Supply --objective or --inputs');
             if a.objective is not None: data['objective']=a.objective
+            if a.repository_manifest:
+                from repositories import load_manifest
+                manifest=a.repository_manifest if a.repository_manifest.is_absolute() else e.root/a.repository_manifest
+                require(manifest.is_file() and manifest.resolve().is_relative_to(e.root),'Repository manifest must be inside the Home Repo')
+                repos=load_manifest(e.root,manifest)
+                e.repository_manifest=[{'id':k,'root':str(v['root']),'write':v['write']} for k,v in repos.items()]
             emit({'run':e.start(e.load_workflow(a.workflow),data,not a.no_retain,a.write_scope,a.spec_edit_authorised)})
         elif a.action=='ready': emit(e.ready(a.run))
         elif a.action=='next': emit(e.next_actions(a.run))

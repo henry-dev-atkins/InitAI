@@ -27,6 +27,24 @@ class TestEngine(unittest.TestCase):
         lib=self.e.library(); self.assertEqual(len(lib),15)
         for _,w,_ in lib.values():
             if w["workflow"].get("engine")!="convergence": self.e.compile(w)
+
+    def test_blueprint_capability_is_registered(self):
+        registry=self.e.registry()
+        self.assertIn('blueprint', registry['skills'])
+        text=(self.root/registry['skills']['blueprint']['path']).read_text(encoding='utf-8')
+        self.assertIn('sealed, implementation-ready plan', text)
+        self.assertIn('plan-contradiction', text)
+
+    def test_issue_15_and_16_requirement_phrase_coverage(self):
+        math=(self.root/'.agents/skills/maths/design-math-problem/SKILL.md').read_text(encoding='utf-8')
+        solver=(self.root/'.agents/skills/maths/solve-math-problem/SKILL.md').read_text(encoding='utf-8')
+        workflow=(self.root/'.agents/skills/workflows/design-workflow/SKILL.md').read_text(encoding='utf-8')
+        for phrase in ('problem-spec.json','research-brief.md','compilation-notes.md','obligation DAG','near-misses','failure-compatible'):
+            self.assertIn(phrase, math)
+        for phrase in ('frozen `problem-spec.json`','finite budget','checked-lemma','proof-audit.md','unresolved'):
+            self.assertIn(phrase, solver)
+        for phrase in ('inspect → record findings → normalise and deduplicate → group into workstreams → plan → implement → validate → update statuses','stable findings table','deferred external gates','direct code/test'):
+            self.assertIn(phrase, workflow)
     def test_lifecycle(self):
         r=self.start(); self.assertEqual(self.e.ready(r),['a']); self.finish(r,'a'); self.assertEqual(self.e.ready(r),['done']); self.assertEqual(self.finish(r,'done',verdict='done'),'completed')
     def test_input_resolution_and_token(self):
@@ -34,6 +52,14 @@ class TestEngine(unittest.TestCase):
         with self.assertRaises(Error): self.e.complete(r,'a','bad',{'verdict':'pass','output':'yes','evidence':['x']})
         with self.assertRaises(Error): self.e.complete(r,'a',c['token'],{'verdict':'pass','output':'yes','evidence':[]})
         payload=self.payload(c); self.e.complete(r,'a',c['token'],payload); self.assertEqual(self.e.claim(r,'done','main')['resolved_inputs']['a'],payload['output'])
+    def test_routing_escalation_signals(self):
+        plan=self.start(self.graph(stage='plan'))
+        claim=self.e.claim(plan,'a','planner')
+        self.assertEqual(claim['routing']['escalation_required'],['before_plan_lock'])
+        gate=self.start()
+        self.finish(gate,'a')
+        claim=self.e.claim(gate,'done','gatekeeper')
+        self.assertEqual(claim['routing']['escalation_required'],['before_completion'])
     def test_cycle(self):
         w=self.graph(); w['nodes']['a']['depends_on']=['done']
         with self.assertRaises(Error): self.e.compile(w)

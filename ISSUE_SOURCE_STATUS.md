@@ -1,22 +1,22 @@
 # Issue source status — V5
 
-The user's issue bodies, comments and supplied skill texts are authoritative. Do not replace a verbatim skill with an invented paraphrase. This release could inspect the original uploaded ZIP and V4 ZIP, but not the live issue content. The issue listing, all 13 previously identified open issue URLs and the GitHub API were attempted during this revision; issue-page access returned DisabledError, the API could not be opened, and search results did not recover the source. Direct API access from the build environment also failed DNS resolution. This is an access blocker, not evidence that the issues are missing or closed. No issue-specific text is represented as recovered or verified.
+The user's issue bodies, comments and supplied skill texts are authoritative. Do not replace a verbatim skill with an invented paraphrase. Live GitHub issue pages for #3 and #11–#22 are now accessible and have been recovered into the requirements ledger. Complete body capture, comment capture, linked-source retrieval and licence review remain open for the entries marked pending. Do not treat the recovered subjects or summaries as substitutes for exact supplied skill text.
 
 | Issue | Previously established subject (not newly verified) | Outstanding source-specific work |
 |---|---|---|
-| [#3](https://github.com/henry-dev-atkins/InitAI/issues/3) | Frequent prompts | Extract actual prompts and match template procedures. |
-| [#11](https://github.com/henry-dev-atkins/InitAI/issues/11) | Planning error | Verify the actual example against preserved plan-review criteria. |
-| [#12](https://github.com/henry-dev-atkins/InitAI/issues/12) | Routing improvement | Recover required routing settings and test native selection. |
-| [#13](https://github.com/henry-dev-atkins/InitAI/issues/13) | Progress reports | Compare requested wording and measurements to current reports. |
-| [#14](https://github.com/henry-dev-atkins/InitAI/issues/14) | Jane Street skills | Review actual linked materials and licences; import only approved content. |
-| [#15](https://github.com/henry-dev-atkins/InitAI/issues/15) | Maths skills | Recover exact prompts and incorporate the supplied method. |
-| [#16](https://github.com/henry-dev-atkins/InitAI/issues/16) | Workflow wording | Recover supplied wording rather than invent substitutes. |
-| [#17](https://github.com/henry-dev-atkins/InitAI/issues/17) | Multi-repo working | Recover linked material and validate design against it. |
-| [#18](https://github.com/henry-dev-atkins/InitAI/issues/18) | Skills list | Recover every requested skill and all comments. |
-| [#19](https://github.com/henry-dev-atkins/InitAI/issues/19) | Context optimisation | Verify methodology and preservation constraints. |
-| [#20](https://github.com/henry-dev-atkins/InitAI/issues/20) | Skills addition | Recover Blueprint and other approved material. |
-| [#21](https://github.com/henry-dev-atkins/InitAI/issues/21) | Brainstorm/outside-the-box | Recover exact supplied methods and examples. |
-| [#22](https://github.com/henry-dev-atkins/InitAI/issues/22) | Workflow additions | Verify actual stage and composition requirements. |
+| [#3](https://github.com/henry-dev-atkins/InitAI/issues/3) | Frequent prompts | Ledger recovered the body; complete prompt/comment export remains unproven. |
+| [#11](https://github.com/henry-dev-atkins/InitAI/issues/11) | Planning error | Body/comment requirements are represented; full source export remains unproven. |
+| [#12](https://github.com/henry-dev-atkins/InitAI/issues/12) | Routing improvement | Body recovered; external model/provider behaviour and native selection remain unverified. |
+| [#13](https://github.com/henry-dev-atkins/InitAI/issues/13) | Progress reports | Body recovered; actual long-running report evidence remains limited. |
+| [#14](https://github.com/henry-dev-atkins/InitAI/issues/14) | Jane Street skills | Repository, history, issue/PR metadata and MIT licence reviewed; `socratic-tutor` provenance is recorded. |
+| [#15](https://github.com/henry-dev-atkins/InitAI/issues/15) | Maths skills | Recovered methods are present; byte-for-byte fidelity for the full supplied body is unproven. |
+| [#16](https://github.com/henry-dev-atkins/InitAI/issues/16) | Workflow wording | Body and variants recovered; byte-for-byte comparison for every variant is unproven. |
+| [#17](https://github.com/henry-dev-atkins/InitAI/issues/17) | Multi-repo working | Linked material and implementation are present; full cross-repo execution remains unverified. |
+| [#18](https://github.com/henry-dev-atkins/InitAI/issues/18) | Skills list | All five links reviewed; three active imports are provenance-hashed and MIT-licensed. Supplemental HTML scaffold was unavailable. |
+| [#19](https://github.com/henry-dev-atkins/InitAI/issues/19) | Context optimisation | Issue body/report headings and paths recovered; implementation reconciled with the required inspection, reversible-cleanup and authorised artefact behaviour. No third-party source was imported. |
+| [#20](https://github.com/henry-dev-atkins/InitAI/issues/20) | Skills addition | Body/comment and Blueprint link recovered; upstream Blueprint documentation, current contract mirror and MIT licence reviewed. The local capability is an explicitly labelled adaptation rather than a verbatim upstream import. |
+| [#21](https://github.com/henry-dev-atkins/InitAI/issues/21) | Brainstorm/outside-the-box | Body/comment recovered and active capabilities are present. |
+| [#22](https://github.com/henry-dev-atkins/InitAI/issues/22) | Workflow additions | Body/architecture comments recovered; live native execution remains unavailable. |
 
 ## Source handoff
 

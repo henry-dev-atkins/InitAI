@@ -10,6 +10,24 @@ reasoning = "high"
 [profiles.adversarial]
 reasoning = "high"
 
+# Provider-neutral routing labels from the accepted routing requirement. The
+# Codex harness resolves concrete model/provider names; these labels only guide
+# stage selection and escalation.
+[profiles.sonnet]
+reasoning = "medium"
+[profiles.haiku]
+reasoning = "low"
+[profiles.opus]
+reasoning = "high"
+[profiles.jev]
+reasoning = "low"
+
+[escalation]
+before_plan_lock = "opus"
+after_repeated_errors = "opus"
+before_completion = "opus"
+micro_forks = "jev"
+
 [agent_effects]
 initai-worker = ["read", "write"]
 initai-reviewer = ["read"]

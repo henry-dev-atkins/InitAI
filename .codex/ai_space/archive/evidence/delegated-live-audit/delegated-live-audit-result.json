@@ -1,0 +1,27 @@
+{
+  "verdict": "pass",
+  "output": {
+    "criteria": [
+      {
+        "id": "registry-available",
+        "criterion": "The active InitAI registry is available and readable through the repository CLI.",
+        "required": true,
+        "verification": "uv run python initai.py registry exits with code 0 and returns registry JSON"
+      }
+    ],
+    "constraints": [
+      "Read-only audit",
+      "No product files modified"
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "command",
+      "command": "uv run python initai.py registry",
+      "exit_code": 0,
+      "detail": "Returned the registry JSON, including stages such as goal, inspect, validate, test, done and conclude; skills and agents were also listed."
+    }
+  ],
+  "changed_files": [],
+  "reason": "Read-only registry audit completed successfully; no product files were modified."
+}

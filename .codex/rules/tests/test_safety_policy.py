@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class SafetyPolicyTests(unittest.TestCase):
     def test_instructions_do_not_authorise_autonomous_deletion(self) -> None:
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        removal = (ROOT / ".agents/skills/maintain/thorough-removal/SKILL.md").read_text(encoding="utf-8")
+        removal = (ROOT / ".agents/skills/maintain/removal/thorough-removal/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("Never permanently delete", agents)
         self.assertIn("Never permanently delete", removal)
         self.assertNotIn("temp/` may be removed", agents)

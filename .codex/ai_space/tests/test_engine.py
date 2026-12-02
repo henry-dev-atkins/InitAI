@@ -36,9 +36,9 @@ class TestEngine(unittest.TestCase):
         self.assertIn('plan-contradiction', text)
 
     def test_issue_15_and_16_requirement_phrase_coverage(self):
-        math=(self.root/'.agents/skills/maths/design-math-problem/SKILL.md').read_text(encoding='utf-8')
-        solver=(self.root/'.agents/skills/maths/solve-math-problem/SKILL.md').read_text(encoding='utf-8')
-        workflow=(self.root/'.agents/skills/workflows/design-workflow/SKILL.md').read_text(encoding='utf-8')
+        math=(self.root/'.agents/skills/science/maths/design-math-problem/SKILL.md').read_text(encoding='utf-8')
+        solver=(self.root/'.agents/skills/science/maths/solve-math-problem/SKILL.md').read_text(encoding='utf-8')
+        workflow=(self.root/'.agents/skills/agentic-workflows/compose/design-workflow/SKILL.md').read_text(encoding='utf-8')
         for phrase in ('problem-spec.json','research-brief.md','compilation-notes.md','obligation DAG','near-misses','failure-compatible'):
             self.assertIn(phrase, math)
         for phrase in ('frozen `problem-spec.json`','finite budget','checked-lemma','proof-audit.md','unresolved'):
@@ -142,7 +142,7 @@ class TestEngine(unittest.TestCase):
     def test_visuals(self):
         g=self.e.compile(self.graph()); self.assertIn('n0 --> n1',render(g)); self.assertIn('<svg',render(g,'svg')); self.assertIn('<details>',render(g,'html')); self.assertIn('done:',render(g,'ascii'))
     def test_fingerprint(self):
-        r=self.start(); p=self.root/'.agents/skills/planning/define-goal/SKILL.md'; p.write_text('changed');
+        r=self.start(); p=self.root/'.agents/skills/human-prompts/define-the-problem/define-goal/SKILL.md'; p.write_text('changed');
         with self.assertRaises(Error): self.e.claim(r,'a','main')
     def test_scoped_write_and_audit(self):
         w=self.graph(stage='implement',read=['src'])

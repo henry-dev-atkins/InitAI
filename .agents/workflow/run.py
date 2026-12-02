@@ -23,7 +23,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / ".codex/ai_space/engine"))
 from coordination import project_lock, graph_claims, convergence_claims
-ORCHESTRATOR_SCRIPTS = HERE.parent / "skills/orchestrator/scripts"
+ORCHESTRATOR_SCRIPTS = HERE.parent / "skills/agentic-workflows/compose/orchestrator/scripts"
 if str(ORCHESTRATOR_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(ORCHESTRATOR_SCRIPTS))
 
@@ -87,7 +87,7 @@ def read_json(path: Path) -> Any:
 
 def validate_packet(value: Any, filename: str) -> None:
     """Check a dict against the harness's existing JSON Schema subset."""
-    validator_path = HERE.parent / "skills/orchestrator/scripts/schema_validation.py"
+    validator_path = HERE.parent / "skills/agentic-workflows/compose/orchestrator/scripts/schema_validation.py"
     spec = importlib.util.spec_from_file_location("workflow_schema_validation", validator_path)
     require(spec is not None and spec.loader is not None, "Schema validator is unavailable")
     module = importlib.util.module_from_spec(spec)
@@ -203,6 +203,8 @@ def roles_and_skills(repo: Path) -> tuple[set[str], set[str]]:
             roles.add(role)
     skill_paths: dict[str, Path] = {}
     for path in (repo / ".agents/skills").rglob("SKILL.md"):
+        if "project-approved-agent-skills/proposed-for-approval" in path.as_posix():
+            continue
         content = path.read_text(encoding="utf-8-sig")
         if content.startswith("---\n"):
             frontmatter = content.split("---", 2)[1]
@@ -729,7 +731,7 @@ def apply_result(repo: Path, state: dict[str, Any], claim: dict[str, Any],
         for evidence_path in evidence_paths:
             require(bool(evidence_path), "Validation ledger contains an empty evidence path")
             session_file(repo, state["session"], evidence_path, require_nonempty=False)
-        ledger_validator = HERE.parent / "skills/orchestrator/scripts/validate_evidence_ledger.py"
+        ledger_validator = HERE.parent / "skills/agentic-workflows/compose/orchestrator/scripts/validate_evidence_ledger.py"
         ledger_check = subprocess.run(
             [sys.executable, "-B", str(ledger_validator), ledger, "--repo-root", str(repo)],
             cwd=repo,

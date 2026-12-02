@@ -1,0 +1,48 @@
+{
+  "plans": [
+    {
+      "plan_id": "P001",
+      "workstream_id": "WS001",
+      "findings": [
+        "F001"
+      ],
+      "requirement_ids": [
+        "REQ001"
+      ],
+      "write_scope": [
+        ".agents/skills/agentic-workflows/compose/orchestrator/fixtures/preflight"
+      ],
+      "stable_read_scope": [
+        ".agents/skills/agentic-workflows/compose/orchestrator/assets"
+      ],
+      "contracts_changed": [
+        "CON001"
+      ],
+      "contracts_consumed": [],
+      "mutable_resources": [],
+      "dependencies": []
+    },
+    {
+      "plan_id": "P002",
+      "workstream_id": "WS002",
+      "findings": [
+        "F002"
+      ],
+      "requirement_ids": [
+        "REQ002"
+      ],
+      "write_scope": [
+        ".agents/skills/agentic-workflows/compose/orchestrator/fixtures/evidence"
+      ],
+      "stable_read_scope": [
+        ".agents/skills/agentic-workflows/compose/orchestrator/scripts"
+      ],
+      "contracts_changed": [],
+      "contracts_consumed": [
+        "CON002"
+      ],
+      "mutable_resources": [],
+      "dependencies": []
+    }
+  ]
+}

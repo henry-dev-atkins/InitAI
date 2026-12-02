@@ -54,7 +54,7 @@ def validate_commit_message(message: str) -> None:
 
 def validate_terminal_review(review: str, root: Path) -> None:
     """Run the repository terminal validator against the current active tree."""
-    validator = root / ".agents/skills/orchestrator/scripts/validate_terminal_coverage.py"
+    validator = root / ".agents/skills/agentic-workflows/compose/orchestrator/scripts/validate_terminal_coverage.py"
     if not validator.is_file():
         raise FinalCommitError(f"terminal review validator is missing: {validator}")
 

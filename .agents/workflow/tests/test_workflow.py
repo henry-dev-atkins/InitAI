@@ -183,7 +183,7 @@ class WorkflowBehaviour(unittest.TestCase):
                 "expected_status": "pass", "timeout_seconds": 30,
                 "requirement_ids": ["REQ001"], "finding_ids": [finding_id],
                 "artefact_paths": [], "temp_root": f"temp/workflow/{workstream_id}",
-                "requires_existing_paths": [".agents/skills/orchestrator/assets/plan-template.md"],
+                "requires_existing_paths": [".agents/skills/agentic-workflows/compose/orchestrator/assets/plan-template.md"],
             }],
         }
         self.write(manifest_path, json.dumps(manifest, indent=2))
@@ -393,7 +393,7 @@ Evidence: Reachable command. Conclusion: Y.
         workstream_id = manifest["workstream_id"]
         ledger_path = f"{self.session}/{current_plan_id}-ledger.json"
         manifest_relative = f"{self.session}/{current_plan_id}-manifest.json"
-        subprocess.run([sys.executable, "-B", str(self.repo / ".agents/skills/orchestrator/scripts/run_command_manifest.py"),
+        subprocess.run([sys.executable, "-B", str(self.repo / ".agents/skills/agentic-workflows/compose/orchestrator/scripts/run_command_manifest.py"),
                         "--manifest", manifest_relative, "--ledger", ledger_path,
                         "--workstream", workstream_id, "--plan-id", current_plan_id, "--repo-root", str(self.repo)],
                        cwd=self.repo, capture_output=True, text=True, check=False, timeout=20)
@@ -500,7 +500,7 @@ Evidence: Reachable command. Conclusion: Y.
         """The CLI and runner can share one side-effect-free preflight function."""
         self.batch()
         packet = self.plan_packet()
-        module_path = self.repo / ".agents/skills/orchestrator/scripts/validate_plan_preflight.py"
+        module_path = self.repo / ".agents/skills/agentic-workflows/compose/orchestrator/scripts/validate_plan_preflight.py"
         spec = importlib.util.spec_from_file_location("fixture_plan_preflight", module_path)
         self.assertIsNotNone(spec)
         self.assertIsNotNone(spec.loader)
@@ -550,7 +550,7 @@ Evidence: Reachable command. Conclusion: Y.
             ],
         }))
         ledger_path = f"{self.session}/timeout-ledger.json"
-        runner = self.repo / ".agents/skills/orchestrator/scripts/run_command_manifest.py"
+        runner = self.repo / ".agents/skills/agentic-workflows/compose/orchestrator/scripts/run_command_manifest.py"
         process = subprocess.run(
             [sys.executable, "-B", str(runner), "--manifest", manifest_path,
              "--ledger", ledger_path, "--workstream", "WS001", "--plan-id", "P001",
@@ -567,7 +567,7 @@ Evidence: Reachable command. Conclusion: Y.
         ledger["status"] = "PASS"
         ledger["commands"][0]["status"] = "PASS"
         tampered = self.write(f"{self.session}/timeout-ledger-pass.json", json.dumps(ledger))
-        validator = self.repo / ".agents/skills/orchestrator/scripts/validate_evidence_ledger.py"
+        validator = self.repo / ".agents/skills/agentic-workflows/compose/orchestrator/scripts/validate_evidence_ledger.py"
         invalid = subprocess.run(
             [sys.executable, "-B", str(validator), tampered, "--repo-root", str(self.repo)],
             cwd=self.repo, capture_output=True, text=True, timeout=20,
@@ -597,7 +597,7 @@ Evidence: Reachable command. Conclusion: Y.
         self.assertIn("./.codex/ai_space/tools/orchestrator_final_commit.ps1", commit_rules)
         self.assertNotIn('pattern = ["git", "commit"]',
                           (ROOT / ".codex/rules/team-orchestration.rules").read_text(encoding="utf-8"))
-        active_scripts = list((ROOT / ".agents/skills/orchestrator/scripts").glob("*.py"))
+        active_scripts = list((ROOT / ".agents/skills/agentic-workflows/compose/orchestrator/scripts").glob("*.py"))
         queued_scripts = list((ROOT / ".codex/ai_space/pending-human-disposal/superseded/skills-orchestrator/scripts").glob("*.py"))
         if not queued_scripts:
             self.skipTest("Historical queued scripts were not included in the source snapshot")

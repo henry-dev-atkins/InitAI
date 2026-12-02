@@ -100,7 +100,7 @@ prefix_rule(
     match = [
         "uv run python --version",
         "uv run python -m unittest discover -s .agents/workflow/tests -v",
-        "uv run python -m unittest discover -s .agents/skills/session/progress-report/tests -v",
+        "uv run python -m unittest discover -s .agents/skills/agentic-workflows/manage/sessions/progress-report/tests -v",
         "uv run python -m pytest",
         "uv run python -m pytest -q",
     ],

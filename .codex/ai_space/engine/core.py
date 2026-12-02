@@ -231,7 +231,7 @@ class Engine:
             yield state
             save(self.db,state)
 
-    def _legacy_busy(self):
+    def _convergence_claim_busy(self):
         from coordination import convergence_claims
         return bool(convergence_claims(self.root))
 
@@ -321,7 +321,7 @@ class Engine:
         require(not w.get('workflow',{}).get('unclassified_objectives'),'Candidate omitted unclassified objectives; review exact original run and supply reusable procedure before starting'); g=self._bound_graph(self.compile(w),self._authorised_scopes(write_scope),spec_edit,inputs); require(isinstance(inputs,dict) and set(g['required'])<=set(inputs)<=set(g['required']+g['optional']),'Missing or unexpected run inputs'); require(all(inputs[k] not in (None,'') for k in g['required']),'Empty required run input')
         rid='run-'+secrets.token_hex(6)
         with self.transaction() as state:
-            require(not self._legacy_busy(),'A convergence claim is active; finish or release it first')
+            require(not self._convergence_claim_busy(),'A convergence claim is active; finish or release it first')
             template_id=self.retain(w,g) if retain else g['id']
             r={'id':rid,'template_id':template_id,'graph':g,'graph_hash':digest(g),'inputs':inputs,'status':'running','iteration':1,'nodes':self._new_nodes(g),'history':[],'events':[],'fingerprints':self._fingerprints(g),'created':time.time(),'inventory':self._inventory(),'repository_inventory':self._repository_inventory(self.repository_manifest),'spec_edit':spec_edit,'recoveries':{},'definition':w,'write_scope':list(write_scope),'repository_manifest':self.repository_manifest,'expansion_count':0,'accepted_criteria':{},'rsi_state':{}}; state['runs'][rid]=r; self._event(r,'started')
         return rid
@@ -377,7 +377,7 @@ class Engine:
                 else:
                     v['status']='skipped'; self._event(r,'skipped',node=n)
     def _ready(self,s,r):
-        if r['status']!='running' or self._legacy_busy() or any(v.get('stale') for v in r['nodes'].values()): return []
+        if r['status']!='running' or self._convergence_claim_busy() or any(v.get('stale') for v in r['nodes'].values()): return []
         self._settle(r)
         if r['status']!='running': return []
         g=r['graph']; active=[rr['graph']['nodes'][n] for rr in s['runs'].values() for n,v in rr['nodes'].items() if v['status']=='claimed']; limit=self.policy.get('max_active_claims',4)
@@ -463,7 +463,7 @@ class Engine:
             if r['status']!='running': return {'action':'blocked','status':r['status']}
             active=[{'node':n,'worker':v['worker']} for n,v in r['nodes'].items() if v['status']=='claimed']
             if not ready and not active:
-                waiting=self._legacy_busy() or any(v['status']=='claimed' for rr in state['runs'].values() for v in rr['nodes'].values())
+                waiting=self._convergence_claim_busy() or any(v['status']=='claimed' for rr in state['runs'].values() for v in rr['nodes'].values())
                 if not waiting:
                     r['status']='blocked'; self._event(r,'no-executable-work')
                 return {'action':'wait' if waiting else 'blocked','status':r['status'],'reason':'No ready or active nodes; inspect dependencies or recover explicitly','ready':[],'active':[]}
@@ -631,7 +631,7 @@ class Engine:
             if action=='pause': require(status=='running','Only running runs can pause'); r['status']='pausing' if active else 'paused'
             elif action=='resume':
                 require(status in {'paused','blocked'} and not active,'Run not resumable'); self._check_fingerprints(r)
-                require(not self._legacy_busy(),'A convergence claim is active')
+                require(not self._convergence_claim_busy(),'A convergence claim is active')
                 require(restart or selective or (not any(v.get('stale') for v in r['nodes'].values()) and r['inventory']==self._inventory()),'Repository changed since the run paused; restart the graph to refresh evidence')
                 # Caller must revalidate prior results against current repository state.
                 if restart:

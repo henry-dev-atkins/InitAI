@@ -22,8 +22,8 @@ def fail(messages: list[str]) -> int:
 
 def manifest_schema_path(repo: Path, manifest: dict) -> Path:
     names = {
-        "plan-command-manifest.v1": "plan-command-manifest.schema.json",
-        "global-validation-manifest.v1": "global-validation-manifest.schema.json",
+        "plan-command-manifest": "plan-command-manifest.schema.json",
+        "global-validation-manifest": "global-validation-manifest.schema.json",
     }
     name = names.get(manifest.get("schema"))
     if name is None:
@@ -183,10 +183,10 @@ def validate_ledger(ledger_path: Path, repo: Path, explicit_manifest: Path | Non
     if not (re.fullmatch(r"P[0-9]{3,}", plan_id) or re.fullmatch(r"GVM[0-9]{3,}", plan_id)):
         errors.append(f"invalid plan_id: {plan_id}")
     manifest_kind = manifest.get("schema")
-    if manifest_kind == "global-validation-manifest.v1":
+    if manifest_kind == "global-validation-manifest":
         if workstream_id != "GLOBAL" or plan_id != manifest.get("manifest_id"):
             errors.append("global validation ledger identifiers must match the GVM manifest")
-    if manifest_kind == "plan-command-manifest.v1":
+    if manifest_kind == "plan-command-manifest":
         if workstream_id != manifest.get("workstream_id") or plan_id != manifest.get("plan_id"):
             errors.append("plan evidence ledger identifiers must match the reviewed plan manifest")
     return errors

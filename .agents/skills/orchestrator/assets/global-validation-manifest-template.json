@@ -1,5 +1,5 @@
 {
-  "schema": "global-validation-manifest.v1",
+  "schema": "global-validation-manifest",
   "manifest_id": "GVM001",
   "commands": [
     {

@@ -1,5 +1,5 @@
 {
-  "schema": "contract-register.v1",
+  "schema": "contract-register",
   "contracts": [
     {
       "id": "CON001",

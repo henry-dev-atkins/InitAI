@@ -1,5 +1,4 @@
 # Checked policy for the fixed spec-convergence loop.
-version = 2
 name = "spec-convergence"
 max_agents = 6
 preflight = "required"

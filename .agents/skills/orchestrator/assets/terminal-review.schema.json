@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "terminal-review.v1",
+  "$id": "terminal-review",
   "type": "object",
   "required": [
     "schema",
@@ -17,7 +17,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": {
-      "const": "terminal-review.v1"
+      "const": "terminal-review"
     },
     "terminal_review_id": {
       "type": "string",

@@ -174,7 +174,7 @@ class WorkflowBehaviour(unittest.TestCase):
         resources = resources or []
         manifest_path = f"{self.session}/{current_plan_id}-manifest.json"
         manifest = {
-            "schema": "plan-command-manifest.v1",
+            "schema": "plan-command-manifest",
             "workstream_id": workstream_id,
             "plan_id": current_plan_id,
             "commands": [{
@@ -535,7 +535,7 @@ Evidence: Reachable command. Conclusion: Y.
         """Timeouts fail the ledger and prevent later commands from running."""
         self.cli("init")
         manifest_path = self.write(f"{self.session}/timeout-manifest.json", json.dumps({
-            "schema": "plan-command-manifest.v1",
+            "schema": "plan-command-manifest",
             "workstream_id": "WS001",
             "plan_id": "P001",
             "commands": [
@@ -576,15 +576,15 @@ Evidence: Reachable command. Conclusion: Y.
         self.assertIn("timed out command cannot pass", invalid.stdout)
 
 
-    def test_old_state_requires_a_fresh_session(self) -> None:
-        """A state file from the previous contract cannot continue silently."""
+    def test_state_with_an_unknown_format_requires_a_fresh_session(self) -> None:
+        """A state file with an unsupported format cannot continue silently."""
         self.cli("init")
         state_path = self.repo / self.session / "state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
-        state["version"] = 1
+        state["format"] = "historical"
         state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
         response = self.cli("status", success=False)
-        self.assertIn("version", response["error"])
+        self.assertIn("format", response["error"])
 
 
     def test_standard_command_policy_and_obsolete_helpers(self) -> None:
@@ -749,7 +749,7 @@ Evidence: Reachable command. Conclusion: Y.
         config = self.repo / ".agents/workflow/workflow.toml"
         original = config.read_text()
         for number, text in enumerate([original.replace("max_agents = 6", 'max_agents = "six"'),
-                     original.replace("version = 2", "version = 2\nunknown = true"),
+                     original + "\nunknown = true\n",
                      original.replace('REJECT = "planning"', 'REJECT = "implementation"'),
                      original.replace('agent = "research-architect"', 'agent = "missing-agent"'),
                      original.replace('skill = "plan"', 'skill = "missing-skill"')]):

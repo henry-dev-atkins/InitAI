@@ -70,7 +70,7 @@ def current_diff(repo: Path, snapshot: dict) -> dict:
         path for path in changed if path_within_scopes(path, snapshot["stable_read_scopes"])
     ]
     return {
-        "schema": "workstream-scope-diff.v1",
+        "schema": "workstream-scope-diff",
         "workstream_id": snapshot["workstream_id"],
         "plan_id": snapshot["plan_id"],
         "snapshot_created_at": snapshot["created_at"],
@@ -157,7 +157,7 @@ def create(args: argparse.Namespace, repo: Path) -> int:
         )
 
     manifest = {
-        "schema": "workstream-snapshot.v1",
+        "schema": "workstream-snapshot",
         "workstream_id": args.workstream,
         "plan_id": args.plan_id,
         "created_at": utc_now(),
@@ -237,7 +237,7 @@ def restore(args: argparse.Namespace, repo: Path) -> int:
         restoration_errors.append("restored write scopes do not match the baseline inventory")
 
     report = {
-        "schema": "workstream-restore.v1",
+        "schema": "workstream-restore",
         "workstream_id": snapshot["workstream_id"],
         "plan_id": snapshot["plan_id"],
         "restored_at": utc_now(),
@@ -282,7 +282,7 @@ def accept(args: argparse.Namespace, repo: Path) -> int:
     output = repo_path(repo, str(args.output))
     accepted_inventory = repository_inventory(repo)
     accepted = {
-        "schema": "accepted-workstream-state.v1",
+        "schema": "accepted-workstream-state",
         "workstream_id": snapshot["workstream_id"],
         "plan_id": snapshot["plan_id"],
         "accepted_at": utc_now(),

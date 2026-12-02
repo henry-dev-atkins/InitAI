@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "finding-register-current.v1",
+  "$id": "finding-register-current",
   "type": "object",
   "required": ["schema", "findings"],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "finding-register-current.v1" },
+    "schema": { "const": "finding-register-current" },
     "findings": {
       "type": "array",
       "items": {

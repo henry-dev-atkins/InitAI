@@ -1,7 +1,6 @@
 [workflow]
 id = "maintenance"
 description = "Resolve necessary maintenance without expanding product scope"
-version = 1
 status = "standard"
 
 applicability = "Resolve necessary maintenance without expanding product scope"

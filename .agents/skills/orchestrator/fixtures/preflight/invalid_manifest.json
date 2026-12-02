@@ -1,5 +1,5 @@
 {
-  "schema": "plan-command-manifest.v1",
+  "schema": "plan-command-manifest",
   "workstream_id": "WS001",
   "plan_id": "P002",
   "commands": [

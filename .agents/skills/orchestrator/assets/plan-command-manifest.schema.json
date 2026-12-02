@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "plan-command-manifest.v1",
+  "$id": "plan-command-manifest",
   "type": "object",
   "required": [
     "schema",
@@ -11,7 +11,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": {
-      "const": "plan-command-manifest.v1"
+      "const": "plan-command-manifest"
     },
     "workstream_id": {
       "type": "string",

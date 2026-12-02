@@ -1,7 +1,6 @@
 [workflow]
 id = "experiment"
 description = "Compare hypotheses with controlled experiments"
-version = 1
 status = "standard"
 
 applicability = "Compare hypotheses with controlled experiments"

@@ -1,7 +1,6 @@
 [workflow]
 id = "research"
 description = "Investigate a question and synthesise credible evidence"
-version = 1
 status = "standard"
 
 applicability = "Investigate a question and synthesise credible evidence"

@@ -21,7 +21,7 @@ Primary responsibilities:
 - keep changes minimal and current-state only
 - update assigned docs/config only where behaviour requires it
 - run meaningful user-path validation
-- avoid local-only workarounds, legacy compatibility and one-off fluff
+- avoid local-only workarounds, compatibility paths and one-off fluff
 
 Implementation is deliberately flexible. Use any relevant supporting skill that helps execute the accepted plan. Examples include $adversarial-review, $implementation-desk-check, $vertical-slicing, $test-driven-development and $comprehensive-testing.
 

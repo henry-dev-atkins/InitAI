@@ -1,7 +1,6 @@
 [workflow]
 id = "spec-convergence"
 description = "Converge on the authoritative specification using fresh independent conformance and adaptive graph revision."
-version = 2
 status = "standard"
 
 [inputs]

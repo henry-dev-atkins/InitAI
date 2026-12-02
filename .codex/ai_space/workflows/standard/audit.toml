@@ -1,7 +1,6 @@
 [workflow]
 id = "audit"
 description = "Identify evidence-backed repository findings without fixes"
-version = 1
 status = "standard"
 
 applicability = "Identify evidence-backed repository findings without fixes"

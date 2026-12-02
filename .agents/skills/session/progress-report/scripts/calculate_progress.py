@@ -155,7 +155,7 @@ def build_metrics(session: Path, report_time: datetime, chat_events: list[str] |
     conformance = conformance_status(session)
     parsed_chat_events = parse_chat_events(chat_events or [])
     return {
-        "schema": "progress-metrics.v1",
+        "schema": "progress-metrics",
         "session": session.as_posix(),
         "session_start": start.isoformat(),
         "report_time": report_time.isoformat(),

@@ -1,7 +1,6 @@
 [workflow]
 id = "feature-build"
 description = "Build and validate a bounded product feature"
-version = 1
 status = "standard"
 
 applicability = "Build and validate a bounded product feature"

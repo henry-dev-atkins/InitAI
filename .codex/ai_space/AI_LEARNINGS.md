@@ -22,7 +22,7 @@ Ordinary agents may propose candidates, but must not directly edit this file. Pr
 
 **Evidence:** Original workflow log, 20260919_201126.
 
-### L-002 — Migrate path consumers together
+### L-002 — Update path consumers together
 
 **Trigger:** Moving harness control-plane helpers.
 

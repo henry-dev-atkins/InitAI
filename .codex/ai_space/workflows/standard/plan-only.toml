@@ -1,7 +1,6 @@
 [workflow]
 id = "plan-only"
 description = "Produce a reviewed implementation plan without code changes"
-version = 1
 status = "standard"
 
 applicability = "Produce a reviewed implementation plan without code changes"

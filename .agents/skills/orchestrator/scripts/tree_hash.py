@@ -29,7 +29,7 @@ def main() -> int:
         write_json(
             output,
             {
-                "schema": "campaign-baseline.v1",
+                "schema": "campaign-baseline",
                 "created_at": utc_now(),
                 "tree_hash": tree_hash,
                 "inventory": repository_inventory(repo),

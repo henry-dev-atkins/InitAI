@@ -1,7 +1,6 @@
 [workflow]
 id = "readiness"
 description = "Assess whether the requested product is ready for use"
-version = 1
 status = "standard"
 
 applicability = "Assess whether the requested product is ready for use"

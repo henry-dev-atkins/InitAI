@@ -1,7 +1,6 @@
 [workflow]
 id = "spec-write"
 description = "Write an authoritative specification"
-version = 1
 status = "standard"
 
 applicability = "Write an authoritative specification"

@@ -1,5 +1,5 @@
 {
-  "schema": "requirement-register.v1",
+  "schema": "requirement-register",
   "spec_path": ".codex/ai_space/SPEC.md",
   "spec_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
   "line_count": 1,

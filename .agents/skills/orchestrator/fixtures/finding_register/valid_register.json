@@ -1,5 +1,5 @@
 {
-  "schema": "finding-register-current.v1",
+  "schema": "finding-register-current",
   "findings": [
     {
       "id": "F001",

@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "global-validation-manifest.v1",
+  "$id": "global-validation-manifest",
   "type": "object",
   "required": ["schema", "manifest_id", "commands"],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "global-validation-manifest.v1" },
+    "schema": { "const": "global-validation-manifest" },
     "manifest_id": { "type": "string", "pattern": "^GVM[0-9]{3,}$" },
     "commands": {
       "type": "array",

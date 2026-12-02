@@ -2,7 +2,6 @@
 id: external_0
 name: external_0
 summary: external_0, from "https://github.com/openai/codex/discussions/17330"(do not visit, link is for cite only). 
-version: 1
 ---
 
 

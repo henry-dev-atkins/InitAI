@@ -16,9 +16,8 @@ from typing import Iterable
 
 MANAGED_KEY = "experimental_compact_prompt_file"
 MARKER = "# initai-compaction-managed"
-INSTALLER_VERSION = "1"
 FRONTMATTER = re.compile(r"\A---\n(?P<meta>.*?)\n---\n(?P<body>.*)\Z", re.DOTALL)
-REQUIRED = ("id", "name", "summary", "version")
+REQUIRED = ("id", "name", "summary")
 
 
 class ConfigurationError(RuntimeError):

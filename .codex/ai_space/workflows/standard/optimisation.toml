@@ -1,7 +1,6 @@
 [workflow]
 id = "optimisation"
 description = "Improve a measurable outcome without regressions"
-version = 1
 status = "standard"
 
 applicability = "Improve a measurable outcome without regressions"

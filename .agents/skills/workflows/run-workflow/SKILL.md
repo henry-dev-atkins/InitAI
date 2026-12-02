@@ -34,7 +34,7 @@ The runner schedules and validates reported results; it cannot itself spawn nati
 - Inspect `workflow conflicts` with concrete inputs before scheduling custom parallel writers. The standard experiment arms use claim-local scratch, not shared product writes.
 - If a stale-evidence event is raised, pause/drain and selectively resume before making any acceptance claim.
 
-## V5 stabilisation
+## Current stabilisation rules
 
 - Read the gate's `verification_checks`. For a bound check, return its actual `id`, `criterion`, `status` and `evidence_refs` in the test/validation artifact, then cite the check's evidence at the gate. A failed or historical check cannot be replaced by an unrelated observation. Do not rewrite goal criteria on recovery.
 - A `wait` action means another claim may hold a resource; do not start competing work. A `blocked` action requires explicit resolution. Reassess a blocked terminal gate after the prerequisite is resolved.

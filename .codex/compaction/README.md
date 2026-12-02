@@ -15,5 +15,5 @@ python -B .codex/ai_space/tools/configure_codex_compaction.py uninstall --apply
 The installer changes the Codex user configuration and stores a recoverable backup.
 It requires Codex support for `experimental_compact_prompt_file`.
 
-Each profile has frontmatter with `id`, `name`, `summary`, and `version`.
+Each profile has frontmatter with `id`, `name`, and `summary`.
 Keep profile IDs stable. Add a new profile when the dispatcher reports `PROFILE_GAP`.

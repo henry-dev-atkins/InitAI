@@ -35,8 +35,8 @@ def relative_to_repo(repo: Path, path: Path) -> str:
 def schema_path_for(repo: Path, manifest: dict) -> Path:
     schema = manifest.get("schema")
     names = {
-        "plan-command-manifest.v1": "plan-command-manifest.schema.json",
-        "global-validation-manifest.v1": "global-validation-manifest.schema.json",
+        "plan-command-manifest": "plan-command-manifest.schema.json",
+        "global-validation-manifest": "global-validation-manifest.schema.json",
     }
     if schema not in names:
         raise ValueError(f"unsupported manifest schema: {schema}")
@@ -64,7 +64,7 @@ def main() -> int:
     schema_errors = validate_schema(manifest, schema)
     if schema_errors:
         return fail(schema_errors)
-    if manifest["schema"] == "plan-command-manifest.v1":
+    if manifest["schema"] == "plan-command-manifest":
         if manifest["workstream_id"] != args.workstream or manifest["plan_id"] != args.plan_id:
             return fail(["runner WS/plan identifiers do not match the reviewed plan manifest"])
     elif manifest["manifest_id"] != args.plan_id or args.workstream != "GLOBAL":
@@ -217,7 +217,7 @@ def main() -> int:
         )
 
     ledger = {
-        "schema": "evidence-ledger.v1",
+        "schema": "evidence-ledger",
         "workstream_id": args.workstream,
         "plan_id": args.plan_id,
         "manifest_path": relative_to_repo(repo, manifest_path),

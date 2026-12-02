@@ -1,7 +1,6 @@
 [workflow]
 id = "architecture"
 description = "Design and assess alternative architectures"
-version = 1
 status = "standard"
 
 applicability = "Design and assess alternative architectures"

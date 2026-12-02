@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "contract-register.v1",
+  "$id": "contract-register",
   "type": "object",
   "required": ["schema", "contracts"],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "contract-register.v1" },
+    "schema": { "const": "contract-register" },
     "contracts": {
       "type": "array",
       "items": {

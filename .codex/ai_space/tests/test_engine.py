@@ -162,8 +162,8 @@ class TestEngine(unittest.TestCase):
     def test_external_change_after_stage(self):
         r=self.start(); self.finish(r,'a'); (self.root/'new.txt').write_text('change')
         with self.assertRaises(Error): self.e.claim(r,'done','main')
-    def test_cross_engine_reservation(self):
-        r=self.start(); folder=self.e.runtime/'legacy'; folder.mkdir(); (folder/'state.json').write_text(json.dumps({'claims':{'C1':{'agent':'worker'}}}))
+    def test_convergence_reservation(self):
+        r=self.start(); folder=self.e.runtime/'convergence'; folder.mkdir(); (folder/'state.json').write_text(json.dumps({'claims':{'C1':{'agent':'worker'}}}))
         self.assertEqual(self.e.ready(r),[])
         with self.assertRaises(Error): self.e.claim(r,'a','main')
     def test_learning(self):
@@ -202,7 +202,7 @@ class TestEngine(unittest.TestCase):
         g=self.e.compile(self.e.load_workflow('bug-hunt'))
         for fmt in ('mermaid','svg','html','ascii'): self.assertIn('retry',render(g,fmt))
 
-    def test_v4_gate_rejects_replaced_criteria_and_unfinished_work(self):
+    def test_gate_rejects_replaced_criteria_and_unfinished_work(self):
         r=self.start(); self.finish(r,'a'); c=self.e.claim(r,'done','main'); payload=self.payload(c,'done')
         bad=copy.deepcopy(payload); bad['output']['criteria'][0]['id']='invented'
         with self.assertRaises(Error): self.e.complete(r,'done',c['token'],bad)
@@ -216,7 +216,7 @@ class TestEngine(unittest.TestCase):
         with self.assertRaises(Error): self.e.complete(r,'done',c['token'],bad)
         self.assertEqual(self.e.complete(r,'done',c['token'],payload),'completed')
         self.assertEqual(self.e.get(r)['outcome'],'achieved')
-    def test_v4_inconclusive_math_is_not_achievement(self):
+    def test_inconclusive_math_is_not_achievement(self):
         r=self.start(self.e.load_workflow('math'))
         for n in self.e.get(r)['graph']['order']:
             c=self.e.claim(r,n,'w-'+n); p=self.payload(c,'done' if n=='done' else 'pass')
@@ -226,34 +226,34 @@ class TestEngine(unittest.TestCase):
                 p['output']['outcome']='inconclusive'; p['output']['criteria'][0]['status']='unverified'; p['output']['remaining']=['Proof obligation open']
             self.e.complete(r,n,c['token'],p)
         self.assertEqual(self.e.get(r)['status'],'inconclusive'); self.assertEqual(self.e.get(r)['outcome'],'inconclusive')
-    def test_v4_retain_readonly_empty_scopes_and_reusable_method(self):
+    def test_retain_readonly_empty_scopes_and_reusable_method(self):
         w=self.graph(write=[]); w['nodes']['a'].update(objective='Reusable method instruction',reusable_objective=True)
         r=self.e.start(w,{'objective':'task'}); retained=self.e.load_workflow(self.e.get(r)['template_id']); self.assertEqual(retained['nodes']['a']['write'],[]); self.assertEqual(retained['nodes']['a']['objective'],'Reusable method instruction'); self.e.compile(retained)
-    def test_v4_concurrent_write_cannot_absorb_staleness(self):
+    def test_concurrent_write_cannot_absorb_staleness(self):
         w=self.graph(stage='inspect',read=['src']); w['nodes']['b']=self.node('inspect',['a'],read=['docs']); w['nodes']['done']['depends_on']=['b']; r=self.start(w); self.finish(r,'a'); c=self.e.claim(r,'b','docs-reader')
         writer=self.start(self.graph(wid='writer',stage='implement',read=['src'],write=['src']),scope=['src']); wc=self.e.claim(writer,'a','source-writer'); (self.root/'src').mkdir(); (self.root/'src'/'changed').write_text('new content'); self.e.complete(writer,'a',wc['token'],self.payload(wc,changed_files=['src/changed']))
         self.assertTrue(self.e.get(r)['nodes']['a']['stale']); self.assertEqual(self.e.complete(r,'b',c['token'],self.payload(c)),'blocked'); self.e.control(r,'resume',selective=True); self.assertEqual(self.e.ready(r),['a'])
-    def test_v4_parallel_experiment_claims_and_scratch(self):
+    def test_parallel_experiment_claims_and_scratch(self):
         r=self.start(self.e.load_workflow('experiment'))
         for n in ('goal','baseline','design'): self.finish(r,n)
         a=self.e.claim(r,'experiment-a','worker-a'); b=self.e.claim(r,'experiment-b','worker-b'); self.assertNotEqual(a['scratch_path'],b['scratch_path']); self.assertFalse(a['write']); self.assertFalse(b['write'])
         for c in (a,b):
             f=self.root/c['scratch_path']/'measurements.txt'; f.write_text('isolated measurement'); p=self.payload(c); p['evidence']=[{'kind':'file','detail':'Isolated experiment measurement evidence','path':f.relative_to(self.root).as_posix()}]; self.assertEqual(self.e.complete(r,c['node'],c['token'],p),'running')
         self.assertEqual(self.e.ready(r),['analyse'])
-    def test_v4_scope_parameters_independent_writers(self):
+    def test_scope_parameters_independent_writers(self):
         w=self.graph(stage='implement',read=['shared'],write=['$input.arm_a']); w['inputs']['required']+=['arm_a','arm_b']; w['nodes']['b']=self.node('implement',read=['shared'],write=['$input.arm_b']); w['nodes']['done']['depends_on']=['a','b']; r=self.e.start(w,{'objective':'task','arm_a':'out/a','arm_b':'out/b'},False,['out']); a=self.e.claim(r,'a','a-worker'); b=self.e.claim(r,'b','b-worker'); self.assertEqual(a['write'],['out/a']); self.assertEqual(b['write'],['out/b'])
         with self.assertRaises(Error): self.e.start(w,{'objective':'task','arm_a':'out/a','arm_b':'other'},False,['out'])
-    def test_v4_negative_test_is_valid_observation(self):
+    def test_negative_test_is_valid_observation(self):
         r=self.start(self.graph(stage='test')); c=self.e.claim(r,'a','main'); p=self.payload(c); p['output']['checks'][0]['status']='fail'; self.assertEqual(self.e.complete(r,'a',c['token'],p),'running'); self.assertEqual(self.e.get(r)['nodes']['a']['result']['output']['checks'][0]['status'],'fail')
-    def test_v4_workflow_definition_is_compiled(self):
+    def test_workflow_definition_is_compiled(self):
         r=self.start(self.e.load_workflow('workflow-design')); self.finish(r,'goal'); c=self.e.claim(r,'design','main'); p=self.payload(c); p['output']['definition']={'workflow':{'id':'bad'},'nodes':{}}
         with self.assertRaises(Error): self.e.complete(r,'design',c['token'],p)
         p['output']['definition']=self.graph(); self.assertEqual(self.e.complete(r,'design',c['token'],p),'running')
-    def test_v4_explicit_method_roles(self):
+    def test_explicit_method_roles(self):
         w=self.graph(stage='diagnose'); del w['nodes']['a']['skills']; w['nodes']['a'].update(primary_skill='diagnose',supporting_skills=['first-principles'],review_lenses=['assumption-audit']); r=self.start(w); c=self.e.claim(r,'a','main'); self.assertEqual(c['methods']['primary'],'diagnose'); self.assertEqual(c['methods']['review_lenses'],['assumption-audit'])
-    def test_v4_direct_learning_and_catalogue_stats(self):
+    def test_direct_learning_and_catalogue_stats(self):
         candidate={k:'specific '+k for k in FIELDS}; candidate['destination']='skill'; self.assertTrue(propose(self.e,'direct',candidate)); w=self.graph(); r=self.e.start(w,{'objective':'task'}); self.assertEqual(self.e.next_actions(r)['ready'][0]['node'],'a'); self.finish(r,'a'); self.finish(r,'done',verdict='done'); tid=self.e.get(r)['template_id']; self.assertEqual(self.e.library_stats()[tid]['achieved'],1); from visualise import catalogue; self.assertIn(tid,catalogue(self.e))
-    def test_v4_rsi_rejects_unmeasured_acceptance(self):
+    def test_rsi_rejects_unmeasured_acceptance(self):
         r=self.start(self.e.load_workflow('rsi'),scope=['src'])
         for n in ('goal','baseline','diagnose','design','experiment'):
             c=self.e.claim(r,n,'worker-'+n); p=self.payload(c)
@@ -264,14 +264,14 @@ class TestEngine(unittest.TestCase):
         with self.assertRaises(Error): self.e.complete(r,'evaluate',c['token'],p)
         p['output']['outcome']='reject'; self.e.complete(r,'evaluate',c['token'],p); self.assertEqual(self.e.ready(r),['done']); self.assertEqual(self.e.get(r)['nodes']['apply']['status'],'skipped')
 
-    def test_v4_file_evidence_change_invalidates_reference(self):
+    def test_file_evidence_change_invalidates_reference(self):
         r=self.start(self.graph(stage='inspect')); c=self.e.claim(r,'a','main'); file=self.root/'.codex/ai_space/sessions/fixture.txt'; file.write_text('original evidence'); p=self.payload(c); p['evidence']=[{'kind':'file','detail':'Original file evidence from fixture','path':file.relative_to(self.root).as_posix()}]; self.e.complete(r,'a',c['token'],p)
         file.write_text('changed evidence'); c=self.e.claim(r,'done','main'); self.assertNotIn('a:1',c['available_evidence']); p=self.payload(c,'done'); p['output']['criteria'][0]['evidence_refs']=['a:1']
         with self.assertRaises(Error): self.e.complete(r,'done',c['token'],p)
-    def test_v4_retained_scope_parameter_is_not_literal(self):
+    def test_retained_scope_parameter_is_not_literal(self):
         w=self.graph(stage='implement',write=['private-src'],read=['private-src']); r=self.e.start(w,{'objective':'task'},True,['private-src']); retained=self.e.load_workflow(self.e.get(r)['template_id']); self.assertNotIn('private-src',json.dumps(retained)); self.e.start(retained,{'objective':'other task','a-read-paths':'src','a-write-paths':'src'},False,['src'])
 
-    def test_v5_actual_failed_required_check_cannot_be_overridden(self):
+    def test_actual_failed_required_check_cannot_be_overridden(self):
         # Real product subprocess, not a fabricated command result.
         src=self.root/'src'; src.mkdir(); script=src/'parser.py'
         script.write_text('assert int("4") == 5\n')
@@ -285,7 +285,7 @@ class TestEngine(unittest.TestCase):
         with self.assertRaisesRegex(Error,'verification did not pass'): self.e.complete(r,'done',gate['token'],final)
         final['output']['outcome']='partial'; final['output']['criteria'][0].update(status='fail',evidence_refs=['verify:1']); final['output']['remaining']=['Parser integration failure']; self.assertEqual(self.e.complete(r,'done',gate['token'],final),'partial')
 
-    def test_v5_actual_fix_and_validation(self):
+    def test_actual_fix_and_validation(self):
         src=self.root/'src'; src.mkdir(); script=src/'parser.py'; script.write_text('assert int("4") == 5\n')
         w=self.graph(); w['nodes']['fix']=self.node('implement',['a'],read=['src'],write=['src']); w['nodes']['verify']=self.node('validate',['fix'],read=['src'],agent='validation-engineer',independent_of=['fix']); w['nodes']['done']['depends_on']=['verify']; w['nodes']['done']['inputs']['check']='verify.validation'
         r=self.start(w,scope=['src']); c=self.e.claim(r,'a','main'); p=self.payload(c); p['output']['criteria']=[{'id':'C1','criterion':'Parser integration test passes','required':True,'verification':{'type':'stage_check','node':'verify','check_id':'parser','expected':'pass'}}]; self.e.complete(r,'a',c['token'],p)
@@ -295,28 +295,28 @@ class TestEngine(unittest.TestCase):
         with self.assertRaisesRegex(Error,'must cite verification'): self.e.complete(r,'done',gate['token'],final)
         final['output']['criteria'][0]['evidence_refs']=['verify:1']; self.assertEqual(self.e.complete(r,'done',gate['token'],final),'completed')
 
-    def test_v5_legacy_matching_negative_check_cannot_be_overridden(self):
+    def test_matching_negative_check_cannot_be_overridden(self):
         w=self.graph(); w['nodes']['test']=self.node('test',['a']); w['nodes']['done']['depends_on']=['test']; r=self.start(w); self.finish(r,'a'); c=self.e.claim(r,'test','tester'); p=self.payload(c); p['output']['checks'][0]['status']='fail'; self.e.complete(r,'test',c['token'],p); c=self.e.claim(r,'done','main')
         with self.assertRaisesRegex(Error,'verification did not pass'): self.e.complete(r,'done',c['token'],self.payload(c,'done'))
 
-    def test_v5_criteria_immutable_across_restart(self):
+    def test_criteria_immutable_across_restart(self):
         r=self.start(); self.finish(r,'a'); self.e.control(r,'pause'); self.e.control(r,'resume',restart=True); c=self.e.claim(r,'a','main'); p=self.payload(c); p['output']['criteria'][0]['criterion']='easier objective'
         with self.assertRaisesRegex(Error,'immutable'): self.e.complete(r,'a',c['token'],p)
         self.assertEqual(self.e.complete(r,'a',c['token'],self.payload(c)),'running')
 
-    def test_v5_blocked_terminal_resume(self):
+    def test_blocked_terminal_resume(self):
         r=self.start(); self.finish(r,'a'); c=self.e.claim(r,'done','main'); p=self.payload(c,'done'); p['output']['outcome']='blocked'; p['output']['criteria'][0]['status']='unverified'; self.assertEqual(self.e.complete(r,'done',c['token'],p),'blocked'); self.e.control(r,'resume'); self.assertEqual(self.e.next_actions(r)['ready'][0]['node'],'done'); self.finish(r,'done',verdict='done'); self.assertEqual(self.e.get(r)['status'],'completed')
 
-    def test_v5_invalid_branch_rejected(self):
+    def test_invalid_branch_rejected(self):
         w=self.graph(stage='reproduce'); w['nodes']['b']=self.node('inspect',['a'],when={'a':'reprodcued'}); w['nodes']['done']['depends_on']=['b']
         with self.assertRaisesRegex(Error,'invalid stage outcome'): self.e.compile(w)
 
-    def test_v5_procedure_retained_and_ambiguous_candidate_blocked(self):
+    def test_procedure_retained_and_ambiguous_candidate_blocked(self):
         w=self.graph(); w['nodes']['a']['procedure']='Compare independent solution families'; w['nodes']['a']['objective']='Private task literal'; r=self.e.start(w,{'objective':'task'}); retained=self.e.load_workflow(self.e.get(r)['template_id']); self.assertEqual(retained['nodes']['a']['procedure'],w['nodes']['a']['procedure']); self.assertNotIn('Private task literal',json.dumps(retained))
         with self.assertRaisesRegex(Error,'unclassified objectives'): self.e.start(retained,{'objective':'other task'})
         retained['workflow'].pop('unclassified_objectives'); rr=self.e.start(retained,{'objective':'other task'},False); self.assertEqual(self.e.claim(rr,'a','main')['procedure'],w['nodes']['a']['procedure'])
 
-    def test_v5_scratch_seal_and_active_sibling_reference(self):
+    def test_scratch_seal_and_active_sibling_reference(self):
         r=self.start(self.e.load_workflow('experiment'))
         for n in ('goal','baseline','design'): self.finish(r,n)
         a=self.e.claim(r,'experiment-a','a-worker'); b=self.e.claim(r,'experiment-b','b-worker'); path=self.root/b['scratch_path']/'data.txt'; path.write_text('independent data'); p=self.payload(a); p['evidence']=[{'kind':'file','detail':'Sibling data is not this claim evidence','path':path.relative_to(self.root).as_posix()}]
@@ -324,7 +324,7 @@ class TestEngine(unittest.TestCase):
         p=self.payload(b); p['evidence']=[{'kind':'file','detail':'Measured independent experiment data','path':path.relative_to(self.root).as_posix()}]; self.e.complete(r,b['node'],b['token'],p); path.write_text('changed after acceptance')
         with self.assertRaisesRegex(Error,'scratch evidence changed'): self.e.complete(r,a['node'],a['token'],self.payload(a))
 
-    def test_v5_rsi_rejected_trial_cannot_claim_achievement(self):
+    def test_rsi_rejected_trial_cannot_claim_achievement(self):
         r=self.start(self.e.load_workflow('rsi'),scope=['src'])
         for n in ('goal','baseline','diagnose','design','experiment'):
             c=self.e.claim(r,n,'worker-'+n); p=self.payload(c)
@@ -335,10 +335,10 @@ class TestEngine(unittest.TestCase):
         with self.assertRaisesRegex(Error,'RSI improvement not applied'): self.e.complete(r,'done',c['token'],p)
         p['output']['outcome']='inconclusive'; p['output']['criteria'][0]['status']='unverified'; self.assertEqual(self.e.complete(r,'done',c['token'],p),'inconclusive'); self.assertEqual(self.e.get(r)['rsi_state']['best_value'],100)
 
-    def test_v5_spec_conflict_preflight_authority(self):
+    def test_spec_conflict_preflight_authority(self):
         cmd=[sys.executable,str(self.root/'initai.py'),'workflow','conflicts','spec-write','--write-scope','.codex/ai_space/SPEC.md']; proc=subprocess.run(cmd,cwd=self.root,capture_output=True,text=True); self.assertNotEqual(proc.returncode,0); proc=subprocess.run(cmd+['--spec-edit-authorised'],cwd=self.root,capture_output=True,text=True); self.assertEqual(proc.returncode,0,proc.stderr)
 
-    def test_v5_rsi_best_state_advances_only_after_post_apply_validation(self):
+    def test_rsi_best_state_advances_only_after_post_apply_validation(self):
         r=self.start(self.e.load_workflow('rsi'),scope=['src']); src=self.root/'src'; src.mkdir(); script=src/'metric.txt'; script.write_text('100')
         # Prepare source before any claim to avoid a spurious external change.
         for n in ('goal','baseline','diagnose','design','experiment'):
@@ -351,10 +351,10 @@ class TestEngine(unittest.TestCase):
         c=self.e.claim(r,'validate','tester'); p=self.payload(c); p['output']['measurements']=[{'metric':'latency','value':int(script.read_text())}]; self.e.complete(r,'validate',c['token'],p); self.assertEqual(self.e.get(r)['rsi_state']['best_value'],90)
         c=self.e.claim(r,'done','main'); p=self.payload(c,'done'); p['output']['criteria'][0]['evidence_refs']=['validate:1']; self.assertEqual(self.e.complete(r,'done',c['token'],p),'completed')
 
-    def test_v5_resource_wait_is_not_empty_collect(self):
+    def test_resource_wait_is_not_empty_collect(self):
         a=self.start(self.graph(stage='implement',write=['src'],read=['src']),scope=['src']); b=self.start(self.graph(stage='inspect',read=['src'])); self.e.claim(a,'a','writer'); result=self.e.next_actions(b); self.assertEqual(result['action'],'wait'); self.assertEqual(result['status'],'running')
 
-    def test_v5_prechange_verification_cannot_prove_postchange_result(self):
+    def test_prechange_verification_cannot_prove_postchange_result(self):
         src=self.root/'src'; src.mkdir(); path=src/'parser.py'; path.write_text('assert True\n'); w=self.graph(); w['nodes']['test']=self.node('test',['a'],read=['src']); w['nodes']['fix']=self.node('implement',['test'],write=['src'],read=['src']); w['nodes']['done']['depends_on']=['fix']; r=self.start(w,scope=['src']); c=self.e.claim(r,'a','main'); p=self.payload(c); p['output']['criteria'][0]['verification']={'type':'stage_check','node':'test','check_id':'parser','expected':'pass'}; self.e.complete(r,'a',c['token'],p); c=self.e.claim(r,'test','tester'); p=self.payload(c); p['output']['checks'][0]['id']='parser'; self.e.complete(r,'test',c['token'],p); c=self.e.claim(r,'fix','writer'); path.write_text('assert False\n'); self.e.complete(r,'fix',c['token'],self.payload(c,changed_files=['src/parser.py'])); c=self.e.claim(r,'done','main'); p=self.payload(c,'done'); p['output']['criteria'][0]['evidence_refs']=['test:1']
         with self.assertRaisesRegex(Error,'predates a relevant product change'): self.e.complete(r,'done',c['token'],p)
 

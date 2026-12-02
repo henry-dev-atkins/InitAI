@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "accepted-workstream-state.v1",
+  "$id": "accepted-workstream-state",
   "type": "object",
   "required": [
     "schema", "workstream_id", "plan_id", "accepted_at", "baseline_tree_hash",
@@ -9,7 +9,7 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "accepted-workstream-state.v1" },
+    "schema": { "const": "accepted-workstream-state" },
     "workstream_id": { "type": "string", "pattern": "^WS[0-9]{3,}$" },
     "plan_id": { "type": "string", "pattern": "^P[0-9]{3,}$" },
     "accepted_at": { "type": "string", "minLength": 1 },

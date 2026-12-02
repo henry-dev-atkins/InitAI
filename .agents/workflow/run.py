@@ -37,7 +37,6 @@ from validate_plan_preflight import validate_plan  # noqa: E402
 
 GLOBAL_OPERATIONS = {"conformance", "collate", "select"}
 EXECUTOR_PROFILES = {"coding_monkey", "standard", "expert", "adversarial", "long_context", "math_genius"}
-STATE_VERSION = 2
 AUDIT_EXCLUDES = (".git", ".codex/ai_space/sessions", "temp")
 
 
@@ -822,7 +821,7 @@ def run_command(args: argparse.Namespace) -> dict[str, Any]:
                 require(authority_path == repo_path(repo, ".codex/ai_space/SPEC.md"),
                         ".codex/ai_space/SPEC.md is present and must be the authority")
             state: dict[str, Any] = {
-                "version": STATE_VERSION, "repo": str(repo), "session": session_relative,
+                "format": "current", "repo": str(repo), "session": session_relative,
                 "workflow_path": workflow_path, "workflow": workflow,
                 "authority": {"path": authority_path, "text": authority_text},
                 "stage": "conformance", "cycle": 1, "claims": {}, "next_claim": 1,
@@ -841,8 +840,8 @@ def run_command(args: argparse.Namespace) -> dict[str, Any]:
             save_state(session, state)
             return {"ok": True, "state": state}
         state = read_json(state_path)
-        require(state["version"] == STATE_VERSION and state["repo"] == str(repo)
-                and state["session"] == session_relative, "State belongs to another repository, session or version")
+        require(state.get("format") == "current" and state["repo"] == str(repo)
+                and state["session"] == session_relative, "State belongs to another repository, session or format")
         require(state["workflow_path"] == workflow_path and state["workflow"] == workflow,
                 "Workflow policy changed. Start a fresh session explicitly")
         _, authority_text = evidence_file(repo, state["authority"]["path"])

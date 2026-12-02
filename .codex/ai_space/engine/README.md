@@ -27,7 +27,7 @@ Use the actual returned run ID for `run next RUN` (dispatch, collect, recover or
 
 `engine/stages.toml` defines what a stage produces; `artifact-contracts.json` defines its structured output fields. Native skills remain in `.agents/skills/`; `engine/skill-contracts.json` maps skills to known stage types. Native agents remain in `.codex/agents/`; `engine/policy.toml` records effect capabilities and reasoning profiles. A skill not yet typed can be selected with explicit `allow_untyped_skills = true`, after semantic review. Additional methods can be combined with a typed skill. Skills are independently callable outside the engine.
 
-Workflow definitions (TOML or JSON) live in `workflows/{standard,project,discovered}`. `workflow list` discovers them on demand. `workflow retain PATH` stores a deduplicated, review-required candidate; new custom definitions are also retained automatically at run start unless `--no-retain`. Prefer `procedure` for reusable node methodology; retain it verbatim. Legacy literal objectives are retained only if `reusable_objective = true`; otherwise the candidate records the omitted node IDs in `workflow.unclassified_objectives` and cannot start until a curator has reviewed the original definition, migrated the procedure or supplied parameters, and removed that marker. Narrow literal scopes become required input parameters, explicit empty scopes remain empty, and the candidate is recompiled before retention. Privacy and semantic review remain required before reuse. Inputs are separate and never copied into retained definitions. Do not embed secrets or task-specific text in a reusable definition. Inspect candidates for private or task-specific literal objectives and scopes before promotion. To promote, review the definition and evidence, copy a curated version with a distinct ID into `workflows/project/`; never overwrite the standard or an executing definition. There is no automated promotion or model training.
+Workflow definitions (TOML or JSON) live in `workflows/{standard,project,discovered}`. `workflow list` discovers them on demand. `workflow retain PATH` stores a deduplicated, review-required candidate. New custom definitions are retained automatically at run start unless `--no-retain`. Prefer `procedure` for reusable node methodology and retain it verbatim. Literal objectives are retained only when `reusable_objective = true`. Otherwise the candidate records omitted node IDs in `workflow.unclassified_objectives` and cannot start until a curator reviews the procedure or supplies parameters and removes that marker. Narrow literal scopes become required input parameters. Explicit empty scopes remain empty. The candidate is recompiled before retention. Privacy and semantic review remain required before reuse. Inputs are separate and never copied into retained definitions. Do not embed secrets or task-specific text in a reusable definition. Inspect candidates for private or task-specific literal objectives and scopes before promotion. To promote, review the definition and evidence, then copy a curated version with a distinct ID into `workflows/project/`. Never overwrite a standard or executing definition. There is no automated promotion or model training.
 
 A minimal reusable graph:
 
@@ -94,9 +94,9 @@ python -m unittest discover -s .agents/workflow/tests -v
 
 Use the existing native Codex isolation and permissions controls. Repository audits and advisory locks cannot enforce OS-level isolation or authenticated agents. Do not run with broad host access. See `REVIEW_NOTES.md` for scope and test coverage.
 
-## V4 contracts (retained)
+## Current graph contracts
 
-Start new graph runs rather than resuming V3 session state; schemas and gate semantics have changed. Preserve the old state as a private archive outside the active sessions directory. No data migration is provided.
+Start new graph runs from current state. Existing state with a different format is rejected clearly.
 
 A goal stage returns `criteria` containing objects such as `{"id":"C1","criterion":"Parser accepts valid input","required":true,"verification":"Integration test"}`. The claim packet for a gate exposes qualified criterion IDs (e.g. `goal:C1`) and available evidence references. A gate must assess exactly those IDs. For a graph without a goal, the caller objective is the required fallback criterion. Example gate payload:
 
@@ -104,7 +104,7 @@ A goal stage returns `criteria` containing objects such as `{"id":"C1","criterio
 {"verdict":"done","output":{"outcome":"achieved","criteria":[{"id":"goal:C1","status":"pass","evidence_refs":["validate:1"]}],"remaining":[],"remaining_optional":[]},"evidence":[{"kind":"observation","detail":"Reviewed the acceptance evidence against the goal."}],"changed_files":[]}
 ```
 
-`remaining` means required unfinished work. Outcomes are achieved (legacy aliases complete/answered/not_applicable still require every required criterion to pass), partial, inconclusive, blocked, failed. The `completed` run status is reserved for achieved outcomes. A test or audit may report negative findings as successfully executed; validation must pass before achievement. A cited command must have its expected exit code (default zero); reproduction may deliberately expect failure. File evidence is hashed when accepted and omitted from later references if its bytes change. These are consistency checks, not independent proof of evidence authenticity.
+`remaining` means required unfinished work. Outcomes are achieved, partial, inconclusive, blocked, or failed. The `completed` run status is reserved for achieved outcomes. A test or audit may report negative findings as successfully executed; validation must pass before achievement. A cited command must have its expected exit code. File evidence is hashed when accepted and omitted from later references if its bytes change. These are consistency checks, not independent proof of evidence authenticity.
 
 Cross-run changes mark overlapping completed artifacts and dependent results stale. Drain the run and use `resume --selective` to recompute affected results; broad scopes may invalidate conservatively. Use `workflow conflicts WORKFLOW --inputs INPUTS.json --write-scope PATH` to identify independent nodes with conflicting reservations. Custom scopes can reference `$input.NAME` where the input is a path or a list of paths, but all durable writes still need explicit caller authority. The built-in experiment and optimisation trials use isolated per-claim scratch outputs, and optimisation applies the selected result separately. Scratch paths are logical allocations, not enforced OS capabilities. The engine cannot monitor all writes inside excluded runtime paths, intercept transient modifications or prove attribution by process.
 
@@ -114,9 +114,9 @@ Use `primary_skill`, `supporting_skills` and `review_lenses` instead of `skills`
 
 The standard RSI graph runs isolated trials, verifies reported numeric comparisons against the predeclared metric threshold and upstream measurements, and permits a durable apply only for accepted interventions. Rejected trials leave product files unchanged. Post-apply validation remains required; recovery of a failed applied intervention is agent-mediated and must be explicitly scoped. There is no automatic rollback or proof of measurement truth.
 
-## V5 migration and stabilisation
+## Current acceptance and recovery rules
 
-Start fresh graph runs from V5. Do not resume V4 state: accepted criteria, verification references, scratch seals and RSI records now have different semantics. The original convergence runner is retained.
+Start fresh graph runs when the workflow, authority, or state format changes. The current engine owns acceptance criteria, verification references, scratch seals, and RSI records.
 
 Goal criteria are stored separately in `accepted_criteria`, immutable across repeat, restart, targeted recovery and selective resume. For an executable acceptance obligation use:
 
@@ -134,7 +134,7 @@ Claim-local scratch is hashed at acceptance. Mutation of accepted scratch is det
 
 Standard RSI stores the original value, best accepted value, protocol and trial history in `rsi_state`. A post-apply `validate` artifact must include one finite `measurements` entry for the same metric and passing regression checks to advance the best value. A rejected or unvalidated intervention cannot claim achievement. A repeated comparison must use the same protocol and best baseline; if measurements drift, reconcile rather than silently rebase. Failed applied interventions require agent-mediated authorised recovery, not automatic rollback.
 
-See `V5_REVIEW.md`, `ISSUE_SOURCE_STATUS.md` and `TEST_REPORT.md` for actual scope and limitations.
+See the current review and test reports for actual scope and limitations.
 
 
 ## Adaptive revision

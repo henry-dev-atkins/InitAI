@@ -1,5 +1,5 @@
 {
-  "schema": "evidence-ledger.v1",
+  "schema": "evidence-ledger",
   "workstream_id": "WS001",
   "plan_id": "P001",
   "manifest_path": ".agents/skills/orchestrator/fixtures/evidence/manifest.json",

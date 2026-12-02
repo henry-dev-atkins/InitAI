@@ -4,7 +4,7 @@ The JSON block is the machine-checked terminal record. The table below is only a
 
 ```json
 {
-  "schema": "terminal-review.v1",
+  "schema": "terminal-review",
   "terminal_review_id": "TR001",
   "tree_hash": "{canonical-active-tree-hash}",
   "campaign_baseline_path": ".codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/campaign_baseline.json",

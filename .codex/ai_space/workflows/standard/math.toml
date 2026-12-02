@@ -1,7 +1,6 @@
 [workflow]
 id = "math"
 description = "Investigate a mathematical proof or counterexample"
-version = 1
 status = "standard"
 
 applicability = "Investigate a mathematical proof or counterexample"

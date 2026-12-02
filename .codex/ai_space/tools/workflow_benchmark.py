@@ -118,7 +118,7 @@ def main() -> int:
         rows.append(row)
     timings = [row["compile_seconds"] for row in rows]
     result = {
-        "benchmark": "workflow-designer-v1",
+        "benchmark": "workflow-designer",
         "task_count": len(TASKS),
         "passed": len(TASKS) - len(failures),
         "failed": len(failures),

@@ -1,7 +1,6 @@
 [workflow]
 id = "bug-hunt"
 description = "Reproduce, diagnose, fix and validate a defect"
-version = 1
 status = "standard"
 
 applicability = "Reproduce, diagnose, fix and validate a defect"

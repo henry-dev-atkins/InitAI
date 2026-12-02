@@ -41,7 +41,7 @@
 ## Compaction state
 
 - Active session size:
-- Versioned plan directories:
+- Plan directories:
 - Last compaction manifest:
 - Compaction required: yes | no
 

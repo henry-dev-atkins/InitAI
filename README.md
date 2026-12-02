@@ -28,7 +28,7 @@ Workflows can be retained and reused; runs can be paused and resumed. See the
 ## Strict specification-convergence workflow
 
 This use case now starts through the generic graph scheduler, with strict
-validation and fresh-conformance gates. The older runner is retained temporarily for migration verification. It is not required for other tasks.
+validation and fresh-conformance gates.
 
 Write your spec at `.codex/ai_space/SPEC.md`.
 
@@ -118,7 +118,6 @@ file for a fixed state machine. It tells the runner which role and skill own
 each job, the verdicts each job may return, and where each verdict goes next.
 
 ```toml
-version = 1
 name = "spec-convergence"
 max_agents = 6
 preflight = "required"
@@ -200,10 +199,10 @@ The dispatcher chooses one profile for each compaction and emits a shared contin
 
 
 
-## V5 stabilisation
+## Current graph contracts
 
-See [V5 review](V5_REVIEW.md), [verification report](TEST_REPORT.md), and [issue source status](ISSUE_SOURCE_STATUS.md). Start new graph sessions on V5; the acceptance and scratch contracts changed. The older convergence runner remains available only as a migration fallback; start new standard runs through the generic scheduler.
+Start new graph sessions through the generic scheduler. Acceptance, scratch, and evidence rules are defined by the current engine contracts.
 
 ## Adaptive workflow and completion feedback
 
-See [the engine guide](.codex/ai_space/engine/README.md) for `run revise` and `learning completion-review`. The native-agent benchmark is `.codex/ai_space/tools/native_benchmark.py`; use `--execute` only in an authorised isolated environment with Codex installed. See [correction report](CORRECTION_REPORT.md) for remaining verification and migration gaps.
+See [the engine guide](.codex/ai_space/engine/README.md) for `run revise` and `learning completion-review`. The native-agent benchmark is `.codex/ai_space/tools/native_benchmark.py`; use `--execute` only in an authorised isolated environment with Codex installed.

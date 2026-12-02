@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "requirement-register.v1",
+  "$id": "requirement-register",
   "type": "object",
   "required": ["schema", "spec_path", "spec_sha256", "line_count", "coverage", "requirements"],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "requirement-register.v1" },
+    "schema": { "const": "requirement-register" },
     "spec_path": { "const": ".codex/ai_space/SPEC.md" },
     "spec_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "line_count": { "type": "integer", "minimum": 1 },

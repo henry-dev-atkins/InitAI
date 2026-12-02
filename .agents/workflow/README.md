@@ -1,4 +1,4 @@
-# Workflow DSL v2
+# Workflow DSL
 
 This provides checked handoffs and saved state for project-defined DAG loops.
 Run from the repository root with Python 3.11 or newer. 
@@ -18,7 +18,7 @@ The orchestrator launches agents and runs tools through its normal environment.
 | File | Purpose |
 | --- | --- |
 | `workflow.toml` | Node bindings, typed ports, graph dependencies and loop policy. |
-| `workflow.schema.json` | Exact v2 configuration shape and graph gates. |
+| `workflow.schema.json` | Current configuration shape and graph gates. |
 | `results.schema.json` | Generic node results plus existing workflow result shapes. |
 | `run.py` | Standard-library CLI with DAG scheduling and resumable state. |
 | `tests/test_workflow.py` | Executable workflow, rejection, conflict and recovery tests. |
@@ -39,11 +39,11 @@ Read `workflow.toml` for the complete graph and policy definition. Nodes referen
 | `preflight` | `required`. The runner executes mechanical preflight and accepts only `PASS`. |
 | `operations.<operation>.agent` | An existing agent role from `.codex/agents/`. |
 | `operations.<operation>.skill` | An existing skill frontmatter name, for operations that use a skill. |
-| `version`, `independent_reviews`, `completion`, transitions | Fixed v1 invariants; unsafe changes are rejected. |
+| `independent_reviews`, `completion`, transitions | Current invariants; unsafe changes are rejected. |
 
 Run `check` after changing policy. Unknown fields, roles, skills and verdict transitions fail validation. A planning result may override its implementation role through `implementation_agent`; when omitted, it uses `operations.implementation.agent` from the TOML file.
 
-The parsed configuration and authority text are pinned at session creation. Changing either requires a new explicit session; there is no silent migration. Skills and agent instruction files are not frozen by the runner.
+The parsed configuration and authority text are pinned at session creation. Changing either requires a new explicit session. Skills and agent instruction files are not frozen by the runner.
 
 Nodes may name one central executor profile: `coding_monkey`, `standard`, `expert`, `adversarial`, `long_context`, or `math_genius`. The Codex harness maps profiles to available models and starts subagents. The runner validates the profile and carries it in the task packet. It does not launch models or store provider-specific model policy. Returned model, timing, usage, validation and repair data belong in the existing result `measurements` object.
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "evidence-ledger.v1",
+  "$id": "evidence-ledger",
   "type": "object",
   "required": [
     "schema",
@@ -19,7 +19,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": {
-      "const": "evidence-ledger.v1"
+      "const": "evidence-ledger"
     },
     "workstream_id": {
       "oneOf": [

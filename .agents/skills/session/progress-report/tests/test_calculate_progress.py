@@ -15,7 +15,7 @@ class ProgressMetricsTests(unittest.TestCase):
     def write_state(self, session: Path, state: dict) -> None:
         (session / "state.json").write_text(json.dumps(state), encoding="utf-8")
 
-    def test_cli_emits_versioned_metrics(self) -> None:
+    def test_cli_emits_progress_metrics(self) -> None:
         with tempfile.TemporaryDirectory(dir=Path.cwd() / "temp") as temporary:
             session = Path(temporary) / "session__20260907_120000"
             session.mkdir()
@@ -34,7 +34,7 @@ class ProgressMetricsTests(unittest.TestCase):
                 text=True,
                 check=True,
             )
-            self.assertEqual(json.loads(result.stdout)["schema"], "progress-metrics.v1")
+        self.assertEqual(json.loads(result.stdout)["schema"], "progress-metrics")
 
     def test_counts_rates_and_known_convergence(self) -> None:
         with tempfile.TemporaryDirectory(dir=Path.cwd() / "temp") as temporary:

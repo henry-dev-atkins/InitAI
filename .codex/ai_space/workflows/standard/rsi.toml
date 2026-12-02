@@ -1,7 +1,6 @@
 [workflow]
 id = "rsi"
 description = "Improve an artifact or process through bounded measured iteration"
-version = 1
 status = "standard"
 
 applicability = "Improve an artifact or process through bounded measured iteration"

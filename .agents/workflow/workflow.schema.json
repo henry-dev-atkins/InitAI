@@ -1,10 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AI workflow DSL v2",
+  "title": "AI workflow DSL",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "version",
     "name",
     "max_agents",
     "preflight",
@@ -13,10 +12,6 @@
     "nodes"
   ],
   "properties": {
-    "version": {
-      "type": "integer",
-      "const": 2
-    },
     "name": {
       "type": "string",
       "minLength": 1,

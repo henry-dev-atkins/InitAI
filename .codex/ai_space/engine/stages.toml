@@ -19,6 +19,14 @@ gate = false
 inputs = ["objective"]
 recommended_skills = ["research"]
 
+[stages.browse]
+output = "browser_report"
+effect = "read"
+gate = false
+inputs = ["objective"]
+recommended_skills = ["research"]
+capabilities = ["web"]
+
 [stages.diagnose]
 output = "diagnosis"
 effect = "read"

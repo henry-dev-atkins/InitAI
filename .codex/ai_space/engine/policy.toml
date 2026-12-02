@@ -1,5 +1,6 @@
 max_nodes = 100
 max_active_claims = 6
+web_agent = "browser"
 
 [profiles.fast]
 reasoning = "low"
@@ -39,3 +40,6 @@ principle-engineer = ["read", "write"]
 ml-researcher = ["read", "write"]
 validation-engineer = ["read", "write"]
 pattern-writer = ["read", "write"]
+
+[agent_capabilities]
+browser = ["web"]

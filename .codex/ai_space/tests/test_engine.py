@@ -2,6 +2,7 @@ import copy, json, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]; sys.path.insert(0,str(ROOT/'.codex/ai_space/engine')); sys.path.insert(0,str(ROOT/'.codex/ai_space/tools'))
 from core import Engine, Error
+from contracts import validate_artifact
 from visualise import render
 from learning import propose, curate, FIELDS
 
@@ -34,6 +35,37 @@ class TestEngine(unittest.TestCase):
         text=(self.root/registry['skills']['blueprint']['path']).read_text(encoding='utf-8')
         self.assertIn('sealed, implementation-ready plan', text)
         self.assertIn('plan-contradiction', text)
+
+    def test_browser_is_the_only_web_capable_agent(self):
+        registry=self.e.registry()
+        self.assertEqual(registry['agents']['browser']['capabilities'], ['web'])
+        self.assertTrue(all('web' not in agent.get('capabilities', []) for name, agent in registry['agents'].items() if name!='browser'))
+
+    def test_browse_stage_requires_browser_agent(self):
+        valid=self.graph(stage='browse', agent='browser')
+        self.e.compile(valid)
+        with self.assertRaises(Error):
+            self.e.compile(self.graph(stage='browse', agent='initai-researcher'))
+        with self.assertRaises(Error):
+            self.e.compile(self.graph(stage='research', agent='browser'))
+
+    def test_browser_artifact_rejects_urls_and_quotes(self):
+        schema=self.e.compile(self.graph(stage='browse', agent='browser'))['nodes']['a']['artifact_schema']
+        output={
+            'summary':'A rewritten summary.', 'findings':[],
+            'sources':[{'title':'Source title','publisher':'Publisher'}],
+            'quality_assessment':['Primary source with a clear method.'],
+            'uncertainties':[], 'confidence':'medium', 'refusal_or_redaction':'none'
+        }
+        evidence=[{'kind':'observation','detail':'Reviewed rewritten browser findings.'}]
+        validate_artifact('browse',schema,output,evidence,self.root,lambda ok,msg: self.assertTrue(ok,msg))
+        output['url']='https://example.test'
+        with self.assertRaises(AssertionError):
+            validate_artifact('browse',schema,output,evidence,self.root,lambda ok,msg: self.assertTrue(ok,msg))
+        output.pop('url')
+        output['summary']='The token: super-secret-value must not pass.'
+        with self.assertRaises(AssertionError):
+            validate_artifact('browse',schema,output,evidence,self.root,lambda ok,msg: self.assertTrue(ok,msg))
 
     def test_issue_15_and_16_requirement_phrase_coverage(self):
         math=(self.root/'.agents/skills/science/maths/design-math-problem/SKILL.md').read_text(encoding='utf-8')

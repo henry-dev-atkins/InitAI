@@ -130,8 +130,10 @@ class Engine:
             data=read(p); k=data.get('name',p.stem); ident(k)
             require(k not in agents,f'Duplicate agent: {k}')
             # Unknown imported personas default to read-only until explicitly authorised.
-            caps=self.policy.get('agent_effects',{}).get(k,['read']); require('write' not in caps or data.get('sandbox_mode')=='workspace-write',f'Write capability requires workspace-write persona: {k}')
-            agents[k]={'description':data.get('description',''),'path':p.relative_to(self.root).as_posix(),'effects':caps,'reasoning':data.get('model_reasoning_effort'),'model':data.get('model')}
+            caps=self.policy.get('agent_effects',{}).get(k,['read']); capabilities=self.policy.get('agent_capabilities',{}).get(k,[])
+            require('write' not in caps or data.get('sandbox_mode')=='workspace-write',f'Write capability requires workspace-write persona: {k}')
+            require('web' not in capabilities or k==self.policy.get('web_agent'),f'Web capability is restricted to the browser agent: {k}')
+            agents[k]={'description':data.get('description',''),'path':p.relative_to(self.root).as_posix(),'effects':caps,'capabilities':capabilities,'reasoning':data.get('model_reasoning_effort'),'model':data.get('model')}
         return {'stages':self.stages,'skills':skills,'agents':agents}
     def library(self):
         found={}
@@ -178,6 +180,11 @@ class Engine:
             require(isinstance(skills,list) and skills and len(set(skills))==len(skills) and all(k in reg['skills'] for k in skills),f'{n}: unknown, missing or duplicate skills'); require(any(s in reg['skills'][k]['supports'] for k in skills) or x.get('allow_untyped_skills') is True,f'{n}: no registered skill supports {s}; review contracts or explicitly allow untyped skills')
             agent=x.get('agent','self'); mode=x.get('executor','local' if agent=='self' else 'delegated'); require(agent in reg['agents'] and ((agent=='self' and mode=='local') or (agent!='self' and mode=='delegated')),f'{n}: invalid agent/executor')
             require(contract['effect'] in reg['agents'][agent]['effects'],f'{n}: agent lacks {contract["effect"]} capability')
+            required_capabilities=contract.get('capabilities',[])
+            require(all(capability in reg['agents'][agent].get('capabilities',[]) for capability in required_capabilities),f'{n}: agent lacks required capability {required_capabilities}')
+            if required_capabilities:
+                require(agent==self.policy.get('web_agent'),f'{n}: web capability is restricted to the browser agent')
+            require(agent!=self.policy.get('web_agent') or s=='browse',f'{n}: browser agent may only run the browse stage')
             r=x.get('read',['.']); wr=x.get('write',['$write_scope'] if contract['effect']=='write' else []); require(isinstance(r,list) and isinstance(wr,list),f'{n}: invalid scopes'); require(contract['effect']=='write' or not wr,f'{n}: read stage cannot write'); require(contract['effect']!='write' or wr,f'{n}: write stage needs scope')
             ind=x.get('independent_of',[]); require(isinstance(ind,list) and all(i in raw for i in ind),f'{n}: bad independence reference')
             expected=contract.get('inputs',['objective']); require(set(expected)<=set(bind),f'{n}: missing stage inputs {set(expected)-set(bind)}')

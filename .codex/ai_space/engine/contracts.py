@@ -1,12 +1,21 @@
 """Mechanical artifact checks, not a proof that reported observations are true."""
 from pathlib import Path
 import math
+import re
 
 ACHIEVED = {'achieved', 'complete', 'answered', 'not_applicable'}
 OUTCOMES = ACHIEVED | {'partial', 'inconclusive', 'blocked', 'failed'}
 
 def text(value):
     return isinstance(value, str) and bool(value.strip())
+
+SENSITIVE_OUTPUT = re.compile(r'(?i)(?:-----BEGIN [A-Z ]+ PRIVATE KEY-----|\b(?:sk|ghp|github_pat|xox[baprs])-[-_A-Za-z0-9]{12,}|\bAKIA[0-9A-Z]{16}\b|\bBearer\s+[A-Za-z0-9._~-]{12,}|\b(?:password|passwd|secret|token)\s*[:=]\s*\S+)')
+
+def contains_sensitive_output(value):
+    if isinstance(value, str): return bool(SENSITIVE_OUTPUT.search(value))
+    if isinstance(value, dict): return any(contains_sensitive_output(k) or contains_sensitive_output(v) for k,v in value.items())
+    if isinstance(value, list): return any(contains_sensitive_output(item) for item in value)
+    return False
 
 BRANCH_OUTCOMES = {
     'reproduce': {'reproduced', 'not_reproduced', 'expected_behaviour'},
@@ -37,6 +46,13 @@ def validate_artifact(stage, schema, output, evidence, root, require):
             require(isinstance(value,list) and value and all(isinstance(c,dict) and text(c.get('id')) and c.get('status') in ('pass','fail','unverified','not_applicable') and isinstance(c.get('evidence_refs'),list) and all(text(r) for r in c['evidence_refs']) for c in value),'Gate criteria require id, status and evidence_refs')
         else: require(False,f'Unknown artifact field type {kind}')
     require(isinstance(evidence,list) and evidence, 'Concrete evidence required')
+    if stage=='browse':
+        forbidden={'quote','quotes','quotation','quotations','excerpt','excerpts','verbatim','raw_text','raw_texts','url','urls','locator'}
+        require(not forbidden & set(output), 'Browser reports must contain rewritten content without quotations, raw text or URLs')
+        require(not contains_sensitive_output(output), 'Browser reports must not contain credentials, tokens or secret material')
+        require(all(isinstance(source,dict) and text(source.get('title')) and text(source.get('publisher')) and 'url' not in source and 'quote' not in source and 'verbatim' not in source for source in output['sources']), 'Browser sources require title and publisher without URLs or copied text')
+        require(output['refusal_or_redaction'] in ('none','refused','redacted'), 'Browser refusal_or_redaction must be none, refused or redacted')
+        require(all(isinstance(item,str) and text(item) for item in output['quality_assessment']), 'Browser quality assessments must be text')
     for item in evidence:
         require(isinstance(item,dict) and item.get('kind') in ('observation','command','file','source') and text(item.get('detail')) and len(item['detail'].strip())>=12,'Evidence requires kind and concrete detail')
         if item['kind']=='command':

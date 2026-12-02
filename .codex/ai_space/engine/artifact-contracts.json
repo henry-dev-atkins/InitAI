@@ -11,6 +11,15 @@
     "findings": "list",
     "limitations": "list"
   },
+  "browse": {
+    "summary": "text",
+    "findings": "list",
+    "sources": "list",
+    "quality_assessment": "list",
+    "uncertainties": "list",
+    "confidence": "text",
+    "refusal_or_redaction": "text"
+  },
   "diagnose": {
     "conclusion": "text",
     "hypotheses": "list",

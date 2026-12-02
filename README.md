@@ -218,6 +218,7 @@ flowchart TB
 - `.codex/ai_space/engine/` contains the generic compiler, runner, and contracts.
 - `.codex/ai_space/workflows/` contains standard, project, and discovered graphs.
 - `.codex/agents/` contains agent definitions used by the workflows.
+- `.codex/agents/browser.toml` is the sole web-capable agent. Online research must pass through the typed `browse` stage.
 - `.codex/ai_space/sessions/` contains durable workflow evidence and handovers.
 
 ## Safety and authority

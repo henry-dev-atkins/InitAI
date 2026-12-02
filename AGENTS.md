@@ -10,6 +10,7 @@ The human chooses the objective and may choose the workflow. Otherwise select th
 - Skills are independently callable by any agent or workflow. Supply their inputs and authorised scope, apply their method, and return their result to the caller. Workflow-specific sections apply only when that contract is selected. Skills do not choose subsequent stages or expand authority.
 - Multiple graph runs may share a project. Use the runner for claims, pause/resume and workflow switching. Drain active claims before revising a graph. Use selective revalidation when resuming; invalidate evidence after material external changes.
 
+
 # Global rules
 
 - No sycophancy.

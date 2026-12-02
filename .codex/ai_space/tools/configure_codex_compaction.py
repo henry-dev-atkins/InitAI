@@ -229,13 +229,13 @@ def uninstall(args: argparse.Namespace) -> None:
     generated = home / "initai" / "compaction" / "dispatcher.md"
     if not args.apply:
         print(f"DRY RUN: would update {path}")
-        print(f"DRY RUN: would move {generated} to the InitAI compaction archive")
+        print(f"DRY RUN: would queue {generated} for human disposal in the InitAI compaction folder")
         return
     atomic_write(path, updated)
     if generated.is_file():
-        archive = generated.parent / "archive"
-        archive.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(generated), str(archive / "dispatcher.md"))
+        pending_human_disposal = generated.parent / "pending-human-disposal"
+        pending_human_disposal.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(generated), str(pending_human_disposal / "dispatcher.md"))
     print(f"uninstalled={path}")
 
 

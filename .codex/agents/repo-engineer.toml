@@ -20,7 +20,7 @@ Primary responsibilities:
 - implement the assigned repository/config/dependency outcome
 - justify dependency changes through the accepted plan
 - keep temporary files inside temp/
-- follow archive/no-destructive-delete rules
+- follow pending-human-disposal/no-destructive-delete rules
 - avoid machine-specific paths and silent behaviour changes
 
 Implementation is deliberately flexible. Use any relevant supporting skill that helps execute the accepted plan. Examples include $adversarial-review, $implementation-desk-check, $vertical-slicing, $test-driven-development and $comprehensive-testing.

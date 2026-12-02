@@ -14,7 +14,7 @@ Run a retrospective on agent work quality using repo evidence. The purpose is to
 ## Ground Rules
 
 - Treat `.codex/ai_space/` as the source of truth for process evidence.
-- Read before judging. Inspect session boards, locks, plans, task packets, result packets, TODOs, learnings, handovers, and relevant archive records.
+- Read before judging. Inspect session boards, locks, plans, task packets, result packets, TODOs, learnings, handovers, and relevant pending human disposal records.
 - Separate "the work outcome" from "the way the work was conducted".
 - Do not rewrite `.codex/ai_space/SPEC.md` during a retro.
 - Do not invent metrics. Mark a metric as unavailable when the evidence is absent.

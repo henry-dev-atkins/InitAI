@@ -78,6 +78,6 @@ prefix_rule(
 prefix_rule(
     pattern = ["Remove-Item"],
     decision = "forbidden",
-    justification = "Move unwanted files into an archive folder instead of deleting them.",
+    justification = "Queue unwanted files for human disposal instead of deleting them.",
     match = ["Remove-Item file.txt", "Remove-Item -Recurse ."],
 )

@@ -14,7 +14,7 @@ Inspect active names and nearby text, including functions, tests, files,
 directories, classes, variables, fields, configuration keys, comments,
 docstrings, and public APIs. Report one exact element per finding.
 
-Ignore generated, archived, migration, fixture, and session paths by default.
+Ignore generated, queued for human disposal, migration, fixture, and session paths by default.
 Review one of those paths only when the caller explicitly names it as the
 intended scope.
 

@@ -17,7 +17,7 @@ authoritative_sources:
   - .codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/workstream_register.md
   - .codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/contract_register.json
   - .codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/locks.md
-archived_paths:
+queued_for_human_disposal_paths:
   - {path-or-none}
 omitted_or_unread:
   - {path-or-none}

@@ -14,7 +14,7 @@ Review lenses may include:
 - defensibility and implementation laziness;
 - Work Type/capability-progress claims;
 - minimality, maintainability and convergence;
-- archived material is historical recovery evidence only and must not participate in active imports, execution, configuration or product behaviour.
+- queued for human disposal material is historical recovery evidence only and must not participate in active imports, execution, configuration or product behaviour.
 
 Output only evidence-backed misalignments. Do not plan fixes or choose workstreams.
 

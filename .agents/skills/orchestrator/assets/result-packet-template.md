@@ -20,7 +20,7 @@ unexpected_discoveries:
   - {fact-or-none}
 permission_failure: {exact failed operation or none}
 temporary_files:
-  - {created-and-removed/archived-or-none}
+  - {created-and-removed/queued-for-human-disposal-or-none}
 summary: {concise factual result}
 ```
 

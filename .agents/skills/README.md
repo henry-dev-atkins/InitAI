@@ -57,7 +57,7 @@ All skills are callable directly or by a generic graph. The spec-convergence gra
 - `$learn`: Record durable lessons and unresolved follow-up work.
 - `$retro`: Review process quality, progress rate, efficiency, and orchestration behaviour.
 - `$progress-report`: Write a quantitative report for one orchestration session.
-- `$maintain-declutter`: Audit repository files for commit, archive, move, or human-review decisions.
+- `$maintain-declutter`: Audit repository files for commit, pending human disposal, move, or human-review decisions.
 - `$thorough-removal`: Remove obsolete repository paths and their orphaned consequences.
 - `$maintain-despaghettify`: Review tangled structure, coupling, and dependency spread.
 - `$maintain-elegance`: Review repository-wide simplicity, coherence, and capability fit.

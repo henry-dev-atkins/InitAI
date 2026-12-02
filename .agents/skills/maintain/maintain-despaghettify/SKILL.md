@@ -27,7 +27,7 @@ When a plan or implementation reviewer invokes this skill, return only the bound
 ## Untangling Rules
 
 - Prefer the smallest repo change that restores clear ownership.
-- Prefer removing duplication from the active implementation by replacing it with one direct path; archive superseded files when file removal is required, and do not preserve legacy alternatives in active behaviour.
+- Prefer removing duplication from the active implementation by replacing it with one direct path; pending human disposal superseded files when file removal is required, and do not preserve legacy alternatives in active behaviour.
 - Prefer simple module boundaries over broad frameworks.
 - Do not recommend a large restructure when a narrow move, rename, or simplification would solve the problem.
 - Raise a blocker if the current structure makes the core capability difficult to implement, validate, or review.

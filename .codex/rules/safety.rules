@@ -1,7 +1,7 @@
 prefix_rule(
     pattern = ["rm"],
     decision = "forbidden",
-    justification = "Never delete files. Move unwanted files into archive/ instead.",
+    justification = "Never delete files. Move unwanted files into pending-human-disposal/ instead.",
     match = [
         "rm file.py",
         "rm -rf outputs/",
@@ -21,7 +21,7 @@ prefix_rule(
 prefix_rule(
     pattern = ["rmdir"],
     decision = "forbidden",
-    justification = "Never delete folders. Move unwanted folders into archive/ instead.",
+    justification = "Never delete folders. Move unwanted folders into pending-human-disposal/ instead.",
     match = [
         "rmdir old_folder",
     ],
@@ -57,7 +57,7 @@ prefix_rule(
 prefix_rule(
     pattern = ["git", "clean"],
     decision = "forbidden",
-    justification = "Do not delete untracked files. Inspect and archive clutter instead.",
+    justification = "Do not delete untracked files. Inspect and queue clutter for human disposal instead.",
     match = [
         "git clean -fd",
         "git clean -xdf",

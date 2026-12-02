@@ -5,7 +5,7 @@ description: Consolidate .codex/ai_space session clutter without deleting durabl
 
 ## Invocation boundary
 
-For graph runs, keep the engine state and all referenced artifacts intact. Archive only unreferenced notes when authorised. The list below describes specialised convergence session files.
+For graph runs, keep the engine state and all referenced artifacts intact. Pending Human Disposal only unreferenced notes when authorised. The list below describes specialised convergence session files.
 
 # [SESSION.CLEAN]
 
@@ -19,6 +19,6 @@ Keep active:
 - unresolved blockers;
 - useful TODOs and learnings.
 
-Move superseded control files to `.codex/ai_space/archive/`. Move removed product material to repository-root `archive/`.
+Move superseded control files to `.codex/ai_space/pending-human-disposal/`. Move removed product material to repository-root `pending-human-disposal/`.
 
 Do not edit `.codex/ai_space/SPEC.md`. Do not delete durable project history merely to make the folder look tidy.

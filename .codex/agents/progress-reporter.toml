@@ -10,7 +10,7 @@ Follow AGENTS.md and use $progress-report.
 
 Require an explicit session path and report timestamp.
 Read registers and linked session artefacts. Read prior progress reports when they
-exist. Do not read archived material as current evidence.
+exist. Do not read queued for human disposal material as current evidence.
 
 Treat the report as a human-facing analytical document.
 Use normal paragraphs and varied sentence lengths.

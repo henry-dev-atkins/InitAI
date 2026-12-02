@@ -588,7 +588,7 @@ Evidence: Reachable command. Conclusion: Y.
 
 
     def test_standard_command_policy_and_obsolete_helpers(self) -> None:
-        """Required command forms remain explicit and obsolete helpers are archived."""
+        """Required command forms remain explicit and obsolete helpers are queued for human disposal."""
         rules = (ROOT / ".codex/rules/dev-checks.rules").read_text(encoding="utf-8")
         commit_rules = (ROOT / ".codex/rules/orchestrator-final-commit.rules").read_text(encoding="utf-8")
         self.assertIn('"uv sync"', rules)
@@ -598,12 +598,12 @@ Evidence: Reachable command. Conclusion: Y.
         self.assertNotIn('pattern = ["git", "commit"]',
                           (ROOT / ".codex/rules/team-orchestration.rules").read_text(encoding="utf-8"))
         active_scripts = list((ROOT / ".agents/skills/orchestrator/scripts").glob("*.py"))
-        archived_scripts = list((ROOT / ".codex/ai_space/archive/superseded/skills-orchestrator/scripts").glob("*.py"))
-        if not archived_scripts:
-            self.skipTest("Historical archive scripts were not included in the source snapshot")
-        self.assertEqual(len(archived_scripts), 2)
+        queued_scripts = list((ROOT / ".codex/ai_space/pending-human-disposal/superseded/skills-orchestrator/scripts").glob("*.py"))
+        if not queued_scripts:
+            self.skipTest("Historical queued scripts were not included in the source snapshot")
+        self.assertEqual(len(queued_scripts), 2)
         self.assertTrue(
-            {path.name for path in archived_scripts}.isdisjoint({path.name for path in active_scripts})
+            {path.name for path in queued_scripts}.isdisjoint({path.name for path in active_scripts})
         )
 
 

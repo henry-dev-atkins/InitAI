@@ -4,9 +4,9 @@
   "commands": [
     {
       "id": "CMD001",
-      "argv": ["python", ".agents/skills/orchestrator/scripts/validate_archive_isolation.py", "--repo-root", "."],
+      "argv": ["python", ".agents/skills/orchestrator/scripts/validate_pending_human_disposal_isolation.py", "--repo-root", "."],
       "cwd": ".",
-      "purpose": "prove archived material is outside active behaviour",
+      "purpose": "prove material queued for human disposal is outside active behaviour",
       "phase": "final-validation",
       "expected_status": "pass",
       "timeout_seconds": 300,
@@ -14,7 +14,7 @@
       "finding_ids": [],
       "artefact_paths": [],
       "temp_root": "temp/global-validation",
-      "requires_existing_paths": [".agents/skills/orchestrator/scripts/validate_archive_isolation.py"]
+      "requires_existing_paths": [".agents/skills/orchestrator/scripts/validate_pending_human_disposal_isolation.py"]
     }
   ]
 }

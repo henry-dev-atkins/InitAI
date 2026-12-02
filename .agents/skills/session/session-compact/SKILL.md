@@ -17,6 +17,6 @@ Keep:
 - implementation reviews;
 - unresolved blockers and reusable learnings.
 
-Move superseded control notes to `.codex/ai_space/archive/`. Do not alter `.codex/ai_space/SPEC.md` or product source.
+Move superseded control notes to `.codex/ai_space/pending-human-disposal/`. Do not alter `.codex/ai_space/SPEC.md` or product source.
 
 The compacted state must still make the next operation in the simple orchestrator loop obvious.

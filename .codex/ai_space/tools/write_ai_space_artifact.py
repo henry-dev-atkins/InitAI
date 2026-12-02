@@ -18,7 +18,6 @@ ALLOWED_EXACT = {
 ALLOWED_PREFIXES = (
     ".codex/ai_space/sessions/",
     ".codex/ai_space/handovers/",
-    ".codex/ai_space/archive/",
 )
 
 

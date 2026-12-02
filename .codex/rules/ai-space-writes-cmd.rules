@@ -1,7 +1,7 @@
 prefix_rule(
     pattern = ["./.codex/ai_space/tools/write_ai_space_artifact.cmd"],
     decision = "allow",
-    justification = "Repo-local .codex/ai_space orchestration writer wrapper with internal path checks for sessions, handovers, archives, current state, and TODO only; learning promotion uses the separate human-authorised curator.",
+    justification = "Repo-local .codex/ai_space orchestration writer wrapper with internal path checks for sessions, handovers, pending human disposal folders, current state, and TODO only; learning promotion uses the separate human-authorised curator.",
     match = [
         "./.codex/ai_space/tools/write_ai_space_artifact.cmd -Path .codex/ai_space/sessions/session__YYYYMMDD_HHMMSS/session_board.md -Mode create -ContentBase64 SGVsbG8=",
         "./.codex/ai_space/tools/write_ai_space_artifact.cmd -Path .codex/ai_space/handovers/session__YYYYMMDD_HHMMSS__session_end.md -Mode create -ContentBase64 SGVsbG8=",

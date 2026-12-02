@@ -16,7 +16,7 @@ coherent after the requested removal.
 4. Simplify interfaces, types, routes, configuration, and tests that supported it.
 5. Check the active repository for remaining references and dead paths.
 
-Search across product and workflow terms. Include specs, findings, workstreams, plans, evidence, sessions, handovers, archives, skills, agents, configuration, routes, contracts, fixtures, scripts, outputs, APIs, dependencies, tests, assets, state, callbacks, selectors, feature flags, and documentation.
+Search across product and workflow terms. Include specs, findings, workstreams, plans, evidence, sessions, handovers, pending human disposal folders, skills, agents, configuration, routes, contracts, fixtures, scripts, outputs, APIs, dependencies, tests, assets, state, callbacks, selectors, feature flags, and documentation.
 
 ## Hunt for orphans
 
@@ -44,7 +44,7 @@ Do not leave shims, adapters, no-op wrappers, empty extension points, reserved p
 ## Repository rules
 
 Never permanently delete files or directories.
-Move 'deleted' files to `.codex/ai_space/archive/` only when an accepted plan explicitly authorises the move.
+Move 'deleted' files to `.codex/ai_space/pending-human-disposal/` only when an accepted plan explicitly authorises the move.
 
 Never run recursive deletion or switch to another deletion command after a failure.
 

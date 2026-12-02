@@ -188,7 +188,7 @@ def diff(args: argparse.Namespace, repo: Path) -> int:
     return 0 if report["status"] == "PASS" else 1
 
 
-def archive_destination(root: Path, relative: str) -> Path:
+def pending_human_disposal_destination(root: Path, relative: str) -> Path:
     destination = root / relative
     if not destination.exists():
         return destination
@@ -196,28 +196,33 @@ def archive_destination(root: Path, relative: str) -> Path:
     return destination.with_name(destination.name + "__" + suffix)
 
 
+def queue_for_human_disposal(source: Path, destination: Path) -> None:
+    """Move a path out of active scope without destroying it."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(source), str(destination))
+
+
 def restore(args: argparse.Namespace, repo: Path) -> int:
     snapshot_dir = repo_path(repo, str(args.snapshot_dir))
-    archive_root = repo_path(repo, str(args.archive_root))
-    archive_relative = archive_root.relative_to(repo).as_posix()
-    if not archive_relative.startswith(".codex/ai_space/archive/rejected/"):
-        return fail(["rejected implementation archive must be under .codex/ai_space/archive/rejected/"])
+    pending_human_disposal_root = repo_path(repo, str(args.pending_human_disposal_root))
+    pending_human_disposal_relative = pending_human_disposal_root.relative_to(repo).as_posix()
+    if not pending_human_disposal_relative.startswith(".codex/ai_space/pending-human-disposal/rejected/"):
+        return fail(["rejected implementation material must be queued under .codex/ai_space/pending-human-disposal/rejected/"])
     try:
         snapshot = load_snapshot(snapshot_dir)
     except (OSError, ValueError) as exc:
         return fail([str(exc)])
 
-    archive_root.mkdir(parents=True, exist_ok=True)
-    archived: list[str] = []
+    pending_human_disposal_root.mkdir(parents=True, exist_ok=True)
+    queued_for_human_disposal: list[str] = []
     restored: list[str] = []
     for entry in snapshot["scope_entries"]:
         relative = entry["scope"]
         current = repo_path(repo, relative)
         if current.exists() or current.is_symlink():
-            destination = archive_destination(archive_root, relative)
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(current), str(destination))
-            archived.append(destination.relative_to(repo).as_posix())
+            destination = pending_human_disposal_destination(pending_human_disposal_root, relative)
+            queue_for_human_disposal(current, destination)
+            queued_for_human_disposal.append(destination.relative_to(repo).as_posix())
         if entry["kind"] != "missing":
             source = snapshot_dir / entry["snapshot_path"]
             current.parent.mkdir(parents=True, exist_ok=True)
@@ -241,7 +246,7 @@ def restore(args: argparse.Namespace, repo: Path) -> int:
         "workstream_id": snapshot["workstream_id"],
         "plan_id": snapshot["plan_id"],
         "restored_at": utc_now(),
-        "archived_rejected_paths": archived,
+        "queued_for_human_disposal_paths": queued_for_human_disposal,
         "restored_scopes": restored,
         "tree_hash_after_restore": repository_tree_hash(repo),
         "restoration_errors": restoration_errors,
@@ -321,7 +326,7 @@ def main() -> int:
 
     restore_parser = subparsers.add_parser("restore")
     restore_parser.add_argument("--snapshot-dir", type=Path, required=True)
-    restore_parser.add_argument("--archive-root", type=Path, required=True)
+    restore_parser.add_argument("--pending-human-disposal-root", type=Path, required=True)
     restore_parser.add_argument("--output", type=Path)
 
     accept_parser = subparsers.add_parser("accept")

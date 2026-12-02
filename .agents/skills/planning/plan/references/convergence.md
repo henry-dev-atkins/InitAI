@@ -99,7 +99,7 @@ State the intended end state, required changes, proof, and protected invariants.
 Omit history and external migration detail unless the authority requires them.
 
 When a change removes a concept, trace its dependants until the active repository has no orphaned path that exists only because of the removed concept.
-Use the repository archive rules when a durable file must leave the active tree.
+Use the repository pending human disposal rules when a durable file must leave the active tree.
 
 Split work at durable boundaries. 
 Front-load discovery when the repository is unclear.

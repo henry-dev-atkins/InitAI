@@ -22,7 +22,7 @@ class FindDevArtifactsContractTests(unittest.TestCase):
             "exactly the scope supplied by the caller",
             "wider\nrepository context",
             "one exact element per finding",
-            "Ignore generated, archived, migration, fixture, and session paths",
+            "Ignore generated, queued for human disposal, migration, fixture, and session paths",
             "Do not edit files",
             "create workflow phases",
         ):

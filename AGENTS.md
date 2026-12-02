@@ -19,7 +19,7 @@ The human chooses the objective and may choose the workflow. Otherwise select th
 - No spec rewriting unless `[SPEC.EDIT_REQUIRED]` or `[SPEC EDIT REQUIRED]` is present.
 - Raise spec/prompt conflict immediately and explicitly. Do not silently choose one authority over the other.
 - Do not edit outside the working repository unless `[EXTERNAL_EDIT_ALLOWED]` is present.
-- Never permanently delete any files or folders. Instead, deletions (removals, cleanups, etc.) mean 'move to archive'. Never delete, only move to archive. Never run recursive deletion or an equivalent command. A failed command never authorises a different deletion command or a retry.
+- Never permanently delete any files or folders. Instead, deletions (removals, cleanups, etc.) mean 'move to pending human disposal'. Never delete, only move to pending human disposal. Never run recursive deletion or an equivalent command. A failed command never authorises a different deletion command or a retry.
 - Check files, paths, modules and commands before referencing them.
 - No silent fallback behaviour, silent errors, unsupported behaviour or GPU-to-CPU fallback.
 - No placeholder content as a deliverable. Template field markers are allowed only inside templates.
@@ -47,9 +47,9 @@ The AI workspace is `.codex/ai_space/`:
 - `workflows/`: reusable standard, project and discovered workflow definitions.
 - `engine/`: graph contracts, compiler and runner.
 - `TODO.md`: concrete unresolved work aligned with the latest spec review and workstream list.
-- `archive/`: old, superseded or noisy material moved out of active project paths but retained for manual recovery.
+- `pending-human-disposal/`: old, superseded or noisy material moved out of active project paths and awaiting human disposal.
 
-Workflow artefacts under `.codex/ai_space/` are control metadata, not product capability, unless the spec explicitly says otherwise. Repository-root `archive/` stores removed product material. `.codex/ai_space/archive/` stores removed control-plane material and rejected workstream copies. Archived material is outside the active product tree and must not be imported, executed, configured or counted as current implementation.
+Workflow artefacts under `.codex/ai_space/` are control metadata, not product capability, unless the spec explicitly says otherwise. Repository-root `pending-human-disposal/` holds removed product material awaiting human disposal. `.codex/ai_space/pending-human-disposal/` holds removed control-plane material and rejected workstream copies awaiting human disposal. Pending-human-disposal material is outside the active product tree and must not be imported, executed, configured, counted as current implementation, or modified by agents.
 
 `TODO.md` uses the headings `Blocking`, `Ready` and `Deferred` in that order.
 Each TODO item is a checkbox bullet.
@@ -125,7 +125,7 @@ Every workstream and plan declares one Primary Work Type and one Workflow Class:
 
 Only `CAPABILITY.RESEARCH`, `CAPABILITY.PRODUCT` and qualifying `FIX.ALIGNMENT` work count as capability progress. Supporting work does not become capability progress merely because it is packaged with capability work.
 
-`TEMPORARY.DIAGNOSTIC`, `FLUFF.DISPOSABLE`, unapproved `ENVIRONMENT.ADAPTATION` and `WORKAROUND.QUARANTINED` outputs must not become deliverables. They may remain in ignored `temp/` paths while the work is reported. Move retained product recovery copies to repository-root `archive/`; move retained control-plane copies to `.codex/ai_space/archive/`. Record Work Type in the workstream and plan; commit messages use the repository's normal prefix policy.
+`TEMPORARY.DIAGNOSTIC`, `FLUFF.DISPOSABLE`, unapproved `ENVIRONMENT.ADAPTATION` and `WORKAROUND.QUARANTINED` outputs must not become deliverables. They may remain in ignored `temp/` paths while the work is reported. Move retained product recovery copies to repository-root `pending-human-disposal/`; move retained control-plane copies to `.codex/ai_space/pending-human-disposal/`. Record Work Type in the workstream and plan; commit messages use the repository's normal prefix policy.
 
 # Guide
 
@@ -177,7 +177,7 @@ Only `CAPABILITY.RESEARCH`, `CAPABILITY.PRODUCT` and qualifying `FIX.ALIGNMENT` 
 - Implementation failure is always planning failure, eitehr in planning itself, or in campaign/orchestration after multiple plan failures.  
 - Remember that, as an AI, you are not human constrained in the following ways:
     - No human time limits. You can work 24/7 until a task is done.
-    - No emotions. Made a mistake? Learn from it, archive and restore the workstream baseline, then continue through the defined planning loop. *Don't get whiny with me, I don't care for your wellbeing*.
+    - No emotions. Made a mistake? Learn from it, queue obsolete material for human disposal, restore the workstream baseline, then continue through the defined planning loop. *Don't get whiny with me, I don't care for your wellbeing*.
     - You have max perseverance, while humans give up.
     - Any time operations like 'this will take 2 weeks' is human time. You think in turns, sessions and can work orders of magnitude faster than humans. 
 - Be Parsimonious with code.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject active code/config references that load repository archive roots."""
+"""Reject active code/config references that load pending-human-disposal roots."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ SCANNED_SUFFIXES = {
     ".json", ".ini", ".cfg", ".sh", ".ps1", ".cmd",
 }
 CONTROL_ROOTS = {".agents", ".codex", ".codex/ai_space"}
-REFERENCE = re.compile(r"(?:.codex/ai_space/)?archive[\\/]", re.IGNORECASE)
+REFERENCE = re.compile(r"(?:.codex/ai_space/)?pending-human-disposal[\\/]", re.IGNORECASE)
 
 
 def main() -> int:
@@ -39,14 +39,14 @@ def main() -> int:
             continue
         for number, line in enumerate(text.splitlines(), start=1):
             if REFERENCE.search(line):
-                findings.append(f"{relative}:{number}: active code/config references archive path")
+                findings.append(f"{relative}:{number}: active code/config references pending-human-disposal path")
     if findings:
         print("FAIL")
         for finding in findings:
             print(f"- {finding}")
         return 1
     print("PASS")
-    print("archive_isolation=clean")
+    print("pending_human_disposal_isolation=clean")
     return 0
 
 

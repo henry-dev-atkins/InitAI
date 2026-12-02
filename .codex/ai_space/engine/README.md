@@ -128,7 +128,7 @@ The named node must be a downstream `test` or `validate` stage; its result `chec
 
 `run next` returns `wait` if another claim holds resources and `blocked` for no executable work instead of an empty collection loop. A completed assessment with outcome `blocked` becomes a resumable blocked node. `when` validates its requested outcome against the source stage's declared outcomes.
 
-Claim-local scratch is hashed at acceptance. Mutation of accepted scratch is detected on later claim/completion and stops execution; keep historical scratch until the run is archived. File evidence may refer to own scratch or accepted ancestors, not an active sibling's scratch. This does **not** enforce isolation of concurrent live workers or attribute their writes; use the platform's actual sandbox/isolated checkout for this.
+Claim-local scratch is hashed at acceptance. Mutation of accepted scratch is detected on later claim/completion and stops execution; keep historical scratch until the run is queued for human disposal. File evidence may refer to own scratch or accepted ancestors, not an active sibling's scratch. This does **not** enforce isolation of concurrent live workers or attribute their writes; use the platform's actual sandbox/isolated checkout for this.
 
 `workflow conflicts spec-write --write-scope .codex/ai_space/SPEC.md --spec-edit-authorised` supports the same explicit authority flag as `run start`; it does not grant authority itself.
 

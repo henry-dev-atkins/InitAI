@@ -16,6 +16,7 @@ Rules:
 - Use temporary diagnostics under `temp/` and archive/remove them before closure. When a workflow claim supplies `scratch_path`, use that isolated path instead and return relevant evidence to the caller.
 - We are experimentally driven, not speculative.
 - Consider high level, medium level and low level causes.
+- For repeated failures or a previously investigated symptom, inspect relevant Git history (`git log -- PATH`, `git show COMMIT`, `git log -S TERM -- PATH`) and prior learnings before proposing a hypothesis. Record what was tried, why it failed and what differs now. If history is absent, say so.
 - Output may be diagnosis-only, but must not be reported as a fix or closure.
 - If diagnosis identifies durable work, classify it with `[WORK_TYPE]` before implementation.
 

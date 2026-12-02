@@ -1,0 +1,3 @@
+# Domain checks
+
+Apply only relevant checks. Complexity: input representation, uniformity, randomized/deterministic assumptions, asymptotic constants and parameter order. Algebra: field/characteristic, zero divisors, singular cases, closure and equivalences. Analysis: convergence mode, measurability, limit interchange, integrability, domain and boundary. Probability: distribution, dependence, conditioning, null events and quantifier scope. Geometry/topology: ambient space, regularity, orientation, connectedness and degenerate objects. Discrete/combinatorial: finite versus infinite, indexing, multiplicity, empty cases and extremal examples. Numerical work: precision, independent reference, tolerances, reproducibility; finite samples do not prove a universal proposition.

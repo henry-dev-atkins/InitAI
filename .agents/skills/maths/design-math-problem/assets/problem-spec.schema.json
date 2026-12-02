@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "problem_id",
+    "mode",
+    "formal_statement",
+    "definitions",
+    "assumptions",
+    "quantifiers",
+    "acceptance",
+    "obligations",
+    "near_misses",
+    "approaches",
+    "constraints",
+    "sources"
+  ],
+  "properties": {
+    "definitions": {
+      "type": "array"
+    },
+    "assumptions": {
+      "type": "array"
+    },
+    "quantifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "variable",
+          "quantifier",
+          "depends_on",
+          "forbidden_dependencies"
+        ],
+        "properties": {
+          "variable": {
+            "type": "string"
+          },
+          "quantifier": {
+            "type": "string"
+          },
+          "depends_on": {
+            "type": "array"
+          },
+          "forbidden_dependencies": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "acceptance": {
+      "type": "array"
+    },
+    "obligations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "depends_on",
+          "verification",
+          "failure_modes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verification": {
+            "type": "string"
+          },
+          "failure_modes": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "near_misses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "reason",
+          "obligations"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "obligations": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "approaches": {
+      "type": "array"
+    },
+    "constraints": {
+      "type": "array"
+    },
+    "sources": {
+      "type": "array"
+    },
+    "problem_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "enum": [
+        "resolve",
+        "prove",
+        "refute",
+        "improve",
+        "reconstruct",
+        "explore"
+      ]
+    },
+    "formal_statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lineage": {
+      "type": "object",
+      "required": [
+        "parent_problem_id",
+        "parent_obligation_id",
+        "parent_spec_sha256",
+        "purpose"
+      ]
+    }
+  }
+}

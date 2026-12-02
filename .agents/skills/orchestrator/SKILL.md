@@ -1,42 +1,23 @@
 ---
 name: orchestrator
-description: Dispatch the checked spec-convergence workflow through .agents/workflow/run.py. Use to review spec conformance, collate and select workstreams, plan and independently review, implement and independently review, and repeat until fresh full conformance passes.
+description: Manage spec-convergence through the generic InitAI graph scheduler. Use to review spec conformance, collate and select workstreams, plan and independently review, implement and independently review, and repeat until fresh full conformance passes.
 ---
 
 ## Invocation boundary
 
-This skill is the specialised spec-convergence workflow executor. Any caller may invoke it with the explicit authority and session inputs required below. It is not the generic workflow selector. Use `$design-workflow` and `$run-workflow` for other tasks. Do not run concurrently with graph-engine work.
+Use the standard `spec-convergence` graph through `$run-workflow`. Require `.codex/ai_space/SPEC.md` or concrete explicit human requirements. Otherwise report BLOCKED. The orchestrator manages work; it does not implement project source while orchestration is active. Ordinary tasks use `$design-workflow`.
 
 # Orchestrator Procedure
 
-This skill guides the manager in `.codex/agents/orchestrator.toml`.
-
-`.codex/ai_space/SPEC.md` is the product authority. If it is absent, follow the explicit-prompt authority rule in `AGENTS.md`. The orchestrator is the control thread. Agents do bounded work and return evidence. The outer spec review decides whether the campaign is finished.
-
 Counterexample-guided convergence toward specification conformance: each evidence-backed misalignment from `$conformance` is a practical counterexample to the claim that the repository satisfies the specification.
 
-## Workflow authority
+1. Start `python initai.py run start spec-convergence --objective "..." --write-scope PATH` for authorised narrow product paths. Run the goal and independent full conformance stages. Do not invent authority.
+2. If findings remain, pause and drain. Use `$outcome-decomposition` and `$select-ready-work` to group independent durable outcomes and select useful work. Represent necessary work in the DAG: planning, independent plan review, implementation, independent implementation review, fresh full conformance. The plan must be accepted before writes; rejected plans or implementation return to planning. Parallel work needs disjoint scopes and resources.
+3. Use `run revise` with a complete revised definition and reason. Preserve valid work and frozen criteria. Add or reopen stages only where evidence warrants it. Use distinct actual worker IDs and `independent_of` for reviews; respect claim packets and scopes. Use `$run-workflow` for dispatch and results. Never edit runner state or pretend an agent ran.
+4. After writes, use a new independent full conformance stage depending on all writers and reviews. Return nonempty coverage and `full_conformance: true` only for an actual complete clean review with no findings. If issues remain, revise and continue until achieved or genuinely blocked. The terminal gate must cite evidence for all accepted criteria. Do not merely stop because a round ended.
+5. A prior specialised runner session must be drained before using the generic engine; its state is not interchangeable. The retained older runner is for compatibility pending migration verification only.
 
-Use `.agents/workflow/workflow.toml` for mechanical policy, `.agents/workflow/run.py` for checked transitions, and `.agents/workflow/results.schema.json` for typed handoffs. Read `.agents/workflow/README.md` for exact commands, packet examples and limitations. Do not maintain a second transition table or bypass a gate in prose.
-
-The DSL binds seven operations to existing roles and skills. It keeps the simple loop: full conformance review, workstream collation and selection, planning and independent review, implementation and independent review, then fresh full conformance. Supporting skills do not create phases.
-
-The runner owns saved mechanical state. The orchestrator alone chooses work within the permitted operations, launches agents, and submits their facts and verdicts. It does not implement project source code while orchestration is active. Workers do not edit runner state or choose future work.
-
-Use `$bulk-read` for bounded factual reads. Use `$pattern-write` only for one planned mechanical file change. These skills do not add workflow operations or replace independent review.
-
-## Dispatch
-
-1. Run `check` against the repository. Start an explicit session with `init`, using the concrete spec or saved explicit human authority. Keep that session path for every later command.
-2. Ask `next` for permitted tasks. It reports `READY`, `WAITING`, `BLOCKED` or `DONE`; an empty task list is not completion.
-3. Open an actual agent instance with `agent-open`. Reuse an idle agent or allocate a standby instance with explicit instructions to await dispatch without starting repository work. Obtain its actual instance ID, then reserve a returned task with `claim` using that ID. Role names are not instance identities. A failed claim leaves the instance idle.
-4. After a successful claim, check the returned task and role, then dispatch work to that same instance. Send its operation and skill, authority, current plan where present, result contract and assigned session paths. The task-packet template is a short human-readable brief; it does not replace the JSON contract.
-5. Read-only workers return exact plan/report/review content and result fields without editing files. Save their returned content and result JSON at the assigned session paths without changing their facts or verdicts. Write-capable workers save only files already permitted by their accepted scope and existing permissions; save any remaining session content they return. Submit `complete` with the original claim ID, same worker instance ID and result path. Saving returned content does not make you its author. Inspect failure output; never infer success from absent or malformed output.
-6. Mark the instance idle after `complete` or `release`. Use `agent-close` when the instance is no longer available. Ask `next` again. Follow the permitted operation after rejection or blocking. Stop only when the runner reports `DONE` after a fresh full conformance `PASS` with an explicit empty findings list.
-
-`next` is a view, not a reservation. Another task can reserve conflicting work before `claim`. A failed claim means no dispatch permission. Do not edit `state.json` to force progress.
-
-Persisting returned plans, reports and results uses your existing control-file authority; it does not permit project source edits. Ask the originating worker for missing content. Keep file contents separate from the result JSON so that its schema stays exact. The default `conformance-reviewer` routes `conformance` to `$conformance` and `plan_review` to `$plan-review`; always pass the task's operation explicitly.
+Use `$bulk-read` for bounded factual reads. Use `$pattern-write` only for one planned mechanical file change. Supporting skills do not replace independent review.
 
 ## Agent hierarchy
 

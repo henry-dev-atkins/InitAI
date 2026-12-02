@@ -1,6 +1,6 @@
 # Skill map
 
-All skills are callable directly or by a generic graph. The specialised spec-convergence loop has six core skills. `.agents/workflow/workflow.toml` owns mechanical workflow policy, and `.agents/workflow/run.py` checks transitions and saves session state. Skills guide judgement inside those operations. Every other installed skill is an optional bounded tool. Optional skills do not create workflow phases or own future-work decisions.
+All skills are callable directly or by a generic graph. The spec-convergence graph uses the same generic scheduler as other workflows. The older runner is retained for migration verification only. Skills guide judgement inside those operations. Every other installed skill is an optional bounded tool. Optional skills do not create workflow phases or own future-work decisions.
 
 ## Core loop
 

@@ -7,7 +7,7 @@ description: Resolve repository workflow, agent and skill terms using the accept
 
 Use this skill when a workflow, agent, plan or skill term is unclear.
 Use the term defined here in plans, reviews and handovers.
-The active `AGENTS.md` and project specification remain authoritative.
+The active `AGENTS.md` and project specification remain authoritative. Read the project vocabulary in `.codex/ai_space/PROJECT_CONTEXT.md` when present; apply `$project-specific-language` after terminology corrections.
 
 ## Skills
 
@@ -67,7 +67,7 @@ Lowercase hyphenated names refer to folders under `.agents/skills/`.
 - `[WORKFLOW_STRUCTURE]` -> `$workflow-structure`
 - `[DONE]` or `[BLOCKED]` -> `$done`
 - `[STRATEGY.REVIEW]` -> `$strategy-review`
-- `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` -> the project-scoped `orchestrator` agent
+- `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` -> `$design-workflow` then `$run-workflow`; use `$orchestrator` for spec convergence.
 
 ## Work types
 

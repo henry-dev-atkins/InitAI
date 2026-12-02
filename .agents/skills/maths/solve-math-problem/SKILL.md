@@ -60,3 +60,7 @@ If the problem lacks an adequate research brief, invoke $design-math-problem fir
 ## Invocation boundary
 
 Use caller-provided objective, evidence and authority. Return the named result to the caller. Do not choose the next workflow stage or expand permissions. Report missing prerequisites explicitly.
+
+## Supporting resources
+
+Use `references/research-loop.md`, `references/proof-audit.md`, `references/multi-agent.md` and `references/logging.md` for substantial research. `scripts/audit_run.py` checks retrospective event coverage against the frozen spec, never proof validity. Keep elementary questions lightweight.

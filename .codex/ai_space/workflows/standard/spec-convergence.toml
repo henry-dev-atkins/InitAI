@@ -1,7 +1,42 @@
 [workflow]
 id = "spec-convergence"
-description = "Align the repository to the authoritative specification using the established strict convergence runner."
-version = 1
+description = "Converge on the authoritative specification using fresh independent conformance and adaptive graph revision."
+version = 2
 status = "standard"
-engine = "convergence"
-config = ".agents/workflow/workflow.toml"
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+procedure = "Read the complete authoritative SPEC.md or explicit human acceptance requirements; preserve them as criteria. Block if missing."
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.conformance]
+stage = "conformance"
+skills = ["conformance"]
+agent = "conformance-reviewer"
+depends_on = ["goal"]
+procedure = "Review the entire authority independently. Return findings, coverage and full_conformance=true only if all material requirements were checked and no findings remain. If findings remain, the manager revises the pending graph to plan, review, implement, independently review and run fresh full conformance."
+[nodes.conformance.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.done]
+stage = "done"
+skills = ["done-enough"]
+agent = "self"
+depends_on = ["conformance"]
+procedure = "A clean fresh full conformance report is mandatory. If findings remain, revise the graph and continue within authority; stop only for a genuine blocker."
+[nodes.done.inputs]
+objective = "$input.objective"
+conformance = "conformance.findings"

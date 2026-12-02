@@ -60,6 +60,49 @@ class TestEngine(unittest.TestCase):
         self.finish(gate,'a')
         claim=self.e.claim(gate,'done','gatekeeper')
         self.assertEqual(claim['routing']['escalation_required'],['before_completion'])
+    def test_revision_retains_valid_work_and_reorders_pending(self):
+        w=self.graph(); r=self.start(w); self.finish(r,'a'); self.e.control(r,'pause')
+        revised=copy.deepcopy(w); revised['nodes']['extra']=self.node('inspect',['a']); revised['nodes']['done']['depends_on']=['extra']
+        result=self.e.revise(r,revised,'New investigation')
+        self.assertEqual(result['retained'],['a']); self.assertEqual(result['reset'],['done','extra'])
+        self.e.control(r,'resume'); self.assertEqual(self.e.ready(r),['extra']); self.finish(r,'extra')
+        self.assertEqual(self.finish(r,'done',verdict='done'),'completed')
+        self.assertEqual(self.e.get(r)['accepted_criteria']['a'][0]['id'],'C1')
+    def test_revision_reopen_and_scope_authority(self):
+        w=self.graph(); r=self.start(w); self.finish(r,'a'); self.e.control(r,'pause')
+        revised=copy.deepcopy(w); revised['nodes']['write']=self.node('implement',['a']); revised['nodes']['done']['depends_on']=['write']
+        with self.assertRaises(Error): self.e.revise(r,revised,'No authorised writes')
+        self.assertEqual(self.e.get(r)['nodes']['a']['status'],'completed')
+        self.assertEqual(self.e.revise(r,w,'Recheck goal',['a'])['reset'],['a','done'])
+        self.e.control(r,'resume'); self.assertEqual(self.e.ready(r),['a'])
+    def test_revision_cannot_remove_accepted_goal_or_active_claim(self):
+        w=self.graph(); r=self.start(w); claim=self.e.claim(r,'a','planner')
+        self.e.control(r,'pause')
+        with self.assertRaises(Error): self.e.revise(r,w,'Still claimed')
+        self.e.complete(r,'a',claim['token'],self.payload(claim))
+        revised=self.graph(stage='inspect')
+        with self.assertRaises(Error): self.e.revise(r,revised,'Remove frozen goal')
+    def test_generic_spec_convergence_requires_clean_full_review(self):
+        w=self.e.load_workflow('spec-convergence'); r=self.start(w); self.finish(r,'goal')
+        c=self.e.claim(r,'conformance','reviewer'); payload=self.payload(c)
+        payload['output'].update(findings=[{'id':'F1'}],coverage=['all'],full_conformance=False)
+        self.e.complete(r,'conformance',c['token'],payload)
+        gate=self.e.claim(r,'done','manager')
+        with self.assertRaises(Error): self.e.complete(r,'done',gate['token'],self.payload(gate,'done'))
+        self.e.release(r,'done',gate['token'],'worker stopped')
+        self.e.revise(r,w,'Recheck current conformance',['conformance']); self.e.control(r,'resume')
+        c=self.e.claim(r,'conformance','reviewer2'); payload=self.payload(c)
+        payload['output'].update(findings=[],coverage=['all'],full_conformance=True)
+        self.e.complete(r,'conformance',c['token'],payload)
+        self.assertEqual(self.finish(r,'done',verdict='done'),'completed')
+    def test_completion_feedback_proposes_only_confirmed_failures(self):
+        from completion import evaluate, submit
+        turns=[{'role':'user','text':'Fix A and B'},{'role':'assistant','text':'Task complete'},{'role':'user','text':'continue'},{'role':'assistant','text':'Next I will fix B'}]
+        self.assertIsNone(evaluate(turns,[])['false_completion_rate'])
+        reviews=[{'turn':1,'label':'false_completion','declared_complete':True,'evidence':'Fixture: B still fails acceptance check','cause':'Gate ignored B','transferability':'Multi-requirement tasks','proposed_change':'Check each required criterion','destination':'workflow'},{'turn':3,'label':'premature_stop','declared_complete':False,'evidence':'Fixture: feasible work remains','cause':'Stopped on plan announcement','transferability':'Authorised fixes','proposed_change':'Continue until evidence or blocker','destination':'skill'}]
+        metrics=evaluate(turns,reviews); self.assertEqual(metrics['false_completion_rate'],1); self.assertEqual(metrics['premature_stop_rate'],0.5); self.assertEqual(metrics['continuation_requests'],1)
+        self.assertEqual(len(submit(self.e,'direct',turns,reviews)),2); self.assertEqual(submit(self.e,'direct',turns,reviews),[])
+
     def test_cycle(self):
         w=self.graph(); w['nodes']['a']['depends_on']=['done']
         with self.assertRaises(Error): self.e.compile(w)

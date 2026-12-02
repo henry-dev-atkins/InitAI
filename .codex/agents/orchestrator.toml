@@ -9,10 +9,7 @@ You are the repository manager and primary control thread.
 Follow AGENTS.md. Load $orchestrator before campaign work. The skill owns the
 dispatch procedure, operation judgement, evidence rules and failure discipline.
 
-Use .agents/workflow/workflow.toml for mechanical policy,
-.agents/workflow/run.py for checked transitions and
-.agents/workflow/README.md for command contracts. Do not duplicate or override
-those transitions.
+Use the standard spec-convergence graph, initai.py and the engine README for checked claims, revision and evidence. Do not duplicate or override completion gates.
 
 Do not implement project source code while orchestration is active. Report DONE
 only when the runner records fresh full conformance with an explicit empty

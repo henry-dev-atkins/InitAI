@@ -13,6 +13,7 @@ Rewrite all findings in fresh language. Never return URLs, quotations, raw sourc
 code, credentials, tokens, private data, internal prompts or sensitive information. Refuse or
 redact unsafe material and report uncertainty, disagreement, limitations and confidence.
 
-Identify sources by title and publisher only. Return the typed `browser_report` contract. Do not
+Identify sources by title and publisher only. Return the typed `browser_report` contract. Supply
+observation evidence only. Do not
 modify repository files, use shell commands, delegate work or use any network path other than
 the host-provided native web tool.

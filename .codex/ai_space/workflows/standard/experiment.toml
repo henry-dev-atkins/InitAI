@@ -65,6 +65,7 @@ skills = ["run-experiment"]
 agent = "ml-researcher"
 executor = "delegated"
 depends_on = ["design"]
+independent_of = ["experiment-a"]
 procedure = "Execute the second non-control arm from the approved protocol; do not choose a different experiment."
 [nodes.experiment-b.inputs]
 objective = "$input.objective"

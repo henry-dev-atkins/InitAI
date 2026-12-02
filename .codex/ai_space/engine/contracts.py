@@ -68,6 +68,7 @@ def validate_artifact(stage, schema, output, evidence, root, require):
         require(all(isinstance(source,dict) and text(source.get('title')) and text(source.get('publisher')) and 'url' not in source and 'quote' not in source and 'verbatim' not in source for source in output['sources']), 'Browser sources require title and publisher without URLs or copied text')
         require(output['refusal_or_redaction'] in ('none','refused','redacted'), 'Browser refusal_or_redaction must be none, refused or redacted')
         require(all(isinstance(item,str) and text(item) for item in output['quality_assessment']), 'Browser quality assessments must be text')
+        require(all(item.get('kind') == 'observation' for item in evidence), 'Browser evidence must contain rewritten observations only')
     for item in evidence:
         require(isinstance(item,dict) and item.get('kind') in ('observation','command','file','source') and text(item.get('detail')) and len(item['detail'].strip())>=12,'Evidence requires kind and concrete detail')
         if item['kind']=='command':

@@ -52,8 +52,13 @@ class TestEngine(unittest.TestCase):
     def test_web_research_workflow_uses_browser_then_offline_research(self):
         graph=self.e.compile(self.e.load_workflow('web-research'))
         self.assertEqual(graph['nodes']['browse-a']['agent'], 'browser')
+        self.assertEqual(graph['nodes']['browse-b']['independent_of'], ['browse-a'])
         self.assertEqual(graph['nodes']['research']['agent'], 'initai-researcher')
         self.assertEqual(graph['nodes']['research']['inputs']['browser-a'], 'browse-a.browser_report')
+
+    def test_experiment_arms_require_independent_workers(self):
+        graph=self.e.compile(self.e.load_workflow('experiment'))
+        self.assertEqual(graph['nodes']['experiment-b']['independent_of'], ['experiment-a'])
 
     def test_browser_claim_requires_native_web_adapter(self):
         run=self.e.start(self.e.load_workflow('web-research'), {'objective':'question'}, retain=False)
@@ -83,6 +88,13 @@ class TestEngine(unittest.TestCase):
             validate_artifact('browse',schema,output,evidence,self.root,lambda ok,msg: self.assertTrue(ok,msg))
         with self.assertRaises(AssertionError):
             validate_browser_result_fields({'evidence':'https://unsafe.example'}, lambda ok,msg: self.assertTrue(ok,msg))
+
+    def test_browser_evidence_is_observation_only(self):
+        schema=self.e.compile(self.graph(stage='browse', agent='browser'))['nodes']['a']['artifact_schema']
+        output={'summary':'A rewritten summary.', 'findings':[], 'sources':[{'title':'Source title','publisher':'Publisher'}], 'quality_assessment':['Primary source with a clear method.'], 'uncertainties':[], 'confidence':'medium', 'refusal_or_redaction':'none'}
+        source=[{'kind':'source','locator':'hidden-source-id','detail':'The source supports the rewritten finding.'}]
+        with self.assertRaises(AssertionError):
+            validate_artifact('browse',schema,output,source,self.root,lambda ok,msg: self.assertTrue(ok,msg))
 
     def test_sibling_independence_requires_distinct_worker(self):
         w=self.graph()

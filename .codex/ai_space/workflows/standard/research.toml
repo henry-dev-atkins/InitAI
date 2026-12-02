@@ -67,7 +67,7 @@ agent = "initai-reviewer"
 executor = "delegated"
 profile = "expert"
 depends_on = ["synthesise"]
-independent_of = []
+independent_of = ["synthesise"]
 [nodes.review.inputs]
 objective = "$input.objective"
 context = "$input.context"

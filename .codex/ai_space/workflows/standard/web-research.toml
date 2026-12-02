@@ -41,6 +41,7 @@ skills = ["browser-research"]
 agent = "browser"
 executor = "delegated"
 depends_on = ["goal"]
+independent_of = ["browse-a"]
 procedure = "Search contrary evidence, independent sources and materially different terminology. Rewrite all findings and assess source quality."
 [nodes.browse-b.inputs]
 objective = "$input.objective"
@@ -77,6 +78,7 @@ agent = "initai-reviewer"
 executor = "delegated"
 profile = "expert"
 depends_on = ["synthesise"]
+independent_of = ["synthesise"]
 [nodes.review.inputs]
 objective = "$input.objective"
 context = "$input.context"

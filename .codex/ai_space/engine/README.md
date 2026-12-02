@@ -69,7 +69,7 @@ Visualisation detail views include `dataflow`, `resources` and `timing` (run onl
 
 ## Agent execution protocol
 
-1. `run ready RUN` returns schedulable nodes. `run claim RUN NODE --worker REAL_ID` returns a private token, resolved inputs, exact skill and persona paths, scopes and output contract. Use actual native worker IDs, not invented labels to simulate review independence.
+1. `run ready RUN` returns schedulable nodes. `run claim RUN NODE --worker REAL_ID` returns a private token, resolved inputs, exact skill and persona paths, scopes and output contract. Use actual native worker IDs, not invented labels to simulate review independence. The engine does not launch workers or provide native tools. The host harness must dispatch the claim, provide `native-web` for browser work, and submit the result packet.
 2. Execute only this stage. Submit a result file under the session workspace, for example:
 
 ```json

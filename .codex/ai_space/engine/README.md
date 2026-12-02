@@ -1,6 +1,6 @@
 # InitAI graph engine
 
-Python 3.11+; standard library only. Run commands from the repository root. The engine is an agent-driven scheduler and compiler, not a model API or sandbox. The original checked specification-convergence runner remains at `.agents/workflow/run.py`.
+Python 3.11+; standard library only. Run commands from the repository root. The engine is an agent-driven scheduler and compiler, not a model API or sandbox. New spec-convergence runs use the generic scheduler. The earlier runner remains at `.agents/workflow/run.py` as a compatibility fallback pending parity verification.
 
 ## User workflow
 
@@ -79,7 +79,7 @@ Visualisation detail views include `dataflow`, `resources` and `timing` (run onl
 3. `run complete RUN NODE --token TOKEN --result FILE` checks token, verdict, evidence shape, declared paths and observed repository changes. `done` is required at the terminal gate, including an explicitly partial or inconclusive terminal assessment; non-success verdicts (`blocked`, `fail`, `retry`) require a reason. Report exact changes, including moved files. Semantic evidence quality remains the reviewer's job. The CLI does not create agent responses or treat a mock result as real evidence.
 4. Run state persists under `sessions/state.json`. Each run holds its graph, inputs, node outputs, history, fingerprint of selected capabilities, and events. `run visualise` shows actual status; `run evaluate` reports execution counts, stage outcomes, recovery counts, estimated current-iteration critical path and worker seconds. These metrics are based on claim timestamps, not provider token usage. Do not hand-edit the ledger. Result files and visual output are not evidence until checked. The runner audits in-repo changes but does not intercept platform writes or prove their attribution in concurrent processes.
 
-The specialised convergence runner is selectable as `spec-convergence`. `workflow show` returns its actual definition; `workflow validate` invokes its existing checker; Mermaid rendering includes its transition loops. Execute with `$orchestrator` and its original CLI. A shared project lock prevents simultaneous claims between the two engines. Drain before switching; after external changes, use the specialised runner's `invalidate` procedure and fresh conformance before accepting old evidence. Graph-to-graph claims share resource and scope reservations.
+`spec-convergence` is a standard generic graph. It starts with goal and full conformance; when findings remain, revise the remaining graph to include accepted planning, implementation, independent review and a fresh conformance stage. A successful terminal assessment requires coverage, `full_conformance: true`, no findings, and independent review after all writes. The older runner is not the default and must be drained before starting a new graph. Its state is not interchangeable.
 
 ## Learning policy
 
@@ -135,3 +135,19 @@ Claim-local scratch is hashed at acceptance. Mutation of accepted scratch is det
 Standard RSI stores the original value, best accepted value, protocol and trial history in `rsi_state`. A post-apply `validate` artifact must include one finite `measurements` entry for the same metric and passing regression checks to advance the best value. A rejected or unvalidated intervention cannot claim achievement. A repeated comparison must use the same protocol and best baseline; if measurements drift, reconcile rather than silently rebase. Failed applied interventions require agent-mediated authorised recovery, not automatic rollback.
 
 See `V5_REVIEW.md`, `ISSUE_SOURCE_STATUS.md` and `TEST_REPORT.md` for actual scope and limitations.
+
+
+## Adaptive revision
+
+Pause/drain the run (or use a drained terminal/blocked run). Copy its `definition` from `run status`, edit the remaining nodes and dependencies, and save it in an authorised session path. Then:
+
+```sh
+python initai.py run revise RUN --definition revised.json --reason "New finding changes approach" --reopen invalidated-node
+python initai.py run resume RUN --revalidated
+```
+
+`--reopen` is repeatable. The entire definition is compiled and scope-checked, and the transaction retains unchanged, current completed nodes. Changed nodes, explicitly reopened nodes and dependent results are reset; removed and reset results remain in history. The terminal gate always re-runs. Original inputs, accepted goal nodes, structured verification obligations, write authority and repetition policy cannot be silently changed. Revisions of existing built-in bug-hunt/RSI workflows preserve their required named stages. A nested terminal is not supported by revision. New human requirements require a new explicitly authorised run. Review external evidence manually; the engine cannot observe remote system changes.
+
+## Completion feedback
+
+Use `$completion-review` after suspected stopping failures. See that skill for the role/text transcript and review JSON fields. `python initai.py learning completion-review direct --transcript FILE --reviews FILE --propose` reports reviewed rates and sends confirmed failures to existing learning candidates. The command never promotes proposals. Rate denominators count reviewed declarations or stopping points; unreviewed cases are not evidence of success. Use real agent benchmark evidence before adopting improvements.

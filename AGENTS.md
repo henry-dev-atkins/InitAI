@@ -4,11 +4,12 @@
 
 The human chooses the objective and may choose the workflow. Otherwise select the smallest adequate workflow. Ask only when product authority is unclear.
 
-- For simple work, act directly or invoke an atomic skill. For nontrivial work, use `$design-workflow` to reuse, adapt or create a workflow, then `$run-workflow` to execute it.
-- Specification convergence uses `$orchestrator` and its checked specialised runner. It requires `.codex/ai_space/SPEC.md` or an explicit human prompt with concrete project intent and acceptance criteria. Otherwise report `[BLOCKED]`; do not invent project intent.
+- For simple work, act directly or invoke an atomic skill. Elaborate planning is required only when the task warrants it. For nontrivial work, use `$design-workflow` to reuse, adapt or create a workflow, then `$run-workflow` to execute it.
+- Specification convergence uses `$orchestrator` to design and run the `spec-convergence` graph. It requires `.codex/ai_space/SPEC.md` or an explicit human prompt with concrete project intent and acceptance criteria. Otherwise report `[BLOCKED]`; do not invent project intent.
 - Other workflows need only the authority relevant to their objective. Use the graph engine documented in `.codex/ai_space/engine/README.md`.
 - Skills are independently callable by any agent or workflow. Supply their inputs and authorised scope, apply their method, and return their result to the caller. Workflow-specific sections apply only when that contract is selected. Skills do not choose subsequent stages or expand authority.
-- Multiple graph runs may share a project. Use the runner for claims, pause/resume and workflow switching. Drain active claims before switching between graph and specialised convergence engines. Use selective revalidation when resuming a graph; invalidate convergence evidence after material external changes.
+- Multiple graph runs may share a project. Use the runner for claims, pause/resume and workflow switching. Drain active claims before revising a graph. Use selective revalidation when resuming; invalidate evidence after material external changes.
+
 
 # Global rules
 
@@ -226,6 +227,7 @@ The last two bullets are the ones that fixed long answers. Everything above them
 worked on short ones. If you only take one line, take the punctuation-inheritance line.
 
 # Learnings
+- If the human repeatedly asks to continue or asks what remains after a stopping point, inspect the original objective and remaining work. Resume authorised work when possible; use `$completion-review` for confirmed stopping failures.
 - Apply `$learn` only when evidence reveals a transferable improvement to agent execution, reasoning, orchestration or validation.
 - Do not append project discoveries, fixes, temporary workarounds or task history to `AI_LEARNINGS.md`.
 - Ordinary agents may propose learning candidates. Human approval is required for promotion. No learning is required merely because a session ends.

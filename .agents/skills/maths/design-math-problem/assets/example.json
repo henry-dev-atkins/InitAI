@@ -1,0 +1,49 @@
+{
+  "problem_id": "sum-even-example",
+  "mode": "prove",
+  "formal_statement": "For every integer n, n+n is even.",
+  "definitions": [
+    "Even means divisible by 2."
+  ],
+  "assumptions": [
+    "n is an integer."
+  ],
+  "quantifiers": [
+    {
+      "variable": "n",
+      "quantifier": "forall",
+      "depends_on": [],
+      "forbidden_dependencies": []
+    }
+  ],
+  "acceptance": [
+    "Derive n+n=2n with integer n."
+  ],
+  "obligations": [
+    {
+      "id": "L1",
+      "statement": "n+n=2n for integer n",
+      "depends_on": [],
+      "verification": "Algebra and definition of even",
+      "failure_modes": [
+        "n not integer"
+      ]
+    }
+  ],
+  "near_misses": [
+    {
+      "claim": "The property holds for tested integers only",
+      "reason": "Finite tests do not cover all integers",
+      "obligations": [
+        "L1"
+      ]
+    }
+  ],
+  "approaches": [
+    "Use distributivity."
+  ],
+  "constraints": [
+    "No external theorem needed."
+  ],
+  "sources": []
+}

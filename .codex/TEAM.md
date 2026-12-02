@@ -1,8 +1,8 @@
 # Codex Team Model
 
-Use `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` to select and run a suitable workflow. The specialised `orchestrator` custom agent loads `$orchestrator` for spec-convergence only. Other workflows use the graph engine and the selected stage personas. The remaining core execution pattern below describes specialised spec-convergence.
+Use `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` to select and run a suitable workflow. The `orchestrator` custom agent loads `$orchestrator` for spec-convergence. All standard workflows use the generic graph engine and selected stage personas.
 
-`.codex/agents/orchestrator.toml` defines the manager identity. `.agents/workflow/workflow.toml` defines mechanical workflow policy, and `.agents/workflow/run.py` enforces its gates and persists session state. `$orchestrator` explains dispatch; the other skills guide judgement. See `.agents/workflow/README.md` for commands and typed handoffs.
+`.codex/agents/orchestrator.toml` defines the manager identity. `initai.py` and the standard `spec-convergence` graph own the execution state and gates. See the engine README for commands and typed handoffs.
 
 ## Roles
 
@@ -23,7 +23,7 @@ Use `[TEAM]`, `[agentic]` or `[ORCHESTRATOR]` to select and run a suitable workf
 
 ## Core execution pattern
 
-Use the operation bindings and transitions in `.agents/workflow/workflow.toml` instead of maintaining another workflow definition here. The orchestrator opens each real workflow or supporting agent, asks `next` for permitted work, obtains an actual ID from an idle or newly allocated standby instance, reserves the task with `claim`, dispatches work to that instance after success, and submits its result with `complete`. A standby instance must not begin repository work before a successful claim.
+Use the current compiled graph and revise it with `run revise` instead of maintaining another workflow definition here. The orchestrator opens each real workflow or supporting agent, asks `next` for permitted work, obtains an actual ID from an idle or newly allocated standby instance, reserves the task with `claim`, dispatches work to that instance after success, and submits its result with `complete`. A standby instance must not begin repository work before a successful claim.
 
 Every source-writing task needs acceptance of its current plan and independent implementation review. Rejection returns to planning. Implementation failure is always planning failure. A fresh full conformance `PASS` is the only completion gate.
 
@@ -33,8 +33,8 @@ Read-only planners and reviewers return exact plan/report/review content and res
 
 ## Concurrency and checkout
 
-- Use the workflow's `max_agents` limit, initially six, when that many useful independent tasks exist.
-- The runner counts registered live workflow and supporting agents against `max_agents`.
+- Use the engine policy `max_active_claims` limit, initially six, when that many useful independent tasks exist.
+- The runner counts active claims; the manager must separately limit actual live agent instances.
 - The default session uses the current top-level checkout.
 - Parallel write agents need accepted plans with non-conflicting read/write scopes and declared resources.
 - The runner serialises declared resources and rejects overlapping accepted plan scopes. Agents must declare shared git/GPU resources consistently.

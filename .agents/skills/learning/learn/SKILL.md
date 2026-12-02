@@ -19,3 +19,7 @@ Accept a concrete observation and its evidence. Classify it as workflow learning
 - When work becomes process churn, consider `$retro` and return its evidence to the caller.
 
 Project-specific discoveries belong in PROJECT_CONTEXT.md or the current session. No candidate is the default result. Return control to the caller.
+
+## Completion failures
+
+When conversation or workflow evidence suggests premature stopping, false completion or unnecessary continuation, apply `$completion-review`. Confirm the failure against the original task before proposing a learning. Finish outstanding authorised work first. Evaluate a targeted change against the original failure and regression tasks before promotion.

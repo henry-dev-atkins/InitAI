@@ -15,15 +15,18 @@ def parser():
         q=w.add_parser(a); q.add_argument('workflow');
         if a=='visualise': visualargs(q)
     r=sub.add_parser('run').add_subparsers(dest='action',required=True); r.add_parser('list'); q=r.add_parser('start'); q.add_argument('workflow'); q.add_argument('--objective'); q.add_argument('--inputs',type=Path); q.add_argument('--repository-manifest',type=Path); q.add_argument('--no-retain',action='store_true'); q.add_argument('--write-scope',action='append',default=[]); q.add_argument('--spec-edit-authorised',action='store_true')
-    for a in ('status','ready','next','pause','resume','cancel','evaluate','visualise','claim','complete','release','expand'):
+    for a in ('status','ready','next','pause','resume','cancel','evaluate','visualise','claim','complete','release','expand','revise'):
         q=r.add_parser(a); q.add_argument('run')
         if a=='visualise': visualargs(q)
         if a=='resume': q.add_argument('--restart',action='store_true'); q.add_argument('--revalidated',action='store_true'); q.add_argument('--selective',action='store_true')
+        if a=='revise':
+            q.add_argument('--definition',type=Path,required=True); q.add_argument('--reason',required=True); q.add_argument('--reopen',action='append',default=[])
         if a=='expand':
             q.add_argument('--source',required=True); q.add_argument('--field',required=True); q.add_argument('--workflow',required=True); q.add_argument('--join',required=True); q.add_argument('--max-instances',type=int,default=20)
         if a=='claim': q.add_argument('node'); q.add_argument('--worker',required=True)
         if a=='complete': q.add_argument('node'); q.add_argument('--token',required=True); q.add_argument('--result',type=Path,required=True)
         if a=='release': q.add_argument('node'); q.add_argument('--token',required=True); q.add_argument('--reason',required=True); q.add_argument('--worker-stopped',action='store_true')
+    q=l.add_parser('completion-review'); q.add_argument('run'); q.add_argument('--transcript',type=Path,required=True); q.add_argument('--reviews',type=Path); q.add_argument('--propose',action='store_true')
     return p
 
 def visualargs(p):
@@ -52,7 +55,13 @@ def main():
             require(a.command,'Supply a command after the manifest and repository')
             emit(execute(repos,a.repository,a.command,a.write_scope)); return
         if a.group=='learning':
-            if a.action=='list': emit(list_candidates(e))
+            if a.action=='completion-review':
+                from completion import evaluate, submit
+                turns=read(a.transcript); reviews=read(a.reviews) if a.reviews else []
+                result=evaluate(turns,reviews)
+                if a.propose: result['learning_candidates']=submit(e,a.run,turns,reviews)
+                emit(result)
+            elif a.action=='list': emit(list_candidates(e))
             elif a.action=='propose': emit({'candidate':propose(e,a.run,read(a.candidate))})
             else: emit({'status':curate(e,a.candidate,a.decision,a.reason,a.human_approved)})
             return
@@ -109,6 +118,7 @@ def main():
             if a.action=='resume': require(a.restart or a.revalidated or a.selective,'Revalidate prior evidence, then use --revalidated, or use --restart to rerun the graph')
             emit({'status':e.control(a.run,a.action,getattr(a,'restart',False),getattr(a,'selective',False))})
         elif a.action=='evaluate': emit(e.evaluate(a.run))
+        elif a.action=='revise': emit(e.revise(a.run,read(a.definition),a.reason,a.reopen))
         elif a.action=='expand': emit({'children':e.expand(a.run,a.source,a.field,a.workflow,a.join,a.max_instances)})
         elif a.action=='claim': emit(e.claim(a.run,a.node,a.worker))
         elif a.action=='release':

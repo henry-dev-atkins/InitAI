@@ -29,3 +29,7 @@ cases and model differences. Link every obligation and near-miss without
 cycles. Separate established results, plausible hypotheses and unverified
 claims. Give every acceptance criterion a substantive proof audit or
 rejection test, and always provide a failure-compatible final output.
+
+## Supporting resources
+
+Use `references/compilation-playbook.md`, `references/domain-checks.md`, and `assets/problem-spec.schema.json`. Record allowed and forbidden quantifier dependencies, parent lineage when compiling a child, and discovery-blind restrictions. Run `python scripts/validate_spec.py problem-spec.json` and `python scripts/render_brief.py problem-spec.json --out research-brief.md` from the skill directory (pass the actual authorised paths). Structural validation is not a mathematical audit. `assets/example.json` illustrates the format only; do not use its content as a hint for another problem.

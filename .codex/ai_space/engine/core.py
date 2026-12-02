@@ -8,8 +8,10 @@ ID = re.compile(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$')
 TERMINAL = {'completed','partial','inconclusive','failed','cancelled','exhausted'}
 SUCCESS = {'pass','done'}
 
-def require(ok, msg):
-    if not ok: raise Error(msg)
+def require(ok: object, msg: str) -> None:
+    """Reject a violated engine invariant."""
+    if not ok:
+        raise Error(msg)
 
 def ident(x):
     require(isinstance(x,str) and ID.fullmatch(x), f'Invalid identifier: {x!r}')
@@ -542,6 +544,15 @@ class Engine:
                         require(not any(st in ('done','conclude') and o['outcome'] not in ('achieved','complete','answered','not_applicable') for st,o in prior),'A child workflow did not achieve its objective')
                 if n==r['graph']['terminal']:
                     require(any(z['status']=='completed' for k,z in r['nodes'].items() if k!=n),'Gate requires completed upstream work')
+                    if r['graph']['id'] == 'spec-convergence' and result['output']['outcome'] in ('achieved','complete','answered','not_applicable'):
+                        completed = {k: v for k, v in r['nodes'].items() if v['status'] == 'completed'}
+                        writers = {k: v for k, v in completed.items() if r['graph']['nodes'][k]['effect'] == 'write'}
+                        checks = [(k, v) for k, v in completed.items() if r['graph']['nodes'][k]['stage'] == 'conformance']
+                        require(checks, 'Fresh full conformance required')
+                        latest, check = max(checks, key=lambda item: item[1]['finished'])
+                        report = check['result']['output']
+                        require(not report['findings'] and report['coverage'] and report.get('full_conformance') is True, 'Fresh full conformance must explicitly pass with coverage and no findings')
+                        require(all(k in ancestors(r['graph']['nodes'], latest) and v['finished'] <= check['started'] and v.get('worker') != check.get('worker') for k, v in writers.items()), 'Conformance must follow all writes and use an independent worker')
                     if r['graph']['id']=='rsi' and result['output']['outcome'] in ('achieved','complete','answered','not_applicable'):
                         require(r['nodes']['evaluate'].get('result',{}).get('output',{}).get('outcome')=='accept' and r['nodes']['apply']['status']=='completed' and r['nodes']['validate']['status']=='completed' and r.get('rsi_state',{}).get('last_applied',{}).get('accepted') is True,'RSI improvement not applied and validated; report partial/inconclusive or retry')
                     if r['graph']['id']=='bug-hunt' and result['output']['outcome'] in ('achieved','complete','answered','not_applicable'):
@@ -642,6 +653,66 @@ class Engine:
             elif action=='cancel': require(status not in TERMINAL,'Already terminal'); r['status']='cancelling' if active else 'cancelled'
             else: raise Error('Unknown control')
             self._event(r,action); return r['status']
+    def revise(self, rid: str, definition: dict, reason: str, reopen: list[str] | None = None) -> dict:
+        """Replace a drained graph, retaining only unchanged, current results."""
+        require(isinstance(reason, str) and reason.strip(), 'Revision requires a reason')
+        reopen = set(reopen or [])
+        with self.transaction() as state:
+            r = self._run(state, rid)
+            require(r['status'] in {'paused', 'blocked', 'partial', 'inconclusive', 'completed', 'failed', 'exhausted'}, 'Pause and drain before revision')
+            require(not any(v['status'] == 'claimed' for v in r['nodes'].values()), 'Drain active claims before revision')
+            self._check_fingerprints(r)
+            self._check_sealed_scratch(r)
+            old = r['graph']
+            previous_manifest = self.repository_manifest
+            try:
+                self.repository_manifest = r.get('repository_manifest')
+                new = self._bound_graph(self.compile(definition), self._authorised_scopes(r['write_scope']), r['spec_edit'], r['inputs'])
+            finally:
+                self.repository_manifest = previous_manifest
+            require(new['id'] == old['id'], 'Revision must preserve workflow identity')
+            require(new['required'] == old['required'] and new['optional'] == old['optional'], 'Revision cannot change accepted inputs')
+            require(new['repeat'] == old['repeat'], 'Revision cannot reset repetition policy')
+            require(reopen <= set(old['nodes']), 'Unknown reopen node')
+            # Frozen goal identities and obligations cannot disappear or change meaning.
+            for goal, criteria in r.get('accepted_criteria', {}).items():
+                require(goal in new['nodes'] and new['nodes'][goal] == old['nodes'][goal], 'Accepted goal must remain unchanged')
+                require(goal in ancestors(new['nodes'], new['terminal']), 'Accepted goal must reach terminal gate')
+                for criterion in criteria:
+                    verification = criterion['verification']
+                    if isinstance(verification, dict):
+                        prefix = goal.rsplit('__', 1)[0] + '__' if '__' in goal else ''
+                        target = verification['node']
+                        if prefix and not target.startswith(prefix):
+                            target = prefix + target
+                        require(target in new['nodes'] and new['nodes'][target]['stage'] in ('test', 'validate') and goal in ancestors(new['nodes'], target), 'Revision must retain required verification stage')
+            # Nested gate criteria are scoped by prefix. Do not move the outer gate into a child.
+            require('__' not in new['terminal'], 'Revision must use a top-level terminal gate')
+            if old['id'] in ('rsi', 'bug-hunt'):
+                protected = {'rsi': ('evaluate', 'apply', 'validate', 'done'), 'bug-hunt': ('reproduce', 'validate')}[old['id']]
+                require(all(k in new['nodes'] and new['nodes'][k]['stage'] == old['nodes'][k]['stage'] for k in protected), 'Revision must preserve built-in workflow obligations')
+            current = self._inventory()
+            repository_current = self._repository_inventory(r.get('repository_manifest'))
+            changes = self._changed(r['inventory'], current)
+            changed_repos = self._changed(r.get('repository_inventory', {}), repository_current)
+            invalid = set(reopen) | {old['terminal'], new['terminal']}
+            for n, node in new['nodes'].items():
+                prior = r['nodes'].get(n, {})
+                if old['nodes'].get(n) != node or prior.get('status') != 'completed' or prior.get('stale') or any(overlaps(p, q) for p in changes for q in node['read'] + node['write']) or any(q.startswith(repo + '::') for repo in changed_repos for q in node['read'] + node['write']):
+                    invalid.add(n)
+            invalid |= {n for n in new['nodes'] if ancestors(new['nodes'], n) & invalid}
+            retained = {n for n in new['nodes'] if n not in invalid}
+            retired = set(old['nodes']) - set(new['nodes'])
+            r['history'].append({'iteration': r['iteration'], 'reason': 'revision: ' + reason, 'nodes': {n: v for n, v in r['nodes'].items() if n not in retained}, 'definition': r['definition']})
+            nodes = self._new_nodes(new)
+            for n in retained:
+                nodes[n] = r['nodes'][n]
+            r.update(graph=new, graph_hash=digest(new), definition=definition, nodes=nodes,
+                     fingerprints=self._fingerprints(new), inventory=current, repository_inventory=repository_current, status='paused')
+            r.pop('outcome', None)
+            self._event(r, 'revised', reason=reason, retained=sorted(retained), reset=sorted(set(nodes)-retained), removed=sorted(retired))
+            return {'retained': sorted(retained), 'reset': sorted(set(nodes)-retained), 'removed': sorted(retired), 'status': 'paused'}
+
     def expand(self,rid,source,field,workflow,join,max_instances=20):
         """Expand a completed list into child workflows, preserving existing work and permissions."""
         require(type(max_instances) is int and 1<=max_instances<=50,'Expansion bound must be 1–50')

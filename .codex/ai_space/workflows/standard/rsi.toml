@@ -62,6 +62,7 @@ diagnose = "diagnose.diagnosis"
 
 [nodes.experiment]
 stage = "trial"
+arm = "candidate"
 skills = ["run-experiment"]
 agent = "initai-worker"
 executor = "delegated"

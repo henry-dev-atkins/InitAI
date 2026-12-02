@@ -153,7 +153,7 @@ class Engine:
         require(isinstance(req,list) and isinstance(opt,list) and all(isinstance(x,str) and ID.fullmatch(x) for x in req+opt) and len(set(req+opt))==len(req+opt),'Invalid workflow input declaration')
         raw=w.get('nodes',{}); require(isinstance(raw,dict) and raw,'Workflow has no nodes'); nodes={}; aliases={}; pending=[]
         for n,x in raw.items():
-            ident(n); require(isinstance(x,dict),f'{n}: invalid node'); require(set(x)<= {'stage','skills','agent','executor','depends_on','inputs','read','write','resources','independent_of','objective','max_attempts','workflow','allow_untyped_skills','profile','when','optional_inputs','recover_from','max_recoveries','input_types','primary_skill','supporting_skills','review_lenses','scratch','reusable_objective','procedure'},f'{n}: unknown fields'); deps=x.get('depends_on',[]); bind=x.get('inputs',{})
+            ident(n); require(isinstance(x,dict),f'{n}: invalid node'); require(set(x)<= {'stage','skills','agent','executor','depends_on','inputs','read','write','resources','independent_of','objective','max_attempts','workflow','allow_untyped_skills','profile','when','optional_inputs','recover_from','max_recoveries','input_types','primary_skill','supporting_skills','review_lenses','scratch','reusable_objective','procedure','arm'},f'{n}: unknown fields'); deps=x.get('depends_on',[]); bind=x.get('inputs',{})
             require(isinstance(deps,list) and len(set(deps))==len(deps) and all(isinstance(d,str) and d in raw for d in deps),f'{n}: unknown dependency'); require(isinstance(bind,dict) and all(isinstance(v,str) for v in bind.values()),f'{n}: invalid input bindings')
             if 'workflow' in x:
                 require(set(x)<= {'workflow','depends_on','inputs'},f'{n}: invalid subworkflow override')
@@ -186,11 +186,13 @@ class Engine:
                 require(agent==self.policy.get('web_agent'),f'{n}: web capability is restricted to the browser agent')
             require(agent!=self.policy.get('web_agent') or s=='browse',f'{n}: browser agent may only run the browse stage')
             r=x.get('read',['.']); wr=x.get('write',['$write_scope'] if contract['effect']=='write' else []); require(isinstance(r,list) and isinstance(wr,list),f'{n}: invalid scopes'); require(contract['effect']=='write' or not wr,f'{n}: read stage cannot write'); require(contract['effect']!='write' or wr,f'{n}: write stage needs scope')
-            ind=x.get('independent_of',[]); require(isinstance(ind,list) and all(i in raw for i in ind),f'{n}: bad independence reference')
+            ind=x.get('independent_of',[]); require(isinstance(ind,list) and all(i in raw and i!=n for i in ind),f'{n}: bad independence reference')
+            arm=x.get('arm'); require(arm is None or (s=='trial' and isinstance(arm,str) and arm.strip()),f'{n}: arm is only valid as nonempty text on trial nodes')
+            if s=='trial': require(arm is not None,f'{n}: trial nodes require an explicit arm')
             expected=contract.get('inputs',['objective']); require(set(expected)<=set(bind),f'{n}: missing stage inputs {set(expected)-set(bind)}')
             resources=x.get('resources',[]); require(isinstance(resources,list) and len(set(resources))==len(resources) and all(isinstance(v,str) and ID.fullmatch(v) for v in resources),f'{n}: invalid resources')
             profile=x.get('profile','standard'); require(profile in self.policy.get('profiles',{}),f'{n}: invalid executor profile')
-            nodes[n]={'stage':s,'skills':skills,'agent':agent,'executor':mode,'depends_on':deps,'inputs':bind,'output':contract['output'],'effect':contract['effect'],'read':[p if isinstance(p,str) and p.startswith('$input.') else self._scope_value(p) for p in r],'write':[p if p=='$write_scope' or (isinstance(p,str) and p.startswith('$input.')) else self._scope_value(p) for p in wr],'resources':resources,'profile':profile,'independent_of':ind,'objective':x.get('objective',''),'procedure':x.get('procedure',''),'max_attempts':x.get('max_attempts',1),'gate':contract.get('gate',False),'origin':wid,'when':x.get('when',{}),'optional_inputs':x.get('optional_inputs',[]),'recover_from':x.get('recover_from'),'max_recoveries':x.get('max_recoveries',0),'artifact_schema':self.contracts[s],'input_types':x.get('input_types',{}),'methods':{'primary':skills[0],'supporting':x.get('supporting_skills',skills[1:]),'review_lenses':x.get('review_lenses',[])},'scratch':x.get('scratch',s in ('diagnose','reproduce','baseline','test','validate','experiment','trial','solve','verify-math'))}
+            nodes[n]={'stage':s,'skills':skills,'agent':agent,'executor':mode,'depends_on':deps,'inputs':bind,'output':contract['output'],'effect':contract['effect'],'read':[p if isinstance(p,str) and p.startswith('$input.') else self._scope_value(p) for p in r],'write':[p if p=='$write_scope' or (isinstance(p,str) and p.startswith('$input.')) else self._scope_value(p) for p in wr],'resources':resources,'profile':profile,'independent_of':ind,'arm':arm,'objective':x.get('objective',''),'procedure':x.get('procedure',''),'max_attempts':x.get('max_attempts',1),'gate':contract.get('gate',False),'origin':wid,'when':x.get('when',{}),'optional_inputs':x.get('optional_inputs',[]),'recover_from':x.get('recover_from'),'max_recoveries':x.get('max_recoveries',0),'artifact_schema':self.contracts[s],'input_types':x.get('input_types',{}),'methods':{'primary':skills[0],'supporting':x.get('supporting_skills',skills[1:]),'review_lenses':x.get('review_lenses',[])},'scratch':x.get('scratch',s in ('diagnose','reproduce','baseline','test','validate','experiment','trial','solve','verify-math'))}
             require(type(nodes[n]['max_attempts']) is int and 1<=nodes[n]['max_attempts']<=5,f'{n}: invalid max_attempts'); aliases[n]=n
         for n,x in nodes.items():
             if n in raw:
@@ -202,7 +204,7 @@ class Engine:
         require(len(nodes)<=self.policy.get('max_nodes',100),'Too many nodes')
         order=topo(nodes)
         for n,x in nodes.items():
-            a=ancestors(nodes,n); require(type(x['scratch']) is bool,f'{n}: scratch must be boolean'); require(set(x['independent_of'])<=a,f'{n}: independence target must be an ancestor'); require(not x['independent_of'] or x['executor']=='delegated',f'{n}: independent review requires a delegated executor')
+            a=ancestors(nodes,n); require(type(x['scratch']) is bool,f'{n}: scratch must be boolean'); require(not x['independent_of'] or x['executor']=='delegated',f'{n}: independent review requires a delegated executor')
             require(isinstance(x['when'],dict) and set(x['when'])<=set(x['depends_on']) and all(isinstance(v,str) and v for v in x['when'].values()),f'{n}: condition must reference direct dependency and outcome')
             from contracts import BRANCH_OUTCOMES
             require(all(v in BRANCH_OUTCOMES.get(nodes[d]['stage'],set()) for d,v in x['when'].items()),f'{n}: condition refers to an invalid stage outcome')
@@ -475,7 +477,7 @@ class Engine:
                     r['status']='blocked'; self._event(r,'no-executable-work')
                 return {'action':'wait' if waiting else 'blocked','status':r['status'],'reason':'No ready or active nodes; inspect dependencies or recover explicitly','ready':[],'active':[]}
             return {'action':'work' if ready else 'collect','ready':[{'node':n,**r['graph']['nodes'][n],'skill_paths':[reg['skills'][k]['path'] for k in r['graph']['nodes'][n]['skills']]} for n in ready],'active':active}
-    def claim(self,rid,n,worker):
+    def claim(self,rid,n,worker,web_tool=None):
         ident(worker)
         with self.transaction() as s:
             r=self._run(s,rid); self._check_fingerprints(r); self._check_sealed_scratch(r); require(not any(v.get('stale') for v in r['nodes'].values()),'Prior evidence is stale: pause and resume --selective'); require(n in self._ready(s,r),f'Node not ready: {n}'); g=r['graph']['nodes'][n]; v=r['nodes'][n]
@@ -499,7 +501,8 @@ class Engine:
             if g['stage'] in ('plan','workflow-definition','review'): escalation.append('before_plan_lock')
             if v['attempts']>1 or v.get('result',{}).get('verdict') in ('retry','fail'): escalation.append('after_repeated_errors')
             if g['gate']: escalation.append('before_completion')
-            reg=self.registry(); return {'run':rid,'node':n,'token':token,'worker':worker,**g,'resolved_inputs':values,'acceptance_criteria':self._criteria(r,n) if g['gate'] else [],'available_evidence':self._evidence(r,n),'verification_checks':self._verification_checks(r,n),'rsi_state':r.get('rsi_state',{}),'repository_manifest':r.get('repository_manifest'),'repository_inventory':repository_current,'scratch_path':scratch,'previous_attempt':v.get('result'),'previous_iteration':(r['history'][-1]['nodes'].get(n,{}).get('result') if r['history'] else None),'skill_paths':[reg['skills'][k]['path'] for k in g['skills']],'agent_path':reg['agents'][g['agent']]['path'],'routing':{'requested':self.policy['profiles'][g['profile']], 'persona_reasoning':reg['agents'][g['agent']].get('reasoning'),'persona_model':reg['agents'][g['agent']].get('model'),'escalation':self.policy.get('escalation',{}),'escalation_required':escalation},'result_contract':{'verdict':'pass | done | retry | fail | blocked','output':g['artifact_schema'],'evidence':'list of objects: kind, detail; command requires command and exit_code; file requires path; source requires locator','changed_files':'exact list of repository files added, moved or modified by this claim','reason':'required for blocked/fail/retry'}}
+            require((g['stage']!='browse' and web_tool is None) or (g['stage']=='browse' and web_tool==self.policy.get('web_adapter')), 'Browser claims require the approved native-web adapter')
+            reg=self.registry(); return {'run':rid,'node':n,'token':token,'worker':worker,**g,'required_tools':([self.policy.get('web_adapter')] if g['stage']=='browse' else []),'resolved_inputs':values,'acceptance_criteria':self._criteria(r,n) if g['gate'] else [],'available_evidence':self._evidence(r,n),'verification_checks':self._verification_checks(r,n),'rsi_state':r.get('rsi_state',{}),'repository_manifest':r.get('repository_manifest'),'repository_inventory':repository_current,'scratch_path':scratch,'previous_attempt':v.get('result'),'previous_iteration':(r['history'][-1]['nodes'].get(n,{}).get('result') if r['history'] else None),'skill_paths':[reg['skills'][k]['path'] for k in g['skills']],'agent_path':reg['agents'][g['agent']]['path'],'routing':{'requested':self.policy['profiles'][g['profile']], 'persona_reasoning':reg['agents'][g['agent']].get('reasoning'),'persona_model':reg['agents'][g['agent']].get('model'),'escalation':self.policy.get('escalation',{}),'escalation_required':escalation},'result_contract':{'verdict':'pass | done | retry | fail | blocked','output':g['artifact_schema'],'evidence':'safe observations only for browser claims; source locators are forbidden','changed_files':'exact list of repository files added, moved or modified by this claim','reason':'required for blocked/fail/retry'}}
     def complete(self,rid,n,token,result):
         with self.transaction() as s:
             r=self._run(s,rid); require(n in r['nodes'],'Unknown node'); v=r['nodes'][n]; g=r['graph']['nodes'][n]; require(v['status']=='claimed' and secrets.compare_digest(v['token'],token),'Invalid or stale claim'); self._check_fingerprints(r)
@@ -508,8 +511,13 @@ class Engine:
                 if other['id']!=rid and other['status'] not in TERMINAL: self._check_sealed_scratch(other)
             previous_status=r['status']; require(isinstance(result,dict) and set(result)<= {'verdict','output','evidence','changed_files','reason','measurements'},'Unknown result fields'); verdict=result.get('verdict'); require(verdict in {'pass','done','retry','fail','blocked'},'Invalid verdict'); 
             if verdict in SUCCESS:
-                from contracts import validate_artifact
+                from contracts import validate_artifact, validate_browser_result_fields
+                if g['stage']=='browse':
+                    validate_browser_result_fields(result,require)
+                    require(not result.get('changed_files'), 'Browser claims cannot change repository files')
+                    require(not result.get('measurements'), 'Browser claims cannot return measurements')
                 validate_artifact(g['stage'],g['artifact_schema'],result.get('output'),result.get('evidence'),self.root,require)
+                if g['stage']=='trial': require(result['output']['arm']==g['arm'], 'Trial result arm does not match the declared arm')
                 for item in result['evidence']:
                     if item['kind']=='file' and item['path'].startswith('.codex/ai_space/sessions/') and '/scratch/' in item['path']:
                         allowed=[v.get('scratch')]+[r['nodes'][k].get('scratch') for k in ancestors(r['graph']['nodes'],n) if r['nodes'][k]['status']=='completed' and not r['nodes'][k].get('stale')]

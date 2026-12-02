@@ -54,6 +54,7 @@ agent = "initai-researcher"
 executor = "delegated"
 profile = "expert"
 depends_on = ["formalise"]
+independent_of = ["approach-a"]
 procedure = "Explore a materially different approach; document assumptions and evidence."
 [nodes.approach-b.inputs]
 objective = "$input.objective"

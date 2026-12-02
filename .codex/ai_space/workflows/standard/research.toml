@@ -41,6 +41,7 @@ skills = ["research"]
 agent = "initai-researcher"
 executor = "delegated"
 depends_on = ["goal"]
+independent_of = ["research-a"]
 procedure = "Explore a materially different approach; document assumptions and evidence."
 [nodes.research-b.inputs]
 objective = "$input.objective"

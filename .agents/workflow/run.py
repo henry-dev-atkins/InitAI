@@ -235,6 +235,8 @@ def validate_loop_graph(workflow: dict[str, Any], roles: set[str], skills: set[s
     """Validate the project-defined DAG before any session can use it."""
     nodes = workflow.get("nodes", {})
     require(isinstance(nodes, dict) and nodes, "Workflow must define at least one node")
+    require(all(node.get("agent") != "browser" for node in nodes.values()),
+            "The legacy runner cannot dispatch browser work; use the current engine")
     executors = workflow.get("executors", {})
     require(set(executors) == EXECUTOR_PROFILES,
             "Workflow must define exactly the supported executor profiles")

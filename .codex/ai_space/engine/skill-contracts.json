@@ -6,7 +6,9 @@
     "inspect"
   ],
   "research": [
-    "research",
+    "research"
+  ],
+  "browser-research": [
     "browse"
   ],
   "diagnose": [

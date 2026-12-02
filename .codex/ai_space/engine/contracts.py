@@ -10,12 +10,27 @@ def text(value):
     return isinstance(value, str) and bool(value.strip())
 
 SENSITIVE_OUTPUT = re.compile(r'(?i)(?:-----BEGIN [A-Z ]+ PRIVATE KEY-----|\b(?:sk|ghp|github_pat|xox[baprs])-[-_A-Za-z0-9]{12,}|\bAKIA[0-9A-Z]{16}\b|\bBearer\s+[A-Za-z0-9._~-]{12,}|\b(?:password|passwd|secret|token)\s*[:=]\s*\S+)')
+URL_OUTPUT = re.compile(r'(?i)\b(?:https?|ftp)://|www\.')
 
 def contains_sensitive_output(value):
     if isinstance(value, str): return bool(SENSITIVE_OUTPUT.search(value))
     if isinstance(value, dict): return any(contains_sensitive_output(k) or contains_sensitive_output(v) for k,v in value.items())
     if isinstance(value, list): return any(contains_sensitive_output(item) for item in value)
     return False
+
+def validate_browser_result_fields(result, require):
+    forbidden={'quote','quotes','quotation','quotations','excerpt','excerpts','verbatim','raw_text','raw_texts','url','urls','locator'}
+    def walk(value):
+        if isinstance(value, dict):
+            require(not forbidden & {str(key).casefold() for key in value}, 'Browser results must not contain quotation, raw-text, URL or locator fields')
+            for key, item in value.items():
+                walk(key); walk(item)
+        elif isinstance(value, list):
+            for item in value: walk(item)
+        elif isinstance(value, str):
+            require(not URL_OUTPUT.search(value), 'Browser results must not contain URLs')
+    walk(result)
+    require(not contains_sensitive_output(result), 'Browser results must not contain credentials, tokens or secret material')
 
 BRANCH_OUTCOMES = {
     'reproduce': {'reproduced', 'not_reproduced', 'expected_behaviour'},

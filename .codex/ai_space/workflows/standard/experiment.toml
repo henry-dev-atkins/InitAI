@@ -47,6 +47,7 @@ baseline = "baseline.baseline"
 
 [nodes.experiment-a]
 stage = "trial"
+arm = "arm-a"
 skills = ["run-experiment"]
 agent = "ml-researcher"
 executor = "delegated"
@@ -59,6 +60,7 @@ design = "design.experiment_plan"
 
 [nodes.experiment-b]
 stage = "trial"
+arm = "arm-b"
 skills = ["run-experiment"]
 agent = "ml-researcher"
 executor = "delegated"
@@ -82,13 +84,40 @@ experiment-a = "experiment-a.experiment_result"
 experiment-b = "experiment-b.experiment_result"
 baseline = "baseline.baseline"
 
+[nodes.validate]
+stage = "validate"
+skills = ["validate"]
+agent = "validation-engineer"
+executor = "delegated"
+depends_on = ["analyse"]
+independent_of = ["analyse"]
+[nodes.validate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+analysis = "analyse.analysis"
+
+[nodes.review]
+stage = "review"
+skills = ["peer-review"]
+agent = "initai-reviewer"
+executor = "delegated"
+profile = "expert"
+depends_on = ["analyse"]
+independent_of = ["analyse"]
+[nodes.review.inputs]
+objective = "$input.objective"
+context = "$input.context"
+analysis = "analyse.analysis"
+
 [nodes.done]
 stage = "conclude"
 skills = ["conclude"]
 agent = "self"
 executor = "local"
-depends_on = ["analyse"]
+depends_on = ["analyse", "validate", "review"]
 [nodes.done.inputs]
 objective = "$input.objective"
 context = "$input.context"
 analyse = "analyse.analysis"
+validate = "validate.validation"
+review = "review.review"

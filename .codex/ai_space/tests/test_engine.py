@@ -2,7 +2,7 @@ import copy, json, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]; sys.path.insert(0,str(ROOT/'.codex/ai_space/engine')); sys.path.insert(0,str(ROOT/'.codex/ai_space/tools'))
 from core import Engine, Error
-from contracts import validate_artifact
+from contracts import validate_artifact, validate_browser_result_fields
 from visualise import render
 from learning import propose, curate, FIELDS
 
@@ -49,6 +49,21 @@ class TestEngine(unittest.TestCase):
         with self.assertRaises(Error):
             self.e.compile(self.graph(stage='research', agent='browser'))
 
+    def test_web_research_workflow_uses_browser_then_offline_research(self):
+        graph=self.e.compile(self.e.load_workflow('web-research'))
+        self.assertEqual(graph['nodes']['browse-a']['agent'], 'browser')
+        self.assertEqual(graph['nodes']['research']['agent'], 'initai-researcher')
+        self.assertEqual(graph['nodes']['research']['inputs']['browser-a'], 'browse-a.browser_report')
+
+    def test_browser_claim_requires_native_web_adapter(self):
+        run=self.e.start(self.e.load_workflow('web-research'), {'objective':'question'}, retain=False)
+        goal=self.e.claim(run,'goal','goal-worker')
+        self.e.complete(run,'goal',goal['token'],self.payload(goal))
+        with self.assertRaises(Error):
+            self.e.claim(run,'browse-a','browser-worker')
+        claim=self.e.claim(run,'browse-a','browser-worker','native-web')
+        self.assertEqual(claim['required_tools'], ['native-web'])
+
     def test_browser_artifact_rejects_urls_and_quotes(self):
         schema=self.e.compile(self.graph(stage='browse', agent='browser'))['nodes']['a']['artifact_schema']
         output={
@@ -66,6 +81,25 @@ class TestEngine(unittest.TestCase):
         output['summary']='The token: super-secret-value must not pass.'
         with self.assertRaises(AssertionError):
             validate_artifact('browse',schema,output,evidence,self.root,lambda ok,msg: self.assertTrue(ok,msg))
+        with self.assertRaises(AssertionError):
+            validate_browser_result_fields({'evidence':'https://unsafe.example'}, lambda ok,msg: self.assertTrue(ok,msg))
+
+    def test_sibling_independence_requires_distinct_worker(self):
+        w=self.graph()
+        w['nodes']['b']=self.node('inspect',[],agent='initai-researcher',executor='delegated',independent_of=['a'])
+        w['nodes']['done']['depends_on']=['b']
+        w['nodes']['done']['inputs']['a']='b.findings'
+        r=self.start(w); self.finish(r,'a','same-worker')
+        with self.assertRaises(Error): self.e.claim(r,'b','same-worker')
+        self.assertEqual(self.e.claim(r,'b','different-worker')['worker'],'different-worker')
+
+    def test_trial_arm_must_match_declared_arm(self):
+        w=self.graph(stage='trial',agent='initai-worker')
+        w['nodes']['a']['arm']='arm-a'
+        w['nodes']['a']['inputs']['design']='$input.objective'
+        r=self.start(w); claim=self.e.claim(r,'a','trial-worker')
+        output=self.payload(claim); output['output']['arm']='wrong-arm'
+        with self.assertRaises(Error): self.e.complete(r,'a',claim['token'],output)
 
     def test_issue_15_and_16_requirement_phrase_coverage(self):
         math=(self.root/'.agents/skills/science/maths/design-math-problem/SKILL.md').read_text(encoding='utf-8')

@@ -84,12 +84,13 @@ skills = ["peer-review"]
 agent = "initai-reviewer"
 executor = "delegated"
 profile = "expert"
-depends_on = ["fix"]
+depends_on = ["fix", "test"]
 independent_of = ["fix"]
 [nodes.review.inputs]
 objective = "$input.objective"
 context = "$input.context"
 fix = "fix.changes"
+test = "test.test_result"
 
 [nodes.done]
 stage = "done"

@@ -69,13 +69,27 @@ inspect = "inspect.findings"
 test = "test.test_result"
 conformance = "conformance.findings"
 
+[nodes.review]
+stage = "review"
+skills = ["peer-review"]
+agent = "initai-reviewer"
+executor = "delegated"
+profile = "expert"
+depends_on = ["synthesise"]
+independent_of = ["synthesise"]
+[nodes.review.inputs]
+objective = "$input.objective"
+context = "$input.context"
+synthesise = "synthesise.synthesis"
+
 [nodes.done]
 stage = "conclude"
 skills = ["conclude"]
 agent = "self"
 executor = "local"
-depends_on = ["synthesise"]
+depends_on = ["synthesise", "review"]
 [nodes.done.inputs]
 objective = "$input.objective"
 context = "$input.context"
 synthesise = "synthesise.synthesis"
+review = "review.review"

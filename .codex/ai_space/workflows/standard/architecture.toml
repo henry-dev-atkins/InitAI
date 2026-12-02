@@ -48,8 +48,8 @@ goal = "goal.criteria"
 [nodes.design-a]
 stage = "design"
 skills = ["design"]
-agent = "self"
-executor = "local"
+agent = "initai-researcher"
+executor = "delegated"
 depends_on = ["inspect", "research"]
 procedure = "Explore a first approach; document assumptions and evidence."
 [nodes.design-a.inputs]
@@ -61,9 +61,10 @@ research = "research.findings"
 [nodes.design-b]
 stage = "design"
 skills = ["design"]
-agent = "self"
-executor = "local"
+agent = "initai-researcher"
+executor = "delegated"
 depends_on = ["inspect", "research"]
+independent_of = ["design-a"]
 procedure = "Explore a materially different approach; document assumptions and evidence."
 [nodes.design-b.inputs]
 objective = "$input.objective"

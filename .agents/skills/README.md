@@ -149,6 +149,7 @@ Generated from installed skill frontmatter. Invocation names do not depend on fo
 - `$benchmark` — [finding-solutions/test-hypotheses/benchmark](finding-solutions/test-hypotheses/benchmark/SKILL.md)
 - `$experiment-design` — [finding-solutions/test-hypotheses/experiment-design](finding-solutions/test-hypotheses/experiment-design/SKILL.md)
 - `$research` — [finding-solutions/test-hypotheses/research](finding-solutions/test-hypotheses/research/SKILL.md)
+- `$browser-research` — [finding-solutions/test-hypotheses/browser-research](finding-solutions/test-hypotheses/browser-research/SKILL.md)
 - `$run-experiment` — [finding-solutions/test-hypotheses/run-experiment](finding-solutions/test-hypotheses/run-experiment/SKILL.md)
 - `$progress-report` — [agentic-workflows/manage/sessions/progress-report](agentic-workflows/manage/sessions/progress-report/SKILL.md)
 - `$session-clean` — [agentic-workflows/manage/sessions/session-clean](agentic-workflows/manage/sessions/session-clean/SKILL.md)

@@ -1,6 +1,7 @@
 max_nodes = 100
 max_active_claims = 6
 web_agent = "browser"
+web_adapter = "native-web"
 
 [profiles.fast]
 reasoning = "low"

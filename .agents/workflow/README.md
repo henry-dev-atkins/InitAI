@@ -46,6 +46,7 @@ Run `check` after changing policy. Unknown fields, roles, skills and verdict tra
 The parsed configuration and authority text are pinned at session creation. Changing either requires a new explicit session. Skills and agent instruction files are not frozen by the runner.
 
 Online research is available only through the `browse` stage with the `browser` agent. The browser returns rewritten findings, source titles and quality assessments. It does not return URLs, quotations, raw source text or sensitive data. Other agents cannot compile a web-capable node.
+Use the standard `web-research` workflow for online evidence. The legacy runner rejects browser nodes and cannot provide the native web adapter.
 
 Nodes may name one central executor profile: `coding_monkey`, `standard`, `expert`, `adversarial`, `long_context`, or `math_genius`. The Codex harness maps profiles to available models and starts subagents. The runner validates the profile and carries it in the task packet. It does not launch models or store provider-specific model policy. Returned model, timing, usage, validation and repair data belong in the existing result `measurements` object.
 

@@ -1,0 +1,95 @@
+[workflow]
+id = "web-research"
+description = "Gather and critically assess online evidence through the browser agent"
+status = "standard"
+
+applicability = "Use when the question requires current or external online evidence."
+reuse_policy = "Check objective, source requirements and sensitivity before use."
+
+[inputs]
+required = ["objective"]
+optional = ["context"]
+
+[completion]
+node = "done"
+
+[nodes.goal]
+stage = "goal"
+skills = ["define-goal"]
+agent = "self"
+executor = "local"
+depends_on = []
+[nodes.goal.inputs]
+objective = "$input.objective"
+context = "$input.context"
+
+[nodes.browse-a]
+stage = "browse"
+skills = ["browser-research"]
+agent = "browser"
+executor = "delegated"
+depends_on = ["goal"]
+procedure = "Search primary or authoritative sources for one bounded formulation of the question. Rewrite all findings and assess source quality."
+[nodes.browse-a.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.browse-b]
+stage = "browse"
+skills = ["browser-research"]
+agent = "browser"
+executor = "delegated"
+depends_on = ["goal"]
+procedure = "Search contrary evidence, independent sources and materially different terminology. Rewrite all findings and assess source quality."
+[nodes.browse-b.inputs]
+objective = "$input.objective"
+context = "$input.context"
+goal = "goal.criteria"
+
+[nodes.research]
+stage = "research"
+skills = ["research"]
+agent = "initai-researcher"
+executor = "delegated"
+depends_on = ["browse-a", "browse-b"]
+[nodes.research.inputs]
+objective = "$input.objective"
+context = "$input.context"
+browser-a = "browse-a.browser_report"
+browser-b = "browse-b.browser_report"
+
+[nodes.synthesise]
+stage = "synthesise"
+skills = ["synthesise"]
+agent = "self"
+executor = "local"
+depends_on = ["research"]
+[nodes.synthesise.inputs]
+objective = "$input.objective"
+context = "$input.context"
+research = "research.findings"
+
+[nodes.review]
+stage = "review"
+skills = ["peer-review"]
+agent = "initai-reviewer"
+executor = "delegated"
+profile = "expert"
+depends_on = ["synthesise"]
+[nodes.review.inputs]
+objective = "$input.objective"
+context = "$input.context"
+synthesise = "synthesise.synthesis"
+
+[nodes.done]
+stage = "conclude"
+skills = ["conclude"]
+agent = "self"
+executor = "local"
+depends_on = ["review", "synthesise"]
+[nodes.done.inputs]
+objective = "$input.objective"
+context = "$input.context"
+review = "review.review"
+synthesise = "synthesise.synthesis"

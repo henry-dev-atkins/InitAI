@@ -70,6 +70,7 @@ ideas = "ideas.alternatives"
 
 [nodes.experiment-a]
 stage = "trial"
+arm = "arm-a"
 skills = ["run-experiment"]
 agent = "ml-researcher"
 executor = "delegated"
@@ -80,62 +81,68 @@ objective = "$input.objective"
 context = "$input.context"
 design = "design.experiment_plan"
 
-[nodes.experiment-b]
-stage = "trial"
-skills = ["run-experiment"]
-agent = "ml-researcher"
-executor = "delegated"
-depends_on = ["design"]
-procedure = "Explore a materially different approach; document assumptions and evidence."
-[nodes.experiment-b.inputs]
-objective = "$input.objective"
-context = "$input.context"
-design = "design.experiment_plan"
-
 [nodes.analyse]
 stage = "analyse"
 skills = ["analyse-results"]
 agent = "self"
 executor = "local"
-depends_on = ["experiment-a", "experiment-b", "baseline"]
+depends_on = ["experiment-a", "baseline"]
 [nodes.analyse.inputs]
 objective = "$input.objective"
 context = "$input.context"
 experiment-a = "experiment-a.experiment_result"
-experiment-b = "experiment-b.experiment_result"
 baseline = "baseline.baseline"
+
+[nodes.evaluate]
+stage = "compare-intervention"
+skills = ["evaluate-workflow"]
+agent = "self"
+executor = "local"
+depends_on = ["analyse", "baseline", "design"]
+[nodes.evaluate.inputs]
+objective = "$input.objective"
+context = "$input.context"
+baseline = "baseline.baseline"
+trial = "experiment-a.experiment_result"
+design = "design.experiment_plan"
 
 [nodes.fix]
 stage = "implement"
 skills = ["implement"]
 agent = "product-engineer"
 executor = "delegated"
-depends_on = ["analyse"]
+depends_on = ["evaluate"]
+when = { evaluate = "accept" }
 [nodes.fix.inputs]
 objective = "$input.objective"
 context = "$input.context"
 analyse = "analyse.analysis"
+evaluate = "evaluate.intervention_decision"
 
 [nodes.validate]
 stage = "validate"
 skills = ["validate"]
 agent = "validation-engineer"
 executor = "delegated"
-depends_on = ["fix", "baseline"]
+depends_on = ["fix", "baseline", "evaluate"]
+when = { evaluate = "accept" }
 independent_of = ["fix"]
 [nodes.validate.inputs]
 objective = "$input.objective"
 context = "$input.context"
 fix = "fix.changes"
 baseline = "baseline.baseline"
+evaluate = "evaluate.intervention_decision"
 
 [nodes.done]
 stage = "done"
 skills = ["done-enough"]
 agent = "self"
 executor = "local"
-depends_on = ["validate"]
+depends_on = ["evaluate", "validate"]
+optional_inputs = ["validate"]
 [nodes.done.inputs]
 objective = "$input.objective"
 context = "$input.context"
 validate = "validate.validation"
+evaluate = "evaluate.intervention_decision"

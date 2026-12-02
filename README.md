@@ -111,7 +111,7 @@ Workflow definitions are stored in:
 .codex/ai_space/workflows/discovered/
 ```
 
-Standard workflows cover feature work, bug investigation, research,
+Standard workflows cover feature work, bug investigation, offline research,
 experimentation, optimisation, maintenance, architecture, planning, maths,
 readiness, specification work, workflow design, and spec convergence.
 
@@ -219,6 +219,7 @@ flowchart TB
 - `.codex/ai_space/workflows/` contains standard, project, and discovered graphs.
 - `.codex/agents/` contains agent definitions used by the workflows.
 - `.codex/agents/browser.toml` is the sole web-capable agent. Online research must pass through the typed `browse` stage.
+- Use the standard `web-research` workflow when external online evidence is required. The older workflow runner cannot dispatch browser work.
 - `.codex/ai_space/sessions/` contains durable workflow evidence and handovers.
 
 ## Safety and authority

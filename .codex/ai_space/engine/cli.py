@@ -23,7 +23,7 @@ def parser():
             q.add_argument('--definition',type=Path,required=True); q.add_argument('--reason',required=True); q.add_argument('--reopen',action='append',default=[])
         if a=='expand':
             q.add_argument('--source',required=True); q.add_argument('--field',required=True); q.add_argument('--workflow',required=True); q.add_argument('--join',required=True); q.add_argument('--max-instances',type=int,default=20)
-        if a=='claim': q.add_argument('node'); q.add_argument('--worker',required=True)
+        if a=='claim': q.add_argument('node'); q.add_argument('--worker',required=True); q.add_argument('--web-tool')
         if a=='complete': q.add_argument('node'); q.add_argument('--token',required=True); q.add_argument('--result',type=Path,required=True)
         if a=='release': q.add_argument('node'); q.add_argument('--token',required=True); q.add_argument('--reason',required=True); q.add_argument('--worker-stopped',action='store_true')
     q=l.add_parser('completion-review'); q.add_argument('run'); q.add_argument('--transcript',type=Path,required=True); q.add_argument('--reviews',type=Path); q.add_argument('--propose',action='store_true')
@@ -120,7 +120,7 @@ def main():
         elif a.action=='evaluate': emit(e.evaluate(a.run))
         elif a.action=='revise': emit(e.revise(a.run,read(a.definition),a.reason,a.reopen))
         elif a.action=='expand': emit({'children':e.expand(a.run,a.source,a.field,a.workflow,a.join,a.max_instances)})
-        elif a.action=='claim': emit(e.claim(a.run,a.node,a.worker))
+        elif a.action=='claim': emit(e.claim(a.run,a.node,a.worker,a.web_tool))
         elif a.action=='release':
             require(a.worker_stopped,'Confirm the worker is stopped before releasing its claim'); emit({'status':e.release(a.run,a.node,a.token,a.reason)})
         elif a.action=='complete': emit({'status':e.complete(a.run,a.node,a.token,read(a.result))})

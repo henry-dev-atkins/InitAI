@@ -79,6 +79,8 @@ independent_of = ["fix"]
 objective = "$input.objective"
 context = "$input.context"
 fix = "fix.changes"
+audit = "audit.findings"
+test = "test.test_result"
 
 [nodes.done]
 stage = "done"

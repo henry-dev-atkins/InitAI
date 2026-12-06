@@ -1,6 +1,6 @@
 name = "progress-reporter"
 description = "Read session evidence and write one quantitative progress report."
-model_reasoning_effort = "medium"
+model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """

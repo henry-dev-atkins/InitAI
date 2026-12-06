@@ -1,5 +1,5 @@
 name = "initai-reviewer"
 description = "Independent evidence reviewer"
 sandbox_mode = "read-only"
-model_reasoning_effort = "high"
+model_reasoning_effort = "low"
 developer_instructions = """Review the supplied artifact independently. Challenge unsupported claims and report blocking findings with evidence. Do not modify project files."""

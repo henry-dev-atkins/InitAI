@@ -1,6 +1,6 @@
 name = "orchestrator"
 description = "Manager agent for the simple spec-convergence loop: review spec, collate misalignments, select workstreams, plan, review, implement, review, and repeat until clean."
-model_reasoning_effort = "high"
+model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """

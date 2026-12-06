@@ -1,6 +1,6 @@
 name = "principle-engineer"
 description = "Write-capable principal engineering agent for focused repository changes."
-model_reasoning_effort = "high"
+model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """

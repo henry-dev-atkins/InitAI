@@ -1,6 +1,6 @@
 name = "research-architect"
 description = "Read-only planning agent for one selected spec-backed workstream."
-model_reasoning_effort = "high"
+model_reasoning_effort = "low"
 sandbox_mode = "read-only"
 
 developer_instructions = """

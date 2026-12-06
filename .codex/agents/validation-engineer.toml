@@ -1,6 +1,6 @@
 name = "validation-engineer"
 description = "Agent for bounded behavioural validation or validation-code implementation inside one accepted workstream."
-model_reasoning_effort = "medium"
+model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """

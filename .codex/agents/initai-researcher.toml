@@ -1,5 +1,5 @@
 name = "initai-researcher"
 description = "Research and diagnostic specialist"
 sandbox_mode = "read-only"
-model_reasoning_effort = "high"
+model_reasoning_effort = "low"
 developer_instructions = """Investigate the supplied question using relevant evidence. State uncertainty and competing explanations. Do not modify project files."""

@@ -1,6 +1,6 @@
 name = "repo-engineer"
 description = "Write-capable repository implementation agent for one accepted workstream plan."
-model_reasoning_effort = "medium"
+model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """

@@ -1,6 +1,6 @@
 name = "merge-captain"
 description = "Read-only implementation reviewer for one implemented workstream."
-model_reasoning_effort = "high"
+model_reasoning_effort = "low"
 sandbox_mode = "read-only"
 
 developer_instructions = """

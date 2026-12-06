@@ -22,7 +22,7 @@ from typing import Any, Iterator
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / ".codex/ai_space/engine"))
-from coordination import project_lock, graph_claims, convergence_claims
+from coordination import ProjectLockError, project_lock, graph_claims, convergence_claims
 ORCHESTRATOR_SCRIPTS = HERE.parent / "skills/agentic-workflows/compose/orchestrator/scripts"
 if str(ORCHESTRATOR_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(ORCHESTRATOR_SCRIPTS))
@@ -1042,6 +1042,18 @@ def main() -> int:
             command.add_argument("--diagnosis-evidence")
     try:
         result = run_command(parser.parse_args())
+    except ProjectLockError as error:
+        print(json.dumps({
+            "ok": False,
+            "error": error.code,
+            "phase": error.phase,
+            "path": error.path,
+            "errno": error.errno,
+            "winerror": error.winerror,
+            "retryable": error.retryable,
+            "message": str(error),
+        }))
+        return 1
     except (WorkflowError, OSError, ValueError, KeyError, TypeError) as error:
         print(json.dumps({"ok": False, "error": str(error)}))
         return 1

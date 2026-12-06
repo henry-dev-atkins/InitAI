@@ -2,6 +2,7 @@ from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
 from core import Engine, Error, read, require
+from coordination import ProjectLockError
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from visualise import render
 from learning import propose, list_candidates, curate
@@ -126,6 +127,14 @@ def main():
         elif a.action=='complete': emit({'status':e.complete(a.run,a.node,a.token,read(a.result))})
         elif a.action=='visualise':
             r=e.get(a.run); output_visual(e,a,r['graph'],r)
+    except ProjectLockError as exc:
+        print(
+            f"InitAI lock error: code={exc.code} phase={exc.phase} "
+            f"path={exc.path} errno={exc.errno} winerror={exc.winerror} "
+            f"retryable={exc.retryable}: {exc}",
+            file=sys.stderr,
+        )
+        sys.exit(2)
     except (Error, OSError, ValueError, KeyError, TypeError) as exc:
         print(f'InitAI: {exc}',file=sys.stderr); sys.exit(2)
 if __name__=='__main__': main()

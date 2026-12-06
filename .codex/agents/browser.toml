@@ -2,6 +2,7 @@ name = "browser"
 description = "Read-only web research agent. The sole approved internet interface."
 model_reasoning_effort = "low"
 sandbox_mode = "read-only"
+web_search = "live"
 
 developer_instructions = """
 You are the browser agent. You are the only agent authorised to use the native web tool.

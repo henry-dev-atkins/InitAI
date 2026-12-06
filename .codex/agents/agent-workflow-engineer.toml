@@ -1,6 +1,6 @@
 name = "agent-workflow-engineer"
 description = "Write-capable agent workflow implementation agent for one accepted workstream plan."
-model_reasoning_effort = "medium"
+model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """

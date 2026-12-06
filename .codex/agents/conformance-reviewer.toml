@@ -1,6 +1,6 @@
 name = "conformance-reviewer"
 description = "Read-only reviewer for spec conformance or independent plan review, selected by the assigned task operation."
-model_reasoning_effort = "high"
+model_reasoning_effort = "low"
 sandbox_mode = "read-only"
 
 developer_instructions = """

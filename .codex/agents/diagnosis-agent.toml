@@ -1,6 +1,6 @@
 name = "diagnosis-agent"
 description = "Read-only diagnostic agent for repeated plan/implementation failure, validation problems, device issues and root-cause evidence."
-model_reasoning_effort = "high"
+model_reasoning_effort = "low"
 sandbox_mode = "read-only"
 
 developer_instructions = """

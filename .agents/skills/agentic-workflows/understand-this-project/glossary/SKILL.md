@@ -114,6 +114,6 @@ They control planning depth. They do not lower the terminal correctness standard
 - `.codex/ai_space/handovers/` stores resumable end-of-session context.
 - `.codex/ai_space/AI_LEARNINGS.md` stores durable lessons.
 - `.codex/ai_space/TODO.md` stores concrete unresolved work.
-- `.codex/ai_space/pending-human-disposal/` stores retired control-plane material.
+- `pending-human-disposal/` stores retired material outside the active tree.
 - `.codex/ai_space/tools/` stores repository control-plane helper tools.
 

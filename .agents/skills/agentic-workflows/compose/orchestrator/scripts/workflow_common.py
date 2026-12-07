@@ -19,7 +19,6 @@ DEFAULT_TREE_EXCLUDES = (
     ".git",
     ".codex/ai_space/sessions",
     ".codex/ai_space/handovers",
-    ".codex/ai_space/pending-human-disposal",
     ".codex/ai_space/current_state.md",
     ".codex/ai_space/TODO.md",
     ".codex/ai_space/AI_LEARNINGS.md",

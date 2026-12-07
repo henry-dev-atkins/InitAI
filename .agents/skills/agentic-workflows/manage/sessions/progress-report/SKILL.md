@@ -15,7 +15,7 @@ Require an explicit session path. Do not add a new stage to the orchestrator loo
 ## Evidence
 
 Read the current session registers first. Read linked plans, plan reviews, implementation reviews, result packets, handovers, and earlier progress reports.
-Ignore `.codex/ai_space/pending-human-disposal/` and repository-root `pending-human-disposal/`.
+Ignore repository-root `pending-human-disposal/`.
 
 Use explicit ISO-8601 timestamps with timezone before session names and file times.
 Use file times only as weak evidence. Use chat timestamps only when the caller supplies them as explicit `LABEL=ISO-8601` inputs. 

@@ -81,7 +81,7 @@ Each TODO item:
 - `pending-human-disposal/`: old, superseded or noisy material moved out of active project paths and awaiting human disposal. Regularly removed.
 
 Workflow artefacts under `.codex/ai_space/` are control metadata, not product capability. 
-`pending-human-disposal/` holds removed product material awaiting human disposal.
+Repository-root `pending-human-disposal/` holds all removed material awaiting human disposal.
 Pending-human-disposal material is outside the active product tree and must not be imported, executed, configured, commited, counted as current implementation, or modified by agents.
 
 ## Repo

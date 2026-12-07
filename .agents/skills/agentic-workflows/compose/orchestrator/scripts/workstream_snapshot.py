@@ -206,8 +206,8 @@ def restore(args: argparse.Namespace, repo: Path) -> int:
     snapshot_dir = repo_path(repo, str(args.snapshot_dir))
     pending_human_disposal_root = repo_path(repo, str(args.pending_human_disposal_root))
     pending_human_disposal_relative = pending_human_disposal_root.relative_to(repo).as_posix()
-    if not pending_human_disposal_relative.startswith(".codex/ai_space/pending-human-disposal/rejected/"):
-        return fail(["rejected implementation material must be queued under .codex/ai_space/pending-human-disposal/rejected/"])
+    if not pending_human_disposal_relative.startswith("pending-human-disposal/rejected/"):
+        return fail(["rejected implementation material must be queued under pending-human-disposal/rejected/"])
     try:
         snapshot = load_snapshot(snapshot_dir)
     except (OSError, ValueError) as exc:

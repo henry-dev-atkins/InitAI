@@ -19,6 +19,6 @@ Keep active:
 - unresolved blockers;
 - useful TODOs and learnings.
 
-Move superseded control files to `.codex/ai_space/pending-human-disposal/`. Move removed product material to repository-root `pending-human-disposal/`.
+Move superseded control files and removed product material to repository-root `pending-human-disposal/`.
 
 Do not edit `.codex/ai_space/SPEC.md`. Do not delete durable project history merely to make the folder look tidy.

@@ -116,6 +116,7 @@ Generated from installed skill frontmatter. Invocation names do not depend on fo
 - `$parsimonious` — [working-principles/parsimonious](working-principles/parsimonious/SKILL.md)
 - `$thorough-removal` — [maintain/removal/thorough-removal](maintain/removal/thorough-removal/SKILL.md)
 - `$design-math-problem` — [science/maths/design-math-problem](science/maths/design-math-problem/SKILL.md)
+- `$creative-literature-review` — [science/creative-literature-review](science/creative-literature-review/SKILL.md)
 - `$mathematical-experiment` — [science/maths/mathematical-experiment](science/maths/mathematical-experiment/SKILL.md)
 - `$proof-strategy` — [science/maths/proof-strategy](science/maths/proof-strategy/SKILL.md)
 - `$solve-math-problem` — [science/maths/solve-math-problem](science/maths/solve-math-problem/SKILL.md)

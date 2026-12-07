@@ -26,7 +26,6 @@ DEFAULT_PROTECTED_PATTERNS = (
     ".codex/ai_space/sessions/**",
     ".codex/ai_space/handovers/**",
     ".agents/skills/**",
-    ".agents/workflow/**",
     ".codex/**",
 )
 READ_COMMANDS = {"cat", "gc", "get-content", "head", "less", "more", "tail", "type"}

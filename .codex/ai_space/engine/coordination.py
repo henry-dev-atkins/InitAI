@@ -1,4 +1,4 @@
-"""Project-wide advisory lock shared by both workflow runners."""
+"""Project-wide advisory lock for the generic workflow engine."""
 from contextlib import contextmanager
 import json
 import os
@@ -156,24 +156,6 @@ def project_lock(root):
                         raise release_error from exc
     finally:
         handle.close()
-
-
-def convergence_claims(root, exclude=None):
-    sessions = Path(root) / '.codex/ai_space/sessions'
-    claims = []
-    for folder in (p.parent for p in sessions.rglob("state.json") if p.parent != sessions) if sessions.exists() else ():
-        if folder.name.startswith('.') or not folder.is_dir():
-            continue
-        path = folder / 'state.json'
-        if not path.exists():
-            continue
-        _safe(path)
-        if exclude is not None and folder.resolve() == exclude.resolve():
-            continue
-        state = json.loads(path.read_text(encoding='utf-8'))
-        if 'claims' in state:
-            claims.extend(state['claims'].values())
-    return claims
 
 
 def graph_claims(root):

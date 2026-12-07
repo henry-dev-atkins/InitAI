@@ -5,7 +5,7 @@ description: Create an evidence-based quantitative report for one orchestration 
 
 ## Invocation boundary
 
-For generic graph runs, obtain counts and timings from `python initai.py run evaluate RUN_ID`. Report actual outcomes, blockers, active nodes and next requested outcome. Do not estimate product completion from node counts. The remaining specialised contract applies only to convergence sessions.
+For all graph runs, including spec-convergence, obtain counts and timings from `python initai.py run evaluate RUN_ID`. Report actual outcomes, blockers, active nodes and the next requested outcome. Do not estimate product completion from node counts.
 
 # Progress report
 

@@ -15,7 +15,7 @@ Counterexample-guided convergence toward specification conformance: each evidenc
 2. If findings remain, pause and drain. Use `$outcome-decomposition` and `$select-ready-work` to group independent durable outcomes and select useful work. Represent necessary work in the DAG: planning, independent plan review, implementation, independent implementation review, fresh full conformance. The plan must be accepted before writes; rejected plans or implementation return to planning. Parallel work needs disjoint scopes and resources.
 3. Use `run revise` with a complete revised definition and reason. Preserve valid work and frozen criteria. Add or reopen stages only where evidence warrants it. Use distinct actual worker IDs and `independent_of` for reviews; respect claim packets and scopes. Use `$run-workflow` for dispatch and results. Never edit runner state or pretend an agent ran.
 4. After writes, use a new independent full conformance stage depending on all writers and reviews. Return nonempty coverage and `full_conformance: true` only for an actual complete clean review with no findings. If issues remain, revise and continue until achieved or genuinely blocked. The terminal gate must cite evidence for all accepted criteria. Do not merely stop because a round ended.
-5. A prior specialised session must be drained before using the generic engine. Its state is not interchangeable with a new run.
+5. Use only the generic graph session. Existing retired-runner sessions are outside the active workflow system and are not resumed.
 
 Use `$bulk-read` for bounded factual reads. Use `$pattern-write` only for one planned mechanical file change. Supporting skills do not replace independent review.
 
@@ -166,6 +166,6 @@ Workers may use safe local git only when the accepted plan authorises it. Safe l
 
 ## Session memory and progress
 
-Use the minimal session layout in `.agents/workflow/README.md`: runner state, current plans, result packets and required evidence. Add readable findings or workstream summaries only when they help review or resumption. Do not require old ledgers, snapshots or requirement registers by default. These files are durable memory, not a second product authority.
+Use the generic session layout under `.codex/ai_space/sessions/`: compiled graph state, claims, results, and required evidence. Add readable findings or workstream summaries only when they help review or resumption. Do not require extra ledgers, snapshots, or requirement registers by default. These files are durable memory, not a second product authority.
 
 When the human requests `$progress-report`, delegate it to `progress-reporter`. Pass the explicit session path, report timestamp and supplied chat timestamps. The worker may read session evidence and write only that session's `progress_reports/` directory. The report is optional and adds no stage to the convergence loop.

@@ -5,7 +5,7 @@ description: Consolidate .codex/ai_space session clutter without deleting durabl
 
 ## Invocation boundary
 
-For graph runs, keep the engine state and all referenced artifacts intact. Pending Human Disposal only unreferenced notes when authorised. The list below describes specialised convergence session files.
+For graph runs, keep the engine state and all referenced artefacts intact. Move only unreferenced notes to Pending Human Disposal when authorised.
 
 # [SESSION.CLEAN]
 

@@ -78,18 +78,6 @@ def main():
                 else: print(text)
                 return
             w=e.load_workflow(a.workflow)
-            if w['workflow'].get('engine')=='convergence':
-                require(a.action!='retain','The specialised workflow is already retained')
-                config=e.root/'.agents/workflow/workflow.toml'
-                source=read(config)
-                if a.action=='show': emit({**w,'definition':source}); return
-                if a.action=='validate':
-                    import subprocess
-                    raise SystemExit(subprocess.call([sys.executable,str(e.root/'.agents/workflow/run.py'),'check','--repo',str(e.root)]))
-                nodes={n:{'stage':n,'skills':[v['skill']] if 'skill' in v else [],'agent':v.get('agent','orchestrator'),'executor':'delegated','depends_on':v.get('depends_on',[]),'transitions':source['operations'].get(n,{}).get('transitions',{})} for n,v in source['nodes'].items()}
-                from core import topo
-                g={'id':'spec-convergence','description':'Specialised convergence runner; verdict transitions govern replanning and fresh conformance.','nodes':nodes,'order':topo(nodes),'terminal':'implementation_review','repeat':None,'specialised':True}
-                output_visual(e,a,g); return
             g=e.compile(w)
             if a.action=='conflicts':
                 from core import conflicts,ancestors,scope

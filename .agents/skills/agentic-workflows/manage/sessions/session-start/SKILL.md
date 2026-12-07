@@ -5,7 +5,7 @@ description: Start one lightweight orchestration session and create only the min
 
 ## Invocation boundary
 
-For a graph run, use `python initai.py run start` after workflow selection. Return the run ID and context to the caller. The layout below is only for specialised spec-convergence sessions.
+For a graph run, use `python initai.py run start` after workflow selection. Return the run ID and context to the caller. 
 
 # [SESSION.START]
 

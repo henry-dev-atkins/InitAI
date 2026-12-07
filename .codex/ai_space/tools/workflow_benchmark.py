@@ -106,11 +106,8 @@ def main() -> int:
             row.update({"selected_workflow": selected, "selection_score": selection_score,
                         "selection_match": selected == workflow_id})
             workflow = engine.load_workflow(selected)
-            if workflow.get("workflow", {}).get("engine") == "convergence":
-                row.update({"status": "pass", "validation": "specialised-runner-definition"})
-            else:
-                graph = engine.compile(workflow)
-                row.update({"status": "pass", "nodes": len(graph["nodes"]), "terminal": graph["terminal"]})
+            graph = engine.compile(workflow)
+            row.update({"status": "pass", "nodes": len(graph["nodes"]), "terminal": graph["terminal"]})
         except Exception as exc:  # benchmark output must preserve the concrete failure
             row.update({"status": "fail", "error": str(exc)})
             failures.append(task_id)

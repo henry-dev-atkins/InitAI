@@ -17,6 +17,8 @@ class TestEngine(unittest.TestCase):
     def start(self,w=None,scope=()): return self.e.start(w or self.graph(),{'objective':'task'},retain=False,write_scope=scope)
     def payload(self,c,verdict="pass",**kw):
         fields={k: ([] if v=="list" else [{"id":"C1","criterion":"fixture","required":True,"verification":"fixture observation"}] if v=="goal_criteria" else [{"id":q["id"],"status":"pass","evidence_refs":[c["node"]+":1"]} for q in c["acceptance_criteria"]] if v=="criteria" else {} if v=="object" else "fixture outcome") for k,v in c["artifact_schema"].items()}
+        if c["stage"] in ("trial", "experiment"):
+            fields["arm"]=c.get("arm", fields.get("arm"))
         if c["stage"] in ("done","conclude"): fields["outcome"]="complete"
         if c["stage"]=="reproduce": fields["outcome"]="reproduced"
         if c["stage"]=="review": fields["decision"]="accept"
@@ -25,9 +27,9 @@ class TestEngine(unittest.TestCase):
     def finish(self,r,n,worker='main',verdict='pass'):
         c=self.e.claim(r,n,worker); return self.e.complete(r,n,c['token'],self.payload(c,verdict))
     def test_standard_workflows(self):
-        lib=self.e.library(); self.assertEqual(len(lib),15)
+        lib=self.e.library(); self.assertIn('spec-convergence', lib)
         for _,w,_ in lib.values():
-            if w["workflow"].get("engine")!="convergence": self.e.compile(w)
+            self.e.compile(w)
 
     def test_blueprint_capability_is_registered(self):
         registry=self.e.registry()
@@ -98,7 +100,7 @@ class TestEngine(unittest.TestCase):
 
     def test_sibling_independence_requires_distinct_worker(self):
         w=self.graph()
-        w['nodes']['b']=self.node('inspect',[],agent='initai-researcher',executor='delegated',independent_of=['a'])
+        w['nodes']['b']=self.node('inspect',['a'],agent='initai-researcher',executor='delegated',independent_of=['a'])
         w['nodes']['done']['depends_on']=['b']
         w['nodes']['done']['inputs']['a']='b.findings'
         r=self.start(w); self.finish(r,'a','same-worker')
@@ -106,12 +108,11 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(self.e.claim(r,'b','different-worker')['worker'],'different-worker')
 
     def test_trial_arm_must_match_declared_arm(self):
-        w=self.graph(stage='trial',agent='initai-worker')
-        w['nodes']['a']['arm']='arm-a'
-        w['nodes']['a']['inputs']['design']='$input.objective'
-        r=self.start(w); claim=self.e.claim(r,'a','trial-worker')
+        r=self.start(self.e.load_workflow('experiment'))
+        for n in ('goal','baseline','design'): self.finish(r,n)
+        claim=self.e.claim(r,'experiment-a','trial-worker')
         output=self.payload(claim); output['output']['arm']='wrong-arm'
-        with self.assertRaises(Error): self.e.complete(r,'a',claim['token'],output)
+        with self.assertRaises(Error): self.e.complete(r,'experiment-a',claim['token'],output)
 
     def test_issue_15_and_16_requirement_phrase_coverage(self):
         math=(self.root/'.agents/skills/science/maths/design-math-problem/SKILL.md').read_text(encoding='utf-8')
@@ -240,10 +241,10 @@ class TestEngine(unittest.TestCase):
     def test_external_change_after_stage(self):
         r=self.start(); self.finish(r,'a'); (self.root/'new.txt').write_text('change')
         with self.assertRaises(Error): self.e.claim(r,'done','main')
-    def test_convergence_reservation(self):
-        r=self.start(); folder=self.e.runtime/'convergence'; folder.mkdir(); (folder/'state.json').write_text(json.dumps({'claims':{'C1':{'agent':'worker'}}}))
-        self.assertEqual(self.e.ready(r),[])
-        with self.assertRaises(Error): self.e.claim(r,'a','main')
+    def test_retired_claim_state_does_not_block_generic_run(self):
+        run=self.start(); folder=self.e.runtime/'retired'; folder.mkdir();
+        (folder/'state.json').write_text(json.dumps({'claims':{'C1':{'agent':'worker'}}}))
+        self.assertEqual(self.e.ready(run),['a'])
     def test_learning(self):
         r=self.start(); candidate={k:'specific '+k for k in FIELDS}; candidate['destination']='learnings'; cid=propose(self.e,r,candidate)
         with self.assertRaises(Error): curate(self.e,cid,'promote','reviewed')

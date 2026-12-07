@@ -5,8 +5,7 @@ description: Optional quick mechanical completeness check for one plan before se
 
 ## Invocation boundary
 
-This skill accepts a plan and its relevant contract directly. The full mechanical manifest validator applies to specialised convergence plans; other callers may use their own explicit validation contract.
-
+This skill accepts a plan and its relevant contract directly. The generic graph provides the session, plan, and evidence context for every workflow.
 # [PLAN.PREFLIGHT]
 
 Check that one plan contains the fields required by `$plan` and references real files/spec sections where applicable.

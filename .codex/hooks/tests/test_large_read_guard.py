@@ -84,7 +84,6 @@ class LargeReadGuardTests(unittest.TestCase):
             ".codex/ai_space/AI_LEARNINGS.md",
             ".codex/ai_space/sessions/one/plan.md",
             ".agents/skills/example/SKILL.md",
-            ".agents/workflow/run.py",
             ".codex/agents/example.toml",
         ):
             self.write(path, "x\n" * 20)

@@ -5,7 +5,7 @@ description: Define the minimal .codex/ai_space file layout for the simplified c
 
 ## Invocation boundary
 
-The generic workflow engine owns its run state under `.codex/ai_space/sessions/`; see its README. The layout below is for the specialised convergence workflow only.
+The generic workflow engine owns every run state under `.codex/ai_space/sessions/`; see its README.
 
 # [WORKFLOW_STRUCTURE]
 

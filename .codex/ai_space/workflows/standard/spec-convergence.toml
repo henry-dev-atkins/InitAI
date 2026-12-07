@@ -9,12 +9,19 @@ optional = ["context"]
 
 [completion]
 node = "done"
+fresh_stage = "conformance"
+independent = true
+requirements = [
+    { node = "conformance", field = "findings", equals = [] },
+    { node = "conformance", field = "coverage", non_empty = true },
+    { node = "conformance", field = "full_conformance", equals = true },
+]
 
 [nodes.goal]
 stage = "goal"
 skills = ["define-goal"]
 agent = "self"
-procedure = "Read the complete authoritative SPEC.md or explicit human acceptance requirements; preserve them as criteria. Block if missing."
+procedure = "Read the complete authoritative SPEC.md or explicit human acceptance requirements; preserve them as criteria. Block if missing. This workflow uses only the generic graph engine."
 [nodes.goal.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -24,7 +31,7 @@ stage = "conformance"
 skills = ["conformance"]
 agent = "conformance-reviewer"
 depends_on = ["goal"]
-procedure = "Review the entire authority independently. Return findings, coverage and full_conformance=true only if all material requirements were checked and no findings remain. If findings remain, the manager revises the pending graph to plan, review, implement, independently review and run fresh full conformance."
+procedure = "Review the entire authority independently. Return findings, coverage and full_conformance=true only if all material requirements were checked and no findings remain. If findings remain, the manager revises this generic graph to plan, independently review, implement, independently review, and run fresh full conformance."
 [nodes.conformance.inputs]
 objective = "$input.objective"
 context = "$input.context"
@@ -35,7 +42,7 @@ stage = "done"
 skills = ["done-enough"]
 agent = "self"
 depends_on = ["conformance"]
-procedure = "A clean fresh full conformance report is mandatory. If findings remain, revise the graph and continue within authority; stop only for a genuine blocker."
+procedure = "A clean fresh full conformance report is mandatory. If findings remain, revise this generic graph and continue within authority; stop only for a genuine blocker."
 [nodes.done.inputs]
 objective = "$input.objective"
 conformance = "conformance.findings"

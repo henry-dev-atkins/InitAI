@@ -1,6 +1,6 @@
 # InitAI graph engine
 
-Python 3.11+; standard library only. Run commands from the repository root. The engine is an agent-driven scheduler and compiler, not a model API or sandbox. New spec-convergence runs use the generic scheduler. The earlier runner remains at `.agents/workflow/run.py` as a compatibility fallback pending parity verification.
+Python 3.11+; standard library only. Run commands from the repository root. The engine is an agent-driven scheduler and compiler, not a model API or sandbox. All workflows, including spec-convergence, use this generic scheduler.
 
 ## User workflow
 
@@ -79,7 +79,7 @@ Visualisation detail views include `dataflow`, `resources` and `timing` (run onl
 3. `run complete RUN NODE --token TOKEN --result FILE` checks token, verdict, evidence shape, declared paths and observed repository changes. `done` is required at the terminal gate, including an explicitly partial or inconclusive terminal assessment; non-success verdicts (`blocked`, `fail`, `retry`) require a reason. Report exact changes, including moved files. Semantic evidence quality remains the reviewer's job. The CLI does not create agent responses or treat a mock result as real evidence.
 4. Run state persists under `sessions/state.json`. Each run holds its graph, inputs, node outputs, history, fingerprint of selected capabilities, and events. `run visualise` shows actual status; `run evaluate` reports execution counts, stage outcomes, recovery counts, estimated current-iteration critical path and worker seconds. These metrics are based on claim timestamps, not provider token usage. Do not hand-edit the ledger. Result files and visual output are not evidence until checked. The runner audits in-repo changes but does not intercept platform writes or prove their attribution in concurrent processes.
 
-`spec-convergence` is a standard generic graph. It starts with goal and full conformance; when findings remain, revise the remaining graph to include accepted planning, implementation, independent review and a fresh conformance stage. A successful terminal assessment requires coverage, `full_conformance: true`, no findings, and independent review after all writes. The older runner is not the default and must be drained before starting a new graph. Its state is not interchangeable.
+`spec-convergence` is a standard generic graph. It starts with goal and full conformance; when findings remain, revise the remaining graph to include accepted planning, implementation, independent review and a fresh conformance stage. A successful terminal assessment requires coverage, `full_conformance: true`, no findings, and independent review after all writes.
 
 ## Learning policy
 
@@ -89,7 +89,7 @@ Visualisation detail views include `dataflow`, `resources` and `timing` (run onl
 
 ```sh
 python -m unittest discover -s .codex/ai_space/tests -v
-python -m unittest discover -s .agents/workflow/tests -v
+python -m unittest discover -s .agents/skills -v
 ```
 
 Use the existing native Codex isolation and permissions controls. Repository audits and advisory locks cannot enforce OS-level isolation or authenticated agents. Do not run with broad host access. See `REVIEW_NOTES.md` for scope and test coverage.

@@ -170,8 +170,7 @@ inspect = "inspect.findings"
 ```
 
 The exact stage contracts and graph rules are documented in [the engine
-guide](.codex/ai_space/engine/README.md). The specialised runner contracts are
-documented in [.agents/workflow/README.md](.agents/workflow/README.md).
+guide](.codex/ai_space/engine/README.md).
 
 ## Running and inspecting work
 
@@ -203,7 +202,6 @@ flowchart TB
     ROOT --> RULES[AGENTS.md]
     ROOT --> ENTRY[initai.py]
     ROOT --> SKILLTREE[.agents/skills/]
-    ROOT --> SPECIAL[.agents/workflow/]
     ROOT --> CONTROL[.codex/]
     CONTROL --> ENGINE[.codex/ai_space/engine/]
     CONTROL --> WORKFLOWS[.codex/ai_space/workflows/]
@@ -214,12 +212,10 @@ flowchart TB
 - `AGENTS.md` defines repository rules and work routing.
 - `initai.py` is the command-line entry point.
 - `.agents/skills/` contains reusable agent methods.
-- `.agents/workflow/` contains specialised workflow contracts.
 - `.codex/ai_space/engine/` contains the generic compiler, runner, and contracts.
 - `.codex/ai_space/workflows/` contains standard, project, and discovered graphs.
 - `.codex/agents/` contains agent definitions used by the workflows.
 - `.codex/agents/browser.toml` is the sole web-capable agent. Online research must pass through the typed `browse` stage.
-- Use the standard `web-research` workflow when external online evidence is required. The older workflow runner cannot dispatch browser work.
 - `.codex/ai_space/sessions/` contains durable workflow evidence and handovers.
 
 ## Safety and authority
@@ -241,6 +237,6 @@ benchmarking in an authorised isolated environment.
 ## Further reading
 
 - [Engine guide](.codex/ai_space/engine/README.md)
-- [Workflow contracts](.agents/workflow/README.md)
+- [Workflow definitions](.codex/ai_space/workflows/standard/)
 - [Skills guide](.agents/skills/README.md)
 - [Repository rules](AGENTS.md)

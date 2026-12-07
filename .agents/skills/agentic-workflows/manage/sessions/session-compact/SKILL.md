@@ -5,7 +5,7 @@ description: Compact a long .codex/ai_space session by preserving accepted plans
 
 ## Invocation boundary
 
-For graph runs, preserve the compiled graph, claims, results, inputs, history and blockers. Use `python initai.py run status` to recover state. The list below describes specialised convergence sessions.
+For graph runs, preserve the compiled graph, claims, results, inputs, history and blockers. Use `python initai.py run status` to recover state. 
 
 # [SESSION.COMPACT]
 

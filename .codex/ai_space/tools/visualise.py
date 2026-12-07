@@ -20,7 +20,6 @@ def render(graph,fmt='mermaid',run=None,detail='all'):
         if v.get('when'): notes.append(n+': conditional on '+str(v['when']))
         if v.get('recover_from'): notes.append(n+': retry '+v['recover_from']+' (max '+str(v['max_recoveries'])+')')
     if graph.get('repeat'): notes.append('Terminal retry repeats graph, max '+str(graph['repeat']['max_iterations']))
-    if graph.get('specialised'): notes.extend(['Conformance PASS → DONE','Plan review REJECT → planning','Implementation review REJECT → planning','Implementation review ACCEPT → fresh conformance'])
     if fmt=='mermaid':
         lines=['flowchart TD']
         for n,i in ids.items():
@@ -28,8 +27,6 @@ def render(graph,fmt='mermaid',run=None,detail='all'):
             for d in nodes[n]['depends_on']:
                 cond=nodes[n].get('when',{}).get(d); lines.append(f'    {ids[d]} -->'+(f'|{escape(cond)}| ' if cond else ' ')+i)
             if nodes[n].get('recover_from'): lines.append(f'    {i} -.->|retry max {nodes[n]["max_recoveries"]}| {ids[nodes[n]["recover_from"]]}')
-        if graph.get('specialised'):
-            lines.append('    finished["DONE: fresh full conformance"]'); lines.append(f'    {ids["conformance"]} -->|PASS| finished'); lines.append(f'    {ids["plan_review"]} -.->|REJECT| {ids["planning"]}'); lines.append(f'    {ids["implementation_review"]} -.->|REJECT| {ids["planning"]}'); lines.append(f'    {ids["implementation_review"]} -.->|ACCEPT then fresh review| {ids["conformance"]}')
         if graph['repeat']: lines.append(f'    note["On retry: bounded repeat (max {graph["repeat"]["max_iterations"]})"]'); lines.append(f'    {ids[graph["terminal"]]} -.-> note')
         return '\n'.join(lines)+'\n'
     if fmt=='ascii': return '\n'.join(f'{n}: {" | ".join(label(n)[1:])} <- {", ".join(nodes[n]["depends_on"]) or "START"}' for n in graph['order'])+'\n'+('\n'.join(notes)+'\n' if notes else '')
@@ -60,9 +57,7 @@ def catalogue(engine):
     stats=engine.library_stats(); sections=[]
     for key,(_,definition,bucket) in engine.library().items():
         meta=definition['workflow']; counts=stats.get(key,{'runs':0,'achieved':0,'other_terminal':0})
-        if meta.get('engine')=='convergence': body='<p>Specialised convergence runner; use workflow visualise spec-convergence.</p>'
-        else:
-            try: body=render(engine.compile(definition),'svg')
-            except Exception as exc: body='<p>Compilation failed: '+escape(str(exc))+'</p>'
+        try: body=render(engine.compile(definition),'svg')
+        except Exception as exc: body='<p>Compilation failed: '+escape(str(exc))+'</p>'
         sections.append('<details><summary>'+escape(key)+' · '+escape(bucket)+' · '+str(counts['achieved'])+'/'+str(counts['runs'])+' achieved</summary><p>'+escape(meta.get('description',''))+'</p><p>'+escape(str(meta.get('applicability','Review applicability before reuse.')))+'</p><div style="overflow:auto">'+body+'</div><pre>'+escape(json.dumps(definition,indent=2,ensure_ascii=False))+'</pre></details>')
     return '<!doctype html><html><meta charset="utf-8"><title>InitAI workflow catalogue</title><style>body{font:16px system-ui;margin:2rem}details{padding:1rem;border-bottom:1px solid #ddd}pre{white-space:pre-wrap}</style><h1>InitAI workflow catalogue</h1><p>Counts are recorded outcomes, not independent quality certifications.</p>'+''.join(sections)+'</html>'

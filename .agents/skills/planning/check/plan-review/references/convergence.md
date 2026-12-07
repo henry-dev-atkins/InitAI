@@ -26,7 +26,7 @@ Accept only when the plan:
 - ends with an `In-Plan Review Evidence Table` Y/N table whose every row is `Y`;
 - uses exactly `No` or `Yes, <specific explanation and examples>` for the elegance section, with `Yes, ...` requiring replanning rather than acceptance.
 
-- preflight status under `.agents/workflow/workflow.toml` and unresolved mechanical defects;
+- generic graph preflight status and unresolved mechanical defects;
 - source finding and spec traceability;
 - one coherent workstream outcome;
 - correct Primary Work Type;
@@ -66,9 +66,9 @@ Use `$plan-preflight`, `$change-impact-analysis`, `$plan-elegance`, `$peer-revie
 
 For this contract, the named quality skills are required review lenses. Run them independently from the planner and report only exceptions. Reject missing explicit review sections, missing evidence, missing rows, duplicate rows, `N` values, malformed or contradictory elegance text, incomplete finding copies, or a summary table that is not the final plan section. The summary table is evidence of the sections, not a substitute for them.
 
-For DSL sessions, review the current `plan_id` and the saved plan text provided by the task. Return the `plan_review` JSON contract in `.agents/workflow/results.schema.json`, with a written evidence file, through the orchestrator. The reviewer must be a different actual agent instance from the planner. Never approve an edited plan under its old ID; return it to planning.
+For graph sessions, review the current `plan_id` and the saved plan text provided by the task. Return the generic review artifact with a written evidence file through the orchestrator. The reviewer must be a different actual agent instance from the planner. Never approve an edited plan under its old ID; return it to planning.
 
-Preflight policy is defined once in `.agents/workflow/workflow.toml`. With `preflight = "optional"`, `SKIPPED` is allowed and is not a rejection reason. With `preflight = "required"`, only `PASS` is allowed. Known mechanical defects still require correction in either case. A command manifest, evidence ledger, baseline snapshot or requirement registry is not a default DSL prerequisite.
+Preflight policy is defined by the active generic workflow. A command manifest, evidence ledger, baseline snapshot or requirement registry is not a default graph prerequisite.
 
 
 ## Capability-first gate

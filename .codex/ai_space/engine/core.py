@@ -148,7 +148,7 @@ class Engine:
         if ref in lib: return lib[ref][1]
         p=Path(ref); p=p if p.is_absolute() else self.root/p; require(p.is_file() and p.resolve().is_relative_to(self.root),f'Unknown or external workflow: {ref}'); scope(self.root,p.resolve().relative_to(self.root).as_posix()); return read(p)
     def compile(self,w,stack=()):
-        require(isinstance(w,dict) and set(w)<= {'workflow','inputs','nodes','completion','repeat'},'Unknown workflow fields'); wid=ident(w['workflow']['id']); require(w['workflow'].get('engine','graph')=='graph','Use the specialised convergence runner for spec-convergence'); require(wid not in stack,'Recursive workflow reference'); require(len(stack)<5,'Workflow nesting too deep')
+        require(isinstance(w,dict) and set(w)<= {'workflow','inputs','nodes','completion','repeat'},'Unknown workflow fields'); wid=ident(w['workflow']['id']); require(w['workflow'].get('engine','graph')=='graph','Workflow must use the generic graph engine'); require(wid not in stack,'Recursive workflow reference'); require(len(stack)<5,'Workflow nesting too deep')
         reg=self.registry(); inputs=w.get('inputs',{}); req=inputs.get('required',[]); opt=inputs.get('optional',[])
         require(isinstance(req,list) and isinstance(opt,list) and all(isinstance(x,str) and ID.fullmatch(x) for x in req+opt) and len(set(req+opt))==len(req+opt),'Invalid workflow input declaration')
         raw=w.get('nodes',{}); require(isinstance(raw,dict) and raw,'Workflow has no nodes'); nodes={}; aliases={}; pending=[]
@@ -225,12 +225,19 @@ class Engine:
                 required_artifacts=contract.get('requires_artifacts',[]) if x['stage'] in contract.get('supports',[]) else []
                 for artifact in required_artifacts:
                     require(any(not ref.startswith('$input.') and ref.rsplit('.',1)[-1]==artifact for ref in x['inputs'].values()),f'{n}: {skill} requires {artifact}')
-        terminal=aliases.get(w.get('completion',{}).get('node')); require(terminal in nodes and nodes[terminal]['gate'], 'Completion must name a gate stage'); require(ancestors(nodes,terminal)==set(nodes)-{terminal},'All nodes must lead to completion gate')
+        completion=w.get('completion',{}); require(isinstance(completion,dict) and set(completion)<= {'node','requirements','fresh_stage','independent'},'Invalid completion policy')
+        terminal=aliases.get(completion.get('node')); require(terminal in nodes and nodes[terminal]['gate'], 'Completion must name a gate stage'); require(ancestors(nodes,terminal)==set(nodes)-{terminal},'All nodes must lead to completion gate')
+        requirements=completion.get('requirements',[]); require(isinstance(requirements,list), 'Completion requirements must be a list')
+        for requirement in requirements:
+            require(isinstance(requirement,dict) and set(requirement)<= {'node','field','equals','non_empty'} and isinstance(requirement.get('node'),str) and requirement['node'] in nodes and isinstance(requirement.get('field'),str) and ('equals' in requirement or 'non_empty' in requirement), 'Invalid completion requirement')
+        fresh_stage=completion.get('fresh_stage'); require(fresh_stage is None or isinstance(fresh_stage,str), 'Invalid fresh completion stage')
+        if fresh_stage is not None: require(any(x['stage']==fresh_stage for x in nodes.values()), 'Fresh completion stage is not present')
+        require(completion.get('independent',False) in (True,False), 'Invalid completion independence policy')
         require(len(nodes)>1 and not nodes[terminal]['when'], 'Terminal gate must have upstream work and cannot be conditional')
         repeat=w.get('repeat');
         if repeat:
             require(type(repeat.get('max_iterations')) is int and 2<=repeat['max_iterations']<=10,'Repeat must be bounded (2–10)')
-        return {'id':wid,'required':req,'optional':opt,'nodes':nodes,'order':order,'terminal':terminal,'repeat':repeat,'description':w['workflow'].get('description','')}
+        return {'id':wid,'required':req,'optional':opt,'nodes':nodes,'order':order,'terminal':terminal,'repeat':repeat,'completion':completion,'description':w['workflow'].get('description','')}
     @contextlib.contextmanager
     def transaction(self):
         from coordination import project_lock
@@ -239,10 +246,6 @@ class Engine:
             state=read(self.db) if self.db.exists() else {'runs':{}}
             yield state
             save(self.db,state)
-
-    def _convergence_claim_busy(self):
-        from coordination import convergence_claims
-        return bool(convergence_claims(self.root))
 
     def _inventory(self,paths=None):
         """Hash active regular files without following linked directories. Control results are excluded."""
@@ -330,7 +333,6 @@ class Engine:
         require(not w.get('workflow',{}).get('unclassified_objectives'),'Candidate omitted unclassified objectives; review exact original run and supply reusable procedure before starting'); g=self._bound_graph(self.compile(w),self._authorised_scopes(write_scope),spec_edit,inputs); require(isinstance(inputs,dict) and set(g['required'])<=set(inputs)<=set(g['required']+g['optional']),'Missing or unexpected run inputs'); require(all(inputs[k] not in (None,'') for k in g['required']),'Empty required run input')
         rid='run-'+secrets.token_hex(6)
         with self.transaction() as state:
-            require(not self._convergence_claim_busy(),'A convergence claim is active; finish or release it first')
             template_id=self.retain(w,g) if retain else g['id']
             r={'id':rid,'template_id':template_id,'graph':g,'graph_hash':digest(g),'inputs':inputs,'status':'running','iteration':1,'nodes':self._new_nodes(g),'history':[],'events':[],'fingerprints':self._fingerprints(g),'created':time.time(),'inventory':self._inventory(),'repository_inventory':self._repository_inventory(self.repository_manifest),'spec_edit':spec_edit,'recoveries':{},'definition':w,'write_scope':list(write_scope),'repository_manifest':self.repository_manifest,'expansion_count':0,'accepted_criteria':{},'rsi_state':{}}; state['runs'][rid]=r; self._event(r,'started')
         return rid
@@ -386,7 +388,7 @@ class Engine:
                 else:
                     v['status']='skipped'; self._event(r,'skipped',node=n)
     def _ready(self,s,r):
-        if r['status']!='running' or self._convergence_claim_busy() or any(v.get('stale') for v in r['nodes'].values()): return []
+        if r['status']!='running' or any(v.get('stale') for v in r['nodes'].values()): return []
         self._settle(r)
         if r['status']!='running': return []
         g=r['graph']; active=[rr['graph']['nodes'][n] for rr in s['runs'].values() for n,v in rr['nodes'].items() if v['status']=='claimed']; limit=self.policy.get('max_active_claims',4)
@@ -472,7 +474,7 @@ class Engine:
             if r['status']!='running': return {'action':'blocked','status':r['status']}
             active=[{'node':n,'worker':v['worker']} for n,v in r['nodes'].items() if v['status']=='claimed']
             if not ready and not active:
-                waiting=self._convergence_claim_busy() or any(v['status']=='claimed' for rr in state['runs'].values() for v in rr['nodes'].values())
+                waiting=any(v['status']=='claimed' for rr in state['runs'].values() for v in rr['nodes'].values())
                 if not waiting:
                     r['status']='blocked'; self._event(r,'no-executable-work')
                 return {'action':'wait' if waiting else 'blocked','status':r['status'],'reason':'No ready or active nodes; inspect dependencies or recover explicitly','ready':[],'active':[]}
@@ -559,15 +561,24 @@ class Engine:
                         require(not any(st in ('done','conclude') and o['outcome'] not in ('achieved','complete','answered','not_applicable') for st,o in prior),'A child workflow did not achieve its objective')
                 if n==r['graph']['terminal']:
                     require(any(z['status']=='completed' for k,z in r['nodes'].items() if k!=n),'Gate requires completed upstream work')
-                    if r['graph']['id'] == 'spec-convergence' and result['output']['outcome'] in ('achieved','complete','answered','not_applicable'):
-                        completed = {k: v for k, v in r['nodes'].items() if v['status'] == 'completed'}
-                        writers = {k: v for k, v in completed.items() if r['graph']['nodes'][k]['effect'] == 'write'}
-                        checks = [(k, v) for k, v in completed.items() if r['graph']['nodes'][k]['stage'] == 'conformance']
-                        require(checks, 'Fresh full conformance required')
-                        latest, check = max(checks, key=lambda item: item[1]['finished'])
-                        report = check['result']['output']
-                        require(not report['findings'] and report['coverage'] and report.get('full_conformance') is True, 'Fresh full conformance must explicitly pass with coverage and no findings')
-                        require(all(k in ancestors(r['graph']['nodes'], latest) and v['finished'] <= check['started'] and v.get('worker') != check.get('worker') for k, v in writers.items()), 'Conformance must follow all writes and use an independent worker')
+                    completion=r['graph']['completion']
+                    for requirement in completion.get('requirements',[]):
+                        value=r['nodes'][requirement['node']]['result']['output']
+                        for part in requirement['field'].split('.'):
+                            require(isinstance(value,dict) and part in value, f"Completion requirement field is missing: {requirement['node']}.{requirement['field']}")
+                            value=value[part]
+                        if 'equals' in requirement:
+                            require(value==requirement['equals'], f"Completion requirement failed: {requirement['node']}.{requirement['field']}")
+                        if 'non_empty' in requirement and requirement['non_empty']:
+                            require(bool(value), f"Completion requirement is empty: {requirement['node']}.{requirement['field']}")
+                    if completion.get('fresh_stage') is not None:
+                        completed=[(k,v) for k,v in r['nodes'].items() if v['status']=='completed' and r['graph']['nodes'][k]['stage']==completion['fresh_stage']]
+                        require(completed, f"Fresh {completion['fresh_stage']} stage required")
+                        latest, check=max(completed,key=lambda item:item[1]['finished'])
+                        writers=[(k,v) for k,v in r['nodes'].items() if v['status']=='completed' and r['graph']['nodes'][k]['effect']=='write']
+                        require(all(k in ancestors(r['graph']['nodes'],latest) and v['finished']<=check['started'] for k,v in writers), 'Fresh completion stage must follow all writes')
+                        if completion.get('independent'):
+                            require(all(v.get('worker')!=check.get('worker') for _,v in writers), 'Fresh completion stage must use an independent worker')
                     if r['graph']['id']=='rsi' and result['output']['outcome'] in ('achieved','complete','answered','not_applicable'):
                         require(r['nodes']['evaluate'].get('result',{}).get('output',{}).get('outcome')=='accept' and r['nodes']['apply']['status']=='completed' and r['nodes']['validate']['status']=='completed' and r.get('rsi_state',{}).get('last_applied',{}).get('accepted') is True,'RSI improvement not applied and validated; report partial/inconclusive or retry')
                     if r['graph']['id']=='bug-hunt' and result['output']['outcome'] in ('achieved','complete','answered','not_applicable'):
@@ -646,7 +657,6 @@ class Engine:
             if action=='pause': require(status=='running','Only running runs can pause'); r['status']='pausing' if active else 'paused'
             elif action=='resume':
                 require(status in {'paused','blocked'} and not active,'Run not resumable'); self._check_fingerprints(r)
-                require(not self._convergence_claim_busy(),'A convergence claim is active')
                 require(restart or selective or (not any(v.get('stale') for v in r['nodes'].values()) and r['inventory']==self._inventory()),'Repository changed since the run paused; restart the graph to refresh evidence')
                 # Caller must revalidate prior results against current repository state.
                 if restart:

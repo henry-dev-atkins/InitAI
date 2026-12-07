@@ -1,6 +1,6 @@
 # Agent Task Packet
 
-Use this human-readable brief alongside the exact task returned by the DSL runner. Replace template markers before dispatch. The task, current plan and `.agents/workflow/results.schema.json` define the machine handoff; this brief does not add workflow state.
+Use this human-readable brief alongside the exact task returned by the generic graph engine. Replace template markers before dispatch. The task, current plan, and returned result contract define the machine handoff; this brief does not add workflow state.
 
 ## Identity
 
@@ -60,7 +60,7 @@ Command manifests, ledgers and baseline snapshots are optional plan-specific evi
 
 ## Return contract
 
-Return the JSON fields for the assigned operation from `.agents/workflow/results.schema.json`, using the assigned repository-relative session paths. If your role is read-only, return exact plan/report/review text alongside the result fields without writing files; the orchestrator saves that content and result JSON before `complete`. Keep file content outside the schema-defined JSON. Write-capable workers may save only files permitted by their accepted scope and existing permissions, returning their paths and any remaining content for orchestrator persistence. Implementation results must contain the runner-produced validation ledger path. The runner rejects undeclared repository changes.
+Return the fields required by the generic claim packet and stage artifact contract, using the assigned repository-relative session paths. If your role is read-only, return exact plan, report, or review text alongside the result fields without writing files. The engine validates the result before completion. Keep file content outside structured result fields. Write-capable workers may save only files permitted by their accepted scope and existing permissions. The engine rejects undeclared repository changes.
 
 For implementation, include the current `plan_id`, all changed product files, a report, the runner-produced validation ledger path, and actual changed-file facts. For review, include the current `plan_id`, exact verdict and evidence path. For a blocked task, return only `operation`, `verdict: "BLOCKED"` and `reason`.
 

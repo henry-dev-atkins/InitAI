@@ -1,0 +1,25 @@
+[defaults]
+task_mode = "general"
+
+[threshold]
+requested = 0.40
+
+[task_modes]
+general = ["development", "planning", "review", "orchestration"]
+brainstorming = ["brainstorming", "planning"]
+debugging = ["debugging", "development"]
+implementation = ["development", "review"]
+design = ["planning", "brainstorming", "review"]
+research = ["research", "review"]
+teaching = ["development", "planning"]
+
+[sections]
+requirements = "preserve"
+decisions = "preserve"
+changed_files = "preserve"
+commands_and_errors = "preserve"
+pending_work = "preserve"
+evidence = "summarise"
+rejected_paths = "summarise"
+routine_commentary = "discard"
+secrets = "forbid"

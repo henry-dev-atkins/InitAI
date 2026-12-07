@@ -125,6 +125,7 @@ Generated from installed skill frontmatter. Invocation names do not depend on fo
 - `$change-impact-analysis` — [planning/assess-impact/change-impact-analysis](planning/assess-impact/change-impact-analysis/SKILL.md)
 - `$decompose` — [planning/shape/decompose](planning/shape/decompose/SKILL.md)
 - `$define-goal` — [human-prompts/define-the-problem/define-goal](human-prompts/define-the-problem/define-goal/SKILL.md)
+- `$design-feature` — [human-prompts/add-a-harness-feature](human-prompts/add-a-harness-feature/SKILL.md)
 - `$design` — [planning/shape/design](planning/shape/design/SKILL.md)
 - `$first-principles` — [working-principles/first-principles](working-principles/first-principles/SKILL.md)
 - `$outcome-decomposition` — [planning/shape/outcome-decomposition](planning/shape/outcome-decomposition/SKILL.md)
